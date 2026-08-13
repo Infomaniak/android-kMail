@@ -92,14 +92,13 @@ import com.infomaniak.mail.ui.bottomSheetDialogs.ScheduleSendBottomSheetDialogAr
 import com.infomaniak.mail.ui.main.SnackbarManager
 import com.infomaniak.mail.ui.main.thread.AttachmentAdapter
 import com.infomaniak.mail.ui.main.thread.webViewClient.EditorWebViewClient
+import com.infomaniak.mail.ui.newMessage.MoreOptionsBottomSheetDialog.Companion.OPEN_SCHEDULE_SEND_BOTTOM_SHEET
 import com.infomaniak.mail.ui.newMessage.NewMessageRecipientFieldsManager.FieldType
 import com.infomaniak.mail.ui.newMessage.NewMessageViewModel.ImportationResult
 import com.infomaniak.mail.ui.newMessage.NewMessageViewModel.UiFrom
 import com.infomaniak.mail.ui.newMessage.encryption.EncryptionMessageManager
 import com.infomaniak.mail.ui.newMessage.encryption.EncryptionViewModel
 import com.infomaniak.mail.utils.AccountUtils
-import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager
-import com.infomaniak.mail.utils.attachment.AttachmentOpeningManager
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getCommonMentionsCodeScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getCustomEditorStyle
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getCustomStyle
@@ -125,6 +124,8 @@ import com.infomaniak.mail.utils.SentryDebug
 import com.infomaniak.mail.utils.SignatureUtils
 import com.infomaniak.mail.utils.WebViewUtils.Companion.evaluateJs
 import com.infomaniak.mail.utils.WebViewUtils.Companion.setupNewMessageWebViewSettings
+import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager
+import com.infomaniak.mail.utils.attachment.AttachmentOpeningManager
 import com.infomaniak.mail.utils.extensions.applySideAndBottomSystemInsets
 import com.infomaniak.mail.utils.extensions.applyStatusBarInsets
 import com.infomaniak.mail.utils.extensions.applyWindowInsetsListener
@@ -180,9 +181,6 @@ class NewMessageFragment : Fragment() {
     private val newMessageViewModel: NewMessageViewModel by activityViewModels()
     private val aiViewModel: AiViewModel by activityViewModels()
     private val encryptionViewModel: EncryptionViewModel by activityViewModels()
-    private val isScheduledDraftsEnabledLive by lazy {
-        newMessageViewModel.featureFlagsLive.map { it.contains(FeatureFlag.SCHEDULE_DRAFTS) }.distinctUntilChanged()
-    }
     private val areMentionsAvailableLive by lazy {
         newMessageViewModel.featureFlagsLive.map { it.contains(FeatureFlag.MENTIONS) }.distinctUntilChanged()
     }
@@ -359,6 +357,20 @@ class NewMessageFragment : Fragment() {
 
         getBackNavigationResult(SCHEDULE_DRAFT_RESULT, ::scheduleDraft)
 
+        getBackNavigationResult<Boolean>(OPEN_SCHEDULE_SEND_BOTTOM_SHEET) { openScheduleSendBottomSheet() }
+    }
+
+    private fun openScheduleSendBottomSheet() {
+        lifecycleScope.launch {
+            val mailbox = newMessageViewModel.currentMailbox()
+            if (checkMailboxStorage(mailbox)) {
+                if (newMessageViewModel.isEncryptionActivated.value == true) {
+                    snackbarManager.postValue(getString(R.string.encryptedMessageSnackbarScheduledUnavailable))
+                } else {
+                    navigateToScheduleSendBottomSheet()
+                }
+            }
+        }
     }
 
     private fun setShimmerVisibility(isShimmering: Boolean) = with(binding) {
@@ -883,9 +895,6 @@ class NewMessageFragment : Fragment() {
     }
 
     private fun observeFeatureFlagUpdates() {
-        // isScheduledDraftsEnabledLive.observe(viewLifecycleOwner) { isScheduledDraftsEnabled -> // TODO
-        //     binding.scheduleButton.isVisible = isScheduledDraftsEnabled
-        // }
         binding.moreOptionsButton.isVisible = true
 
         areMentionsAvailableLive.observe(viewLifecycleOwner) { areMentionsAvailable ->
@@ -980,19 +989,9 @@ class NewMessageFragment : Fragment() {
 
     private fun setupSendButtons(mailbox: Mailbox) = with(binding) {
         newMessageViewModel.isSendingAllowed.observe(viewLifecycleOwner) {
-            // scheduleButton.isEnabled = it // TODO
             sendButton.isEnabled = it
         }
 
-        // scheduleButton.setOnClickListener { // TODO
-        //     if (checkMailboxStorage(mailbox)) {
-        //         if (newMessageViewModel.isEncryptionActivated.value == true) {
-        //             snackbarManager.postValue(getString(R.string.encryptedMessageSnackbarScheduledUnavailable))
-        //         } else {
-        //             navigateToScheduleSendBottomSheet()
-        //         }
-        //     }
-        // }
         moreOptionsButton.setOnClickListener { navigateToMoreOptionsBottomSheet() }
 
         sendButton.setOnClickListener { if (checkMailboxStorage(mailbox)) tryToSendEmail() }
