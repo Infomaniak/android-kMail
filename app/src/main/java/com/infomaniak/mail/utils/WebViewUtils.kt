@@ -202,10 +202,12 @@ class WebViewUtils(private val context: Context) {
             var startX = 0f
             var startY = 0f
             var isHorizontalGesture: Boolean? = null
+            var wasMultiTouch = false
 
             setOnTouchListener { view, event ->
-                if (event.pointerCount > 1) {
+                if (event.pointerCount > 1 || event.actionMasked == MotionEvent.ACTION_POINTER_UP) {
                     // In the case of a multitouch always let the webview handle the zoom
+                    wasMultiTouch = true
                     view.parent.requestDisallowInterceptTouchEvent(true)
                     return@setOnTouchListener false // Event not consumed. Let the webview handle the event
                 }
@@ -215,11 +217,17 @@ class WebViewUtils(private val context: Context) {
                         startX = event.x
                         startY = event.y
                         isHorizontalGesture = null
+                        wasMultiTouch = false
                         // Take control so we can decide if we need to keep it or give it up
                         view.parent.requestDisallowInterceptTouchEvent(true)
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        if (isHorizontalGesture == null) {
+                        if (wasMultiTouch) {
+                            startX = event.x
+                            startY = event.y
+                            isHorizontalGesture = null
+                            wasMultiTouch = false
+                        } else if (isHorizontalGesture == null) {
                             isHorizontalGesture = computeIsHorizontalGesture(event, startX, startY, touchSlop)
                         }
 
@@ -229,6 +237,7 @@ class WebViewUtils(private val context: Context) {
                     MotionEvent.ACTION_CANCEL -> {
                         view.parent.requestDisallowInterceptTouchEvent(false)
                         isHorizontalGesture = null
+                        wasMultiTouch = false
 
                         if (event.action == MotionEvent.ACTION_UP) view.performClick()
                     }
