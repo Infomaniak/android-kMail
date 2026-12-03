@@ -30,7 +30,7 @@ import com.infomaniak.core.ksuite.data.KSuite
 import com.infomaniak.core.legacy.utils.safeBinding
 import com.infomaniak.core.legacy.utils.setBackNavigationResult
 import com.infomaniak.mail.MatomoMail.MatomoName
-import com.infomaniak.mail.MatomoMail.trackBottomSheetThreadActionsEvent
+import com.infomaniak.mail.MatomoMail.trackBottomSheetMessageActionsEvent
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.LocalSettings
 import com.infomaniak.mail.data.models.extensions.kSuite
@@ -73,12 +73,12 @@ class AskEuriaBottomSheetDialog : ActionsBottomSheetDialog() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.summary.setOnClickListener {
-            trackBottomSheetThreadActionsEvent(MatomoName.Summarize)
+            trackBottomSheetMessageActionsEvent(MatomoName.Summarize)
             setBackNavigationResult(OPEN_AI_SUMMARY_BOTTOM_SHEET, AiActionNavigationResult(messageUid, isAlreadySummarized))
         }
 
         binding.translate.setOnClickListener {
-            trackBottomSheetThreadActionsEvent(MatomoName.Translate)
+            trackBottomSheetMessageActionsEvent(MatomoName.Translate)
             setBackNavigationResult(OPEN_AI_TRANSLATE_BOTTOM_SHEET, AiActionNavigationResult(messageUid, isAlreadyTranslated))
         }
 
@@ -129,7 +129,7 @@ class AskEuriaBottomSheetDialog : ActionsBottomSheetDialog() {
     }
 
     private fun executeReplyAction(messageUid: String = navigationArgs.messageUid) {
-        trackBottomSheetThreadActionsEvent(MatomoName.ReplyWithEuria)
+        trackBottomSheetMessageActionsEvent(MatomoName.ReplyWithEuria)
         localSettings.hasAlreadyUsedReplyWithEuria = true
         binding.reply.newFeatureBadgeVisible = false
         aiViewModel.resetAiState()

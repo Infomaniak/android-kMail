@@ -75,7 +75,7 @@ class ThreadListMultiSelection(
 
             when (menuId) {
                 R.id.quickActionUnread -> {
-                    trackMultiSelectActionEvent(MatomoName.MarkAsSeen, selectedThreadsCount)
+                    trackMultiSelectActionEvent(if (shouldMultiselectRead) MatomoName.MarkAsRead else MatomoName.MarkAsUnread, selectedThreadsCount)
                     actionsViewModel.toggleThreadsSeenStatus(
                         threadsUids = selectedThreadsUids,
                         shouldRead = shouldMultiselectRead,

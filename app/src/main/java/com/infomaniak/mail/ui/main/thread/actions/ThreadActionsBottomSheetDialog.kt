@@ -368,7 +368,7 @@ class ThreadActionsBottomSheetDialog : MailActionsBottomSheetDialog() {
         }
 
         override fun onSaveToKDrive() {
-            trackBottomSheetThreadActionsEvent(MatomoName.SaveToKDrive)
+            trackBottomSheetThreadActionsEvent(MatomoName.SaveThreadInkDrive)
             navigateToDownloadMessagesProgressDialog(
                 messageUids = thread.messages.map { it.uid },
                 currentClassName = ThreadActionsBottomSheetDialog::class.java.name,
