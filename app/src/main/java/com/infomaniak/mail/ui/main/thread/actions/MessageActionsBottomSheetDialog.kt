@@ -331,7 +331,7 @@ class MessageActionsBottomSheetDialog : MailActionsBottomSheetDialog() {
             }
 
             override fun onSaveToKDrive() {
-                trackBottomSheetThreadActionsEvent(MatomoName.SaveToKDrive)
+                trackBottomSheetMessageActionsEvent(MatomoName.SaveThreadInkDrive)
                 navigateToDownloadMessagesProgressDialog(
                     messageUids = listOf(messageUid),
                     currentClassName = MessageActionsBottomSheetDialog::class.java.name,
@@ -347,7 +347,7 @@ class MessageActionsBottomSheetDialog : MailActionsBottomSheetDialog() {
             }
 
             override fun onAskEuria() {
-                trackBottomSheetThreadActionsEvent(MatomoName.AskEuria)
+                trackBottomSheetMessageActionsEvent(MatomoName.AskEuria)
                 setBackNavigationResult(OPEN_AI_ACTIONS_BOTTOM_SHEET, message.uid)
             }
             //endregion

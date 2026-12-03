@@ -28,6 +28,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.infomaniak.core.legacy.utils.safeBinding
 import com.infomaniak.mail.MatomoMail.MatomoCategory
+import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.MatomoMail.toFloat
 import com.infomaniak.mail.MatomoMail.trackEvent
 import com.infomaniak.mail.R
@@ -102,7 +103,7 @@ class SwipeActionsSelectionSettingFragment : Fragment() {
 
         trackEvent(
             category = MatomoCategory.SettingsSwipeActions.value,
-            name = "${swipeAction.matomoName.value}Swipe",
+            name = if (swipeAction == NONE) MatomoName.SwipeNone.value else swipeAction.matomoName.value,
             value = (navigationArgs.titleResId == R.string.settingsSwipeLeft).toFloat(),
         )
     }
