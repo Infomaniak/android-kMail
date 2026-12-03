@@ -179,7 +179,7 @@ class MultiSelectBottomSheetDialog : ActionsBottomSheetDialog() {
         }
 
         binding.saveKDrive.setClosingOnClickListener(shouldCloseMultiSelection = true) {
-            trackMultiSelectActionEvent(MatomoName.SaveToKDrive, threadsCount, isFromBottomSheet = true)
+            trackMultiSelectActionEvent(MatomoName.SaveThreadInkDrive, threadsCount, isFromBottomSheet = true)
             navigateToDownloadMessagesProgressDialog(
                 messageUids = threads.flatMap { it.messages }.map { it.uid },
                 currentClassName = MultiSelectBottomSheetDialog::class.java.name,
@@ -264,7 +264,7 @@ class MultiSelectBottomSheetDialog : ActionsBottomSheetDialog() {
             when (id) {
                 R.id.actionMove -> onMoveClicked(threadsCount, threadsUids, folderRole)
                 R.id.actionReadUnread -> {
-                    trackMultiSelectActionEvent(MatomoName.MarkAsSeen, threadsCount, isFromBottomSheet = true)
+                    trackMultiSelectActionEvent(if (shouldRead) MatomoName.MarkAsRead else MatomoName.MarkAsUnread, threadsCount, isFromBottomSheet = true)
                     actionsViewModel.toggleThreadsSeenStatus(
                         threadsUids = threadsUids,
                         shouldRead = shouldRead,

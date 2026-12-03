@@ -325,13 +325,13 @@ class MessageActionsBottomSheetDialog : MailActionsBottomSheetDialog() {
 
             override fun onShare() {
                 activity?.apply {
-                    trackBottomSheetThreadActionsEvent(MatomoName.ShareLink)
+                    trackBottomSheetMessageActionsEvent(MatomoName.ShareLink)
                     mainViewModel.shareThreadUrl(message.uid)
                 }
             }
 
             override fun onSaveToKDrive() {
-                trackBottomSheetThreadActionsEvent(MatomoName.SaveToKDrive)
+                trackBottomSheetMessageActionsEvent(MatomoName.SaveThreadInkDrive)
                 navigateToDownloadMessagesProgressDialog(
                     messageUids = listOf(messageUid),
                     currentClassName = MessageActionsBottomSheetDialog::class.java.name,
@@ -347,7 +347,7 @@ class MessageActionsBottomSheetDialog : MailActionsBottomSheetDialog() {
             }
 
             override fun onAskEuria() {
-                trackBottomSheetThreadActionsEvent(MatomoName.AskEuria)
+                trackBottomSheetMessageActionsEvent(MatomoName.AskEuria)
                 setBackNavigationResult(OPEN_AI_ACTIONS_BOTTOM_SHEET, message.uid)
             }
             //endregion
