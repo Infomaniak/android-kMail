@@ -34,7 +34,7 @@ import com.infomaniak.core.auth.AccessTokenUsageInterceptor.ApiCallRecord
 import com.infomaniak.core.dotlottie.model.DotLottieTheme
 import com.infomaniak.core.legacy.utils.SharedValues
 import com.infomaniak.core.legacy.utils.sharedValue
-import com.infomaniak.core.legacy.utils.transaction
+import com.infomaniak.core.sharedvalues.transaction
 import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.SwipeAction

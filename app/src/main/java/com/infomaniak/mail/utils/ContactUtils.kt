@@ -22,7 +22,7 @@ import android.content.Context
 import android.provider.ContactsContract.CommonDataKinds.Contactables
 import android.provider.ContactsContract.CommonDataKinds.Email
 import com.infomaniak.core.common.cancellable
-import com.infomaniak.core.legacy.utils.hasPermissions
+import com.infomaniak.core.common.extensions.hasPermissions
 import com.infomaniak.mail.data.api.ApiRoutes
 import com.infomaniak.mail.data.models.correspondent.Contact
 import com.infomaniak.mail.data.models.correspondent.ContactAutocompletable

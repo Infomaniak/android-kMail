@@ -17,7 +17,7 @@
  */
 package com.infomaniak.mail.utils
 
-import com.infomaniak.core.legacy.utils.isNetworkException
+import com.infomaniak.core.network.isNetworkException
 import com.infomaniak.core.network.models.exceptions.NetworkException
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.data.cache.mailboxContent.DraftController
