@@ -211,11 +211,13 @@ object MatomoMail : Matomo {
         ListOfThread("listOfThread"),
         LoadMore("loadMore"),
         Lock("lock"),
-        LogOut("logOut"),
+        LogOut("logout"),
         LogOutConfirm("logOutConfirm"),
         LoggedIn("loggedIn"),
         Mailboxes("mailboxes"),
+        MarkAsRead("markAsRead"),
         MarkAsSeen("markAsSeen"),
+        MarkAsUnread("markAsUnread"),
         Message("message"),
         ModifySchedule("modifySchedule"),
         ModifySnooze("modifySnooze"),
@@ -293,6 +295,7 @@ object MatomoMail : Matomo {
         Retry("retry"),
         SaveDraft("saveDraft"),
         SaveInkDrive("saveInkDrive"),
+        SaveThreadInkDrive("saveThreadInkDrive"),
         SaveToKDrive("saveToKDrive"),
         ScheduleDraft("scheduleDraft"),
         ScheduledCustomDate("scheduledCustomDate"),
@@ -324,7 +327,7 @@ object MatomoMail : Matomo {
         ShowReactionsBottomSheet("showReactionsBottomSheet"),
         ShowSourceCode("showSourceCode"),
         ShowMentionDetails("showMentionDetails"),
-        SignalPhishing("signalPhishing "),
+        SignalPhishing("signalPhishing"),
         Snooze("snooze"),
         SnoozeCustomDate("snoozeCustomDate"),
         SnoozedFolder("snoozedFolder"),
@@ -334,6 +337,7 @@ object MatomoMail : Matomo {
         SpamSwipe("spamSwipe"),
         StrikeThrough("strikeThrough"),
         Summarize("summarize"),
+        SwipeNone("swipeNone"),
         Translate("translate"),
         AskEuria("askEuria"),
         AskEuriaQuickAction("askEuriaQuickAction"),
@@ -432,7 +436,7 @@ object MatomoMail : Matomo {
     }
 
     private fun trackBottomSheetMultiSelectThreadActionsEvent(name: MatomoName, value: Int) {
-        val trackerName = "${if (value == 1) "bulkSingle" else "bulk"}${name.value.capitalizeFirstChar()}"
+        val trackerName = "${if (value == 1) "bulkSingle" else "bulk"}${name.value.trim().capitalizeFirstChar()}"
         trackEvent(MatomoCategory.BottomSheetThreadActions.value, trackerName, value = value.toFloat())
     }
 
@@ -441,7 +445,7 @@ object MatomoMail : Matomo {
     }
 
     private fun trackMultiSelectThreadActionsEvent(name: MatomoName, value: Int) {
-        val trackerName = "${if (value == 1) "bulkSingle" else "bulk"}${name.value.capitalizeFirstChar()}"
+        val trackerName = "${if (value == 1) "bulkSingle" else "bulk"}${name.value.trim().capitalizeFirstChar()}"
         trackEvent(MatomoCategory.ThreadActions.value, trackerName, value = value.toFloat())
     }
 
