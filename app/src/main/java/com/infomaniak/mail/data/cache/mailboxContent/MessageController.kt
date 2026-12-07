@@ -42,6 +42,7 @@ import io.realm.kotlin.TypedRealm
 import io.realm.kotlin.UpdatePolicy
 import io.realm.kotlin.ext.copyFromRealm
 import io.realm.kotlin.ext.query
+import io.realm.kotlin.notifications.ResultsChange
 import io.realm.kotlin.notifications.SingleQueryChange
 import io.realm.kotlin.query.RealmQuery
 import io.realm.kotlin.query.RealmSingleQuery
@@ -52,6 +53,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.invoke
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -217,6 +221,17 @@ class MessageController @Inject constructor(
 
     fun getMessageAsync(messageUid: String): Flow<SingleQueryChange<Message>> {
         return getMessagesQuery(messageUid, mailboxContentRealm()).first().asFlow()
+    }
+
+    fun getSortedAndNotDeletedMessagesAsync(
+        threadUid: String,
+        featureFlags: Mailbox.FeatureFlagSet?,
+    ): Flow<ResultsChange<Message>> = flow {
+        val query = ThreadController.getThread(threadUid, mailboxContentRealm())
+            ?.getDisplayedMessages(featureFlags, localSettings)
+            ?.query("${Message::isDeletedOnApi.name} == false")
+            ?.sort(Message::internalDate.name, Sort.ASCENDING)
+        emitAll(query?.asFlow() ?: emptyFlow())
     }
 
     suspend fun getMessagesCountInThread(threadUid: String, featureFlags: Mailbox.FeatureFlagSet?, realm: Realm): Int? {

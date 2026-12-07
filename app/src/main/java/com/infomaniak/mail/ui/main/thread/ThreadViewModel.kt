@@ -1108,12 +1108,10 @@ class ThreadViewModel @Inject constructor(
 
     inner class AllMessages(override val threadUid: String) : ThreadOpeningMode {
         override fun getMessages(featureFlags: Mailbox.FeatureFlagSet): Flow<ThreadMessages> {
-            return threadController.getThreadAsync(threadUid).mapLatest { change ->
-                val thread = change.obj ?: return@mapLatest ThreadMessages(emptyList(), emptyList(), emptyList())
-                val displayedMessages = thread.getDisplayedMessages(featureFlags, localSettings)
-                    .filterNot { it.isDeletedOnApi }
-                    .sortedBy { it.internalDate }
-                val (items, messagesToFetch) = mapMessagesMutex.withLock { mapThreadMessages(displayedMessages, thread) }
+            return messageController.getSortedAndNotDeletedMessagesAsync(threadUid, featureFlags).mapLatest { change ->
+                val thread = threadController.getThread(threadUid)
+                    ?: return@mapLatest ThreadMessages(emptyList(), emptyList(), emptyList())
+                val (items, messagesToFetch) = mapMessagesMutex.withLock { mapThreadMessages(change.list, thread) }
                 ThreadMessages(items, messagesToFetch, thread.messages)
             }
         }

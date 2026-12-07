@@ -20,6 +20,7 @@ package com.infomaniak.mail.data.cache.mailboxContent
 import com.infomaniak.core.network.models.ApiResponse
 import com.infomaniak.core.network.models.ApiResponseStatus
 import com.infomaniak.mail.data.api.ApiRepository
+import com.infomaniak.mail.data.models.message.Body
 import com.infomaniak.mail.data.models.correspondent.Recipient
 import com.infomaniak.mail.data.models.extensions.ReminderAudience
 import com.infomaniak.mail.data.models.extensions.ThreadReminders
@@ -39,9 +40,13 @@ import io.realm.kotlin.Realm
 import io.realm.kotlin.types.RealmInstant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -180,6 +185,38 @@ class MessageReminderRefreshTest {
         messageController.refreshReminderIfNeeded(MESSAGE_UID, mailbox)
         assertReminderDate(200L)
         coVerify(exactly = 1) { ApiRepository.getMessage(MESSAGE_RESOURCE, any()) }
+    }
+
+    @Test
+    fun emitsWhenAThreadMessagesHeavyDataIsUpdated() = runBlocking {
+        realm.write { MessageController.getMessageBlocking(MESSAGE_UID, this)!!.areHeavyDataFetched = false }
+
+        val updates = Channel<Message>(Channel.UNLIMITED)
+        val observer = launch {
+            messageController.getSortedAndNotDeletedMessagesAsync(THREAD_UID, featureFlags = null).collect { change ->
+                updates.send(change.list.single())
+            }
+        }
+
+        try {
+            assertFalse(withTimeout(5_000) { updates.receive() }.isFullyDownloaded())
+
+            realm.write {
+                MessageController.upsertMessageBlocking(
+                    messageWithReminder(100L).apply {
+                        areHeavyDataFetched = true
+                        body = Body().apply { value = "Loaded reply" }
+                    },
+                    realm = this,
+                )
+            }
+
+            val updatedMessage = withTimeout(5_000) { updates.receive() }
+            assertTrue(updatedMessage.isFullyDownloaded())
+            assertEquals("Loaded reply", updatedMessage.body?.value)
+        } finally {
+            observer.cancel()
+        }
     }
 
     private fun markReminderForRefresh() {
