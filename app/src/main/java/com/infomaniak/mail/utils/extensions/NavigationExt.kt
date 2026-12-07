@@ -28,7 +28,6 @@ import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.infomaniak.core.common.extensions.clearStack
 import com.infomaniak.core.fragmentnavigation.isAtInitialDestination
-import com.infomaniak.core.legacy.utils.canNavigate
 import com.infomaniak.core.legacy.utils.safeNavigate
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.Attachment
@@ -107,7 +106,9 @@ fun Fragment.safeNavigateToNewMessageActivity(
     if (currentActivity != null) {
         currentActivity.navigateToNewMessageActivity(args)
     } else {
-        if (canNavigate(currentClassName)) (requireActivity() as MainActivity).navigateToNewMessageActivity(args)
+        // A provided currentClassName bypasses the NavController check, as the caller may already be dismissed
+        val canNavigate = if (currentClassName == null) isAtInitialDestination() else currentClassName == javaClass.name
+        if (canNavigate) (requireActivity() as MainActivity).navigateToNewMessageActivity(args)
     }
 }
 
