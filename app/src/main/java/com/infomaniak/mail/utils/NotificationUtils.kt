@@ -64,6 +64,9 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.notifications.buildNotificationChannel as buildCoreNotificationChannel
+import com.infomaniak.core.notifications.createNotificationChannels as createCoreNotificationChannels
+import com.infomaniak.core.notifications.deleteNotificationChannels as deleteCoreNotificationChannels
 
 @Singleton
 class NotificationUtils @Inject constructor(
@@ -80,21 +83,21 @@ class NotificationUtils @Inject constructor(
     fun initNotificationChannel() = with(appContext) {
         val channelList = mutableListOf<NotificationChannel>()
 
-        val generalChannel = buildNotificationChannel(
+        val generalChannel = buildCoreNotificationChannel(
             getString(R.string.notification_channel_id_general),
             getString(R.string.notificationGeneralChannelName),
             NotificationManager.IMPORTANCE_DEFAULT,
         )
         channelList.add(generalChannel)
 
-        val draftChannel = buildNotificationChannel(
+        val draftChannel = buildCoreNotificationChannel(
             getString(R.string.notification_channel_id_draft_service),
             getString(R.string.notificationSyncDraftChannelName),
             NotificationManager.IMPORTANCE_MIN,
         )
         channelList.add(draftChannel)
 
-        val syncMessagesChannel = buildNotificationChannel(
+        val syncMessagesChannel = buildCoreNotificationChannel(
             getString(R.string.notification_channel_id_sync_messages_service),
             getString(R.string.notificationSyncMessagesChannelName),
             NotificationManager.IMPORTANCE_MIN,
@@ -103,7 +106,7 @@ class NotificationUtils @Inject constructor(
 
         channelList.add(TwoFactorAuthNotifications.channel())
 
-        createNotificationChannels(channelList)
+        createCoreNotificationChannels(channelList)
     }
 
     fun initMailNotificationChannel(mailbox: Mailbox) = with(appContext) {
@@ -113,7 +116,7 @@ class NotificationUtils @Inject constructor(
         val group = NotificationChannelGroup(mailbox.channelGroupId, mailbox.emailIdn)
         groups.add(group)
 
-        val channel = buildNotificationChannel(
+        val channel = buildCoreNotificationChannel(
             channelId = mailbox.channelId,
             name = getString(R.string.notificationNewMessagesChannelName),
             importance = NotificationManager.IMPORTANCE_DEFAULT,
@@ -121,7 +124,7 @@ class NotificationUtils @Inject constructor(
         )
         channels.add(channel)
 
-        createNotificationChannels(channels, groups)
+        createCoreNotificationChannels(channels, groups)
     }
 
     fun buildGeneralNotification(title: String, description: String? = null): NotificationCompat.Builder {
@@ -386,7 +389,7 @@ class NotificationUtils @Inject constructor(
         val GENERIC_NEW_MAILS_NOTIFICATION_ID = "genericNewMailsNotificationId".hashCode()
 
         fun Context.deleteMailNotificationChannel(mailbox: List<Mailbox>) {
-            deleteNotificationChannels(mailbox.map { it.channelId })
+            deleteCoreNotificationChannels(mailbox.map { it.channelId })
         }
     }
 }
