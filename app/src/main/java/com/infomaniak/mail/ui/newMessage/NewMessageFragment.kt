@@ -91,6 +91,7 @@ import com.infomaniak.mail.ui.bottomSheetDialogs.ScheduleSendBottomSheetDialog.C
 import com.infomaniak.mail.ui.bottomSheetDialogs.ScheduleSendBottomSheetDialogArgs
 import com.infomaniak.mail.ui.main.SnackbarManager
 import com.infomaniak.mail.ui.main.thread.AttachmentAdapter
+import com.infomaniak.mail.ui.main.thread.webViewClient.EditorWebViewClient
 import com.infomaniak.mail.ui.newMessage.NewMessageRecipientFieldsManager.FieldType
 import com.infomaniak.mail.ui.newMessage.NewMessageViewModel.ImportationResult
 import com.infomaniak.mail.ui.newMessage.NewMessageViewModel.UiFrom
@@ -617,13 +618,8 @@ class NewMessageFragment : Fragment() {
         }
     }
 
-    private fun configureUiWithDraftData(draft: Draft) = with(binding) {
-        val alwaysShowExternalContent = localSettings.externalContent == LocalSettings.ExternalContent.ALWAYS
-        editorWebView.initEditorWebviewClient(
-            attachments = draft.attachments,
-            shouldLoadDistantResources = alwaysShowExternalContent || newMessageViewModel.shouldLoadDistantResources(),
-            onPageFinished = { editorWebView.notifyPageHasLoaded() },
-        )
+    private fun configureUiWithDraftData(draft: Draft) {
+        refreshEditorWebViewClient(newMessageViewModel.attachmentsLiveData.value ?: draft.attachments)
     }
 
     private fun observeQuotesButtonVisibility() = viewLifecycleOwner.lifecycleScope.launch {
@@ -798,6 +794,7 @@ class NewMessageFragment : Fragment() {
         var isFirstTime = true
 
         attachmentsLiveData.observe(viewLifecycleOwner) { attachments ->
+            refreshEditorWebViewClient(attachments)
 
             if (isFirstTime) {
                 isFirstTime = false
@@ -842,7 +839,7 @@ class NewMessageFragment : Fragment() {
 
                 saveAttachmentsToCacheDir(inlineAttachments) {
                     viewLifecycleOwner.lifecycleScope.launch {
-                        refreshEditorWebViewClient(updatedAttachments)
+                        refreshEditorWebViewClient(attachmentsLiveData.valueOrEmpty())
                         inlineAttachments.mapNotNull(Attachment::contentId).forEach { contentId ->
                             binding.editorWebView.executeJsMethodWhenEditorIsSetup(
                                 JsExecutableMethod("insertInlineImage", contentId),
@@ -855,11 +852,17 @@ class NewMessageFragment : Fragment() {
     }
 
     private fun refreshEditorWebViewClient(attachments: List<Attachment>) {
+        val currentClient = binding.editorWebView.webViewClient
+        if (currentClient is EditorWebViewClient) {
+            currentClient.updateAttachments(attachments)
+            return
+        }
+
         val alwaysShowExternalContent = localSettings.externalContent == LocalSettings.ExternalContent.ALWAYS
         binding.editorWebView.initEditorWebviewClient(
             attachments = attachments,
             shouldLoadDistantResources = alwaysShowExternalContent || newMessageViewModel.shouldLoadDistantResources(),
-            onPageFinished = {},
+            onPageFinished = { binding.editorWebView.notifyPageHasLoaded() },
         )
     }
 

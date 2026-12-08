@@ -26,19 +26,24 @@ import android.webkit.WebViewClient
 import com.infomaniak.mail.data.api.ApiRepository
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.extensions.getCacheFile
+import com.infomaniak.mail.data.models.extensions.getUploadLocalFile
 import com.infomaniak.mail.data.models.extensions.isUsableAttachmentFile
 import com.infomaniak.mail.utils.LocalStorageUtils
 import com.infomaniak.mail.utils.Utils
 import com.infomaniak.mail.utils.Utils.runCatchingRealm
+import com.infomaniak.mail.utils.extensions.toCidDictionary
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayInputStream
 
 abstract class MessageWebViewClient(
     private val context: Context,
-    private val cidDictionary: Map<String, Attachment>,
+    cidDictionary: Map<String, Attachment>,
     private var _shouldLoadDistantResources: Boolean,
     private val onBlockedResourcesDetected: (() -> Unit)? = null,
 ) : WebViewClient() {
+    @Volatile
+    private var cidDictionary = cidDictionary
+
     val shouldLoadDistantResources get() = _shouldLoadDistantResources
 
     private val emptyResource by lazy { WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0))) }
@@ -49,7 +54,9 @@ abstract class MessageWebViewClient(
         if (url?.scheme.equals(CID_SCHEME, ignoreCase = true)) {
             val cid = url.schemeSpecificPart
             return cidDictionary[cid]?.let { attachment ->
-                val cacheFile = runBlocking { attachment.getCacheFile(context) } ?: return@runCatchingRealm null
+                val cacheFile = attachment.getUploadLocalFile()?.takeIf { it.isUsableAttachmentFile(attachment.size) }
+                    ?: runBlocking { attachment.getCacheFile(context) }
+                    ?: return@runCatchingRealm null
 
                 val data = if (cacheFile.isUsableAttachmentFile(attachment.size)) {
                     cacheFile.inputStream()
@@ -84,6 +91,10 @@ abstract class MessageWebViewClient(
 
     fun unblockDistantResources() {
         _shouldLoadDistantResources = true
+    }
+
+    fun updateAttachments(attachments: List<Attachment>) {
+        cidDictionary = attachments.toCidDictionary()
     }
 
     companion object {

@@ -305,7 +305,7 @@ fun WebView.initEditorWebviewClient(
     }
 }
 
-private fun List<Attachment>.toCidDictionary(): Map<String, Attachment> {
+internal fun List<Attachment>.toCidDictionary(): Map<String, Attachment> {
     return buildMap {
         forEach<Attachment> {
             it.contentId?.let { cid ->
