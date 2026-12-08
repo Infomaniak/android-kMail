@@ -22,16 +22,19 @@ import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.infomaniak.lib.richhtmleditor.RichHtmlEditorWebView
 import com.infomaniak.mail.data.api.ApiRepository
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.utils.AccountUtils
 import com.infomaniak.mail.utils.LocalStorageUtils
+import com.infomaniak.mail.utils.extensions.initEditorWebviewClient
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import io.mockk.verify
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
@@ -82,6 +85,24 @@ class EditorWebViewClientTest {
         assertEquals("added.png", readCid(client, added.contentId!!))
         client.onPageFinished(webView, null)
         assertEquals(1, pageFinishedCount)
+    }
+
+    @Test
+    fun pageFinishedNotifiesOnlyTheEditorThatInstalledTheClient() {
+        val editor = mockk<RichHtmlEditorWebView>(relaxed = true) {
+            every { context } returns this@EditorWebViewClientTest.context
+        }
+        val replacement = mockk<RichHtmlEditorWebView>(relaxed = true) {
+            every { context } returns this@EditorWebViewClientTest.context
+        }
+        val client = editor.initEditorWebviewClient(emptyList(), false)
+        replacement.initEditorWebviewClient(emptyList(), false)
+
+        client.updateAttachments(emptyList())
+        client.onPageFinished(editor, null)
+
+        verify(exactly = 1) { editor.notifyPageHasLoaded() }
+        verify(exactly = 0) { replacement.notifyPageHasLoaded() }
     }
 
     @Test

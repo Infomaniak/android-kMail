@@ -852,17 +852,17 @@ class NewMessageFragment : Fragment() {
     }
 
     private fun refreshEditorWebViewClient(attachments: List<Attachment>) {
-        val currentClient = binding.editorWebView.webViewClient
+        val editorWebView = binding.editorWebView
+        val currentClient = editorWebView.webViewClient
         if (currentClient is EditorWebViewClient) {
             currentClient.updateAttachments(attachments)
             return
         }
 
         val alwaysShowExternalContent = localSettings.externalContent == LocalSettings.ExternalContent.ALWAYS
-        binding.editorWebView.initEditorWebviewClient(
+        editorWebView.initEditorWebviewClient(
             attachments = attachments,
             shouldLoadDistantResources = alwaysShowExternalContent || newMessageViewModel.shouldLoadDistantResources(),
-            onPageFinished = { binding.editorWebView.notifyPageHasLoaded() },
         )
     }
 
