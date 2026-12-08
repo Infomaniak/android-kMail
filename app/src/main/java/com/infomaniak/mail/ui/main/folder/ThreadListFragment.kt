@@ -49,6 +49,7 @@ import androidx.recyclerview.widget.RecyclerView.Adapter.StateRestorationPolicy
 import com.infomaniak.core.common.extensions.goToAppStore
 import com.infomaniak.core.common.observe
 import com.infomaniak.core.common.utils.isToday
+import com.infomaniak.core.fragmentnavigation.safelyNavigate
 import com.infomaniak.core.inappupdate.updatemanagers.InAppUpdateManager
 import com.infomaniak.core.ksuite.data.KSuite
 import com.infomaniak.core.legacy.utils.context
@@ -524,7 +525,7 @@ class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectio
             }
 
             override fun onSingleTapUp(e: MotionEvent): Boolean {
-                safeNavigate(
+                safelyNavigate(
                     resId = R.id.accountBottomSheetDialog,
                     args = AccountBottomSheetDialogArgs(showContactCard = true).toBundle(),
                 )

@@ -18,6 +18,7 @@
 package com.infomaniak.mail.utils
 
 import android.content.Context
+import com.infomaniak.core.common.extensions.capitalizeFirstChar
 import com.infomaniak.core.common.utils.format
 import com.infomaniak.core.common.utils.isInTheFuture
 import com.infomaniak.core.common.utils.isThisMonth
@@ -25,7 +26,6 @@ import com.infomaniak.core.common.utils.isThisWeek
 import com.infomaniak.core.common.utils.isThisYear
 import com.infomaniak.core.common.utils.isToday
 import com.infomaniak.core.common.utils.isYesterday
-import com.infomaniak.core.legacy.utils.capitalizeFirstChar
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.message.Message
 import com.infomaniak.mail.data.models.thread.Thread

@@ -201,6 +201,7 @@ dependencies {
     implementation(core.infomaniak.core.network)
     implementation(core.infomaniak.core.notifications)
     implementation(core.infomaniak.core.sentry)
+    implementation(core.infomaniak.core.sharedvalues)
     implementation(core.infomaniak.core.twofactorauth.back.withuserdb)
     implementation(core.infomaniak.core.twofactorauth.front)
     implementation(core.infomaniak.core.ui.compose.contactcard)

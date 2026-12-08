@@ -35,8 +35,8 @@ import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.infomaniak.core.common.cancellable
-import com.infomaniak.core.legacy.utils.clearStack
-import com.infomaniak.core.legacy.utils.hasPermissions
+import com.infomaniak.core.common.extensions.clearStack
+import com.infomaniak.core.common.extensions.hasPermissions
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.cache.RealmDatabase

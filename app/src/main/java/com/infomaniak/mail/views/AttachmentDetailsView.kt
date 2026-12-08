@@ -27,7 +27,7 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import coil3.load
 import com.infomaniak.core.common.FormatterFileSize.formatShortFileSize
-import com.infomaniak.core.legacy.utils.getAttributes
+import com.infomaniak.core.ui.view.extension.getAttributes
 import com.infomaniak.core.ui.view.extension.setMarginsRelative
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.Attachable

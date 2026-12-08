@@ -32,9 +32,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.NotificationManagerCompat.NotificationWithIdAndTag
 import com.infomaniak.core.coil.toBitmap
+import com.infomaniak.core.common.extensions.clearStack
 import com.infomaniak.core.legacy.utils.NotificationUtilsCore
 import com.infomaniak.core.legacy.utils.NotificationUtilsCore.Companion.PENDING_INTENT_FLAGS
-import com.infomaniak.core.legacy.utils.clearStack
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.core.twofactorauth.back.notifications.TwoFactorAuthNotifications
 import com.infomaniak.mail.R

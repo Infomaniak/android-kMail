@@ -39,6 +39,7 @@ import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import androidx.work.Data
 import com.airbnb.lottie.LottieAnimationView
+import com.infomaniak.core.common.extensions.hasPermissions
 import com.infomaniak.core.common.observe
 import com.infomaniak.core.common.utils.FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR
 import com.infomaniak.core.inappreview.BaseInAppReviewManager
@@ -49,7 +50,6 @@ import com.infomaniak.core.inappupdate.updatemanagers.InAppUpdateManager.Compani
 import com.infomaniak.core.ksuite.data.KSuite
 import com.infomaniak.core.legacy.utils.Utils
 import com.infomaniak.core.legacy.utils.Utils.toEnumOrThrow
-import com.infomaniak.core.legacy.utils.hasPermissions
 import com.infomaniak.core.matomo.Matomo.TrackerAction
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.BuildConfig

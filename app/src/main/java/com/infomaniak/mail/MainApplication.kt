@@ -41,10 +41,10 @@ import com.infomaniak.core.auth.AuthConfiguration
 import com.infomaniak.core.auth.models.user.User
 import com.infomaniak.core.coil.ImageLoaderProvider
 import com.infomaniak.core.common.AssociatedUserDataCleanable
+import com.infomaniak.core.common.extensions.clearStack
+import com.infomaniak.core.common.extensions.hasPermissions
 import com.infomaniak.core.crossapplogin.back.internal.deviceinfo.DeviceInfoUpdateManager
 import com.infomaniak.core.inappupdate.AppUpdateScheduler
-import com.infomaniak.core.legacy.utils.clearStack
-import com.infomaniak.core.legacy.utils.hasPermissions
 import com.infomaniak.core.network.ApiEnvironment
 import com.infomaniak.core.network.NetworkConfiguration
 import com.infomaniak.core.network.networking.HttpClientConfig

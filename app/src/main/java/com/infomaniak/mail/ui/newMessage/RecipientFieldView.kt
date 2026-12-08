@@ -34,10 +34,10 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.google.android.material.chip.Chip
-import com.infomaniak.core.legacy.utils.getAttributes
 import com.infomaniak.core.legacy.utils.hideKeyboard
 import com.infomaniak.core.legacy.utils.showKeyboard
 import com.infomaniak.core.legacy.views.DividerItemDecorator
+import com.infomaniak.core.ui.view.extension.getAttributes
 import com.infomaniak.core.ui.view.utils.toPx
 import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.MatomoMail.trackMessageEvent
