@@ -21,6 +21,7 @@ package com.infomaniak.mail.data.models.extensions
 
 import androidx.core.net.toFile
 import androidx.core.net.toUri
+import com.infomaniak.mail.data.api.ApiRoutes
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.AttachmentDisposition
 import com.infomaniak.mail.data.models.AttachmentUploadStatus
@@ -28,6 +29,7 @@ import com.infomaniak.mail.data.models.InternalModelProperties
 import com.infomaniak.mail.data.models.draft.Draft
 import com.infomaniak.mail.utils.attachment.AttachableMimeTypeUtils
 import com.infomaniak.mail.utils.SentryDebug
+import com.infomaniak.mail.utils.toSafeFileName
 
 val Attachment.isCalendarEvent: Boolean get() = AttachableMimeTypeUtils.calendarMatches.contains(mimeType)
 
@@ -53,5 +55,14 @@ fun Attachment.backupLocalData(oldAttachment: Attachment, draft: Draft) {
 fun Attachment.getUploadLocalFile() = uploadLocalUri?.toUri()?.toFile()
 
 internal fun Attachment.extractPathFromResource(): String {
-    return resource?.substringAfter("folder/")?.replace(Regex("(message|attachment)/"), "") ?: ""
+    val attachmentResource = resource ?: return ""
+    if ("folder/" in attachmentResource) {
+        return attachmentResource.substringAfter("folder/").replace(Regex("(message|attachment)/"), "")
+    }
+
+    ApiRoutes.resource(attachmentResource)
+    val attachmentUuid = uuid.takeIf(String::isNotBlank)
+        ?: throw IllegalArgumentException("Remote attachment is missing its UUID")
+    require(attachmentUuid == attachmentUuid.toSafeFileName()) { "Invalid attachment UUID for cache path" }
+    return "remote/$attachmentUuid"
 }

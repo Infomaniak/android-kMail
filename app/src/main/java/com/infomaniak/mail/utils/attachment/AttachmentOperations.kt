@@ -57,7 +57,10 @@ class DefaultAttachmentOperations @Inject constructor(
     }
 
     override suspend fun hasSupportedApp(attachment: Attachment, mailbox: Mailbox?): Boolean {
-        return attachment.openWithIntent(context, mailbox)?.hasSupportedApplications(context) == true
+        val intent = checkNotNull(attachment.openWithIntent(context, mailbox)) {
+            "Could not prepare an attachment opening intent"
+        }
+        return intent.hasSupportedApplications(context)
     }
 
     override suspend fun isCached(attachment: Attachment, mailbox: Mailbox?): Boolean {
