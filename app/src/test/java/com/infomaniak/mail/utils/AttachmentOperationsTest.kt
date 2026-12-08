@@ -138,11 +138,9 @@ class AttachmentOperationsTest {
     }
 
     @Test
-    fun remoteDraftAttachments_withTheSameNameDoNotShareCachesAcrossResourcesOrMailboxes() = runTest {
-        val firstResource = "/api/mail/mailbox/draft/attachment/first"
-        val secondResource = "/api/mail/mailbox/draft/attachment/second"
+    fun remoteDraftAttachments_withTheSameNameDoNotShareCachesAcrossUuidsOrMailboxes() = runTest {
         every { attachment.uuid } returns "first-attachment-uuid"
-        every { attachment.resource } returns firstResource
+        every { attachment.resource } returns "/api/mail/mailbox/draft/attachment/first"
         every { attachment.name } returns "example.pdf"
         val otherMailbox = mockk<Mailbox> {
             every { userId } returns DRAFT_USER_ID
@@ -151,7 +149,6 @@ class AttachmentOperationsTest {
 
         val first = checkNotNull(attachment.getCacheFile(context, draftMailbox))
         every { attachment.uuid } returns "second-attachment-uuid"
-        every { attachment.resource } returns secondResource
         val second = checkNotNull(attachment.getCacheFile(context, draftMailbox))
         val otherMailboxFile = checkNotNull(attachment.getCacheFile(context, otherMailbox))
 
