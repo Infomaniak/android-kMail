@@ -39,12 +39,18 @@ import javax.inject.Inject
 
 interface AttachmentOperations {
     suspend fun getAttachment(localUuid: String): Attachment?
-    suspend fun hasSupportedApp(attachment: Attachment, mailbox: Mailbox? = null): Boolean
+    suspend fun checkSupportingApp(attachment: Attachment, mailbox: Mailbox? = null): SupportingAppCheck
     suspend fun isCached(attachment: Attachment, mailbox: Mailbox? = null): Boolean
     suspend fun getOpenIntent(attachment: Attachment, intentType: AttachmentIntentType = OPEN_WITH, mailbox: Mailbox? = null): Intent?
     suspend fun download(attachment: Attachment, mailbox: Mailbox? = null): Boolean
     fun canSaveOnKDrive(): Boolean
     fun openDriveAppStore()
+}
+
+enum class SupportingAppCheck {
+    Supported,
+    Unsupported,
+    IntentUnavailable,
 }
 
 class DefaultAttachmentOperations @Inject constructor(
@@ -56,11 +62,9 @@ class DefaultAttachmentOperations @Inject constructor(
         return runCatchingRealm { attachmentController.getAttachment(localUuid) }.getOrNull()
     }
 
-    override suspend fun hasSupportedApp(attachment: Attachment, mailbox: Mailbox?): Boolean {
-        val intent = checkNotNull(attachment.openWithIntent(context, mailbox)) {
-            "Could not prepare an attachment opening intent"
-        }
-        return intent.hasSupportedApplications(context)
+    override suspend fun checkSupportingApp(attachment: Attachment, mailbox: Mailbox?): SupportingAppCheck {
+        val intent = attachment.openWithIntent(context, mailbox) ?: return SupportingAppCheck.IntentUnavailable
+        return if (intent.hasSupportedApplications(context)) SupportingAppCheck.Supported else SupportingAppCheck.Unsupported
     }
 
     override suspend fun isCached(attachment: Attachment, mailbox: Mailbox?): Boolean {

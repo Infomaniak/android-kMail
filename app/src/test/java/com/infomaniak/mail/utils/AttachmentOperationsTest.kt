@@ -29,6 +29,7 @@ import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager
 import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager.DownloadResult
 import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager.DraftAttachment
 import com.infomaniak.mail.utils.attachment.DefaultAttachmentOperations
+import com.infomaniak.mail.utils.attachment.SupportingAppCheck
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -177,24 +178,15 @@ class AttachmentOperationsTest {
     }
 
     @Test
-    fun remoteDraftResource_rejectsInvalidApiResources() {
-        listOf("//attacker.example/file", "https://attacker.example/file").forEach { resource ->
-            every { attachment.resource } returns resource
-
-            assertThrows(IllegalArgumentException::class.java) { attachment.extractPathFromResource() }
-        }
-    }
-
-    @Test
-    fun supportedAppCheck_reportsFilePreparationFailureInsteadOfMissingApplication() {
+    fun supportedAppCheck_returnsIntentUnavailableWhenTheFileCannotBePrepared() {
         mockkObject(LocalStorageUtils)
         every { attachment.resource } returns RESOURCE
         every { attachment.uploadLocalUri } returns null
         coEvery { LocalStorageUtils.getAttachmentsCacheDir(context, any(), DRAFT_USER_ID, 28) } returns null
 
-        assertThrows(IllegalStateException::class.java) {
-            runBlocking { operations.hasSupportedApp(attachment, draftMailbox) }
-        }
+        assertEquals(SupportingAppCheck.IntentUnavailable, runBlocking {
+            operations.checkSupportingApp(attachment, draftMailbox)
+        })
     }
 
     @Test

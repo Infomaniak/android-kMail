@@ -36,6 +36,9 @@ import com.infomaniak.mail.di.IoDispatcher
 import com.infomaniak.mail.ui.main.SnackbarManager
 import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager.DownloadResult
 import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager.DraftAttachment
+import com.infomaniak.mail.utils.attachment.SupportingAppCheck.IntentUnavailable
+import com.infomaniak.mail.utils.attachment.SupportingAppCheck.Supported
+import com.infomaniak.mail.utils.attachment.SupportingAppCheck.Unsupported
 import com.infomaniak.mail.utils.extensions.AttachmentExt.AttachmentIntentType
 import com.infomaniak.mail.utils.extensions.AttachmentExt.AttachmentIntentType.OPEN_WITH
 import com.infomaniak.mail.utils.extensions.AttachmentExt.AttachmentIntentType.SAVE_TO_DRIVE
@@ -94,11 +97,15 @@ class AttachmentOpeningManager @Inject constructor(
             runCatching {
                 val draft = draftAttachment()
                 if (intentType == OPEN_WITH) {
-                    val canOpen = withContext(ioDispatcher) {
+                    val supportingApp = withContext(ioDispatcher) {
                         val attachment = draft?.attachment ?: attachmentOperations.getAttachment(localUuid)
-                        attachment?.let { attachmentOperations.hasSupportedApp(it, draft?.mailbox) }
+                        attachment?.let { attachmentOperations.checkSupportingApp(it, draft?.mailbox) }
                     }
-                    if (canOpen == false) return@runCatching DownloadResult.Failed(R.string.errorNoSupportingAppFound)
+                    when (supportingApp) {
+                        Unsupported -> return@runCatching DownloadResult.Failed(R.string.errorNoSupportingAppFound)
+                        IntentUnavailable -> return@runCatching DownloadResult.Failed(R.string.anErrorHasOccurred)
+                        Supported, null -> Unit
+                    }
                 }
 
                 downloadManager.downloadAttachment(localUuid, scope, draft).await()
