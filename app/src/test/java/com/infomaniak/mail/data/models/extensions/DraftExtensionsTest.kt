@@ -29,11 +29,11 @@ import org.junit.Test
 class DraftExtensionsTest {
 
     @Test
-    fun action_readsLowercaseApiValues() {
+    fun action_roundTripsApiValues() {
         DraftAction.entries.forEach { draftAction ->
             val draft = Draft().apply { action = draftAction }
 
-            assertEquals(draftAction.apiCallValue, draft._action)
+            assertEquals(draftAction.apiValue, draft._action)
             assertEquals(draftAction, draft.action)
         }
     }
