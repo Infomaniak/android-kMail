@@ -32,7 +32,6 @@ import androidx.navigation.NavDirections
 import com.infomaniak.core.fragmentnavigation.safelyNavigate
 import com.infomaniak.core.ksuite.data.KSuite
 import com.infomaniak.core.legacy.utils.hideKeyboard
-import com.infomaniak.core.legacy.utils.safeNavigate
 import com.infomaniak.lib.richhtmleditor.executor.JsExecutableMethod
 import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.MatomoMail.trackAiWriterEvent
@@ -217,7 +216,7 @@ class NewMessageAiManager @Inject constructor(
     private fun navigateToDiscoveryBottomSheetIfFirstTime() = with(localSettings) {
         if (showAiDiscoveryBottomSheet) {
             showAiDiscoveryBottomSheet = false
-            fragment.safeNavigate(NewMessageFragmentDirections.actionNewMessageFragmentToAiDiscoveryBottomSheetDialog())
+            fragment.safelyNavigate(NewMessageFragmentDirections.actionNewMessageFragmentToAiDiscoveryBottomSheetDialog())
         }
     }
 

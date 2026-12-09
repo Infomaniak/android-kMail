@@ -17,9 +17,10 @@
  */
 package com.infomaniak.mail.data.models.draft
 
+import com.infomaniak.core.common.utils.ApiEnum
 import com.infomaniak.mail.MatomoMail
 
-enum class DraftAction(val apiCallValue: String, val matomoName: MatomoMail.MatomoName) {
+enum class DraftAction(override val apiValue: String, val matomoName: MatomoMail.MatomoName) : ApiEnum {
     SAVE("save", MatomoMail.MatomoName.SaveDraft),
     SEND("send", MatomoMail.MatomoName.SendMail),
     SEND_REACTION("send_reaction", MatomoMail.MatomoName.SendReaction),

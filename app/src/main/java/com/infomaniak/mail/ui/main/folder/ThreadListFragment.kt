@@ -54,7 +54,6 @@ import com.infomaniak.core.inappupdate.updatemanagers.InAppUpdateManager
 import com.infomaniak.core.ksuite.data.KSuite
 import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.core.legacy.utils.getBackNavigationResult
-import com.infomaniak.core.legacy.utils.safeNavigate
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.core.ui.view.extension.setMargins
 import com.infomaniak.core.ui.view.extension.setPaddingRelative
@@ -472,7 +471,7 @@ class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectio
         }
 
         searchButton.setOnClickListener {
-            safeNavigate(
+            safelyNavigate(
                 // We need a valid Folder ID for the API call to not fail, but the value itself won't be used.
                 // So if we don't have any, we use a hardcoded one (corresponding to "INBOX" folder).
                 ThreadListFragmentDirections.actionThreadListFragmentToSearchFragment(
