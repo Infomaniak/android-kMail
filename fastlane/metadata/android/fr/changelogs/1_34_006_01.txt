@@ -1,0 +1,3 @@
+- Correction de l'affichage des images insérées dans l'éditeur d'email
+- Correction de l'ouverture des pièces jointes des brouillons distants
+- Correction du saut de position de lecture lors du zoom sur un email

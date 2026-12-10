@@ -1,0 +1,3 @@
+- Fix newly added inline images not showing in the email editor
+- Fix attachments in remote drafts failing to open
+- Fix the email reading position jumping when zooming in
