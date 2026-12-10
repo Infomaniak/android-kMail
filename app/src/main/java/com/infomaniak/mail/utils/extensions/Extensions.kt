@@ -78,6 +78,7 @@ import com.infomaniak.core.network.utils.ApiErrorCode.Companion.translateError
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.core.ui.showToast
 import com.infomaniak.core.ui.view.utils.SnackbarUtils.showSnackbar
+import com.infomaniak.lib.richhtmleditor.RichHtmlEditorWebView
 import com.infomaniak.mail.BuildConfig
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.cache.mailboxContent.FolderController
@@ -288,10 +289,9 @@ fun WebView.initEditorWebviewBridge(
     addJavascriptInterface(editorJsBridge, "kmail")
 }
 
-fun WebView.initEditorWebviewClient(
+fun RichHtmlEditorWebView.initEditorWebviewClient(
     attachments: List<Attachment>,
     shouldLoadDistantResources: Boolean,
-    onPageFinished: () -> Unit,
 ): EditorWebViewClient {
     val cidDictionary = attachments.toCidDictionary()
 
@@ -299,13 +299,13 @@ fun WebView.initEditorWebviewClient(
         context,
         cidDictionary,
         shouldLoadDistantResources,
-        onPageFinished,
+        onPageFinished = { notifyPageHasLoaded() },
     ).also {
         webViewClient = it
     }
 }
 
-private fun List<Attachment>.toCidDictionary(): Map<String, Attachment> {
+internal fun List<Attachment>.toCidDictionary(): Map<String, Attachment> {
     return buildMap {
         forEach<Attachment> {
             it.contentId?.let { cid ->
