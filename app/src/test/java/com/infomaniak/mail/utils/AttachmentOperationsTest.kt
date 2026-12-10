@@ -22,7 +22,6 @@ import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.data.api.ApiRepository
 import com.infomaniak.mail.data.cache.mailboxContent.AttachmentController
 import com.infomaniak.mail.data.models.Attachment
-import com.infomaniak.mail.data.models.extensions.extractPathFromResource
 import com.infomaniak.mail.data.models.extensions.getCacheFile
 import com.infomaniak.mail.data.models.mailbox.Mailbox
 import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager
@@ -58,7 +57,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertThrows
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -170,11 +169,17 @@ class AttachmentOperationsTest {
     }
 
     @Test
-    fun remoteDraftAttachment_rejectsAnUnsafeUuidForItsCachePath() {
+    fun remoteDraftAttachment_withMissingOrUnsafeUuidDoesNotUseTheMailboxCacheRoot() = runTest {
         every { attachment.resource } returns "/api/mail/mailbox/draft/attachment/first"
-        every { attachment.uuid } returns "../outside"
 
-        assertThrows(IllegalArgumentException::class.java) { attachment.extractPathFromResource() }
+        for (uuid in listOf("", "../outside")) {
+            every { attachment.uuid } returns uuid
+
+            assertNull(attachment.getCacheFile(context, draftMailbox))
+            assertFalse(operations.download(attachment, draftMailbox))
+        }
+
+        coVerify(exactly = 0) { ApiRepository.downloadAttachment(any(), any()) }
     }
 
     @Test

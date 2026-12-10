@@ -21,6 +21,7 @@ package com.infomaniak.mail.data.models.extensions
 
 import androidx.core.net.toFile
 import androidx.core.net.toUri
+import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.AttachmentDisposition
 import com.infomaniak.mail.data.models.AttachmentUploadStatus
@@ -55,14 +56,17 @@ fun Attachment.backupLocalData(oldAttachment: Attachment, draft: Draft) {
 
 fun Attachment.getUploadLocalFile() = uploadLocalUri?.toUri()?.toFile()
 
-internal fun Attachment.extractPathFromResource(): String {
+internal fun Attachment.extractPathFromResource(): String? {
     val attachmentResource = resource ?: return ""
     if (FOLDER_PATH_SEGMENT in attachmentResource) {
         return attachmentResource.substringAfter(FOLDER_PATH_SEGMENT).replace(Regex("(message|attachment)/"), "")
     }
 
-    val attachmentUuid = uuid.takeIf(String::isNotBlank)
-        ?: throw IllegalArgumentException("Remote attachment is missing its UUID")
-    require(attachmentUuid == attachmentUuid.toSafeFileName()) { "Invalid attachment UUID for cache path" }
+    val attachmentUuid = uuid
+    if (attachmentUuid.isBlank() || attachmentUuid != attachmentUuid.toSafeFileName()) {
+        SentryLog.e("AttachmentCache", "Remote attachment UUID is missing or invalid for its cache path")
+        return null
+    }
+
     return "remote/$attachmentUuid"
 }

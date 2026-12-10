@@ -47,12 +47,6 @@ interface AttachmentOperations {
     fun openDriveAppStore()
 }
 
-enum class SupportingAppCheck {
-    Supported,
-    Unsupported,
-    IntentUnavailable,
-}
-
 class DefaultAttachmentOperations @Inject constructor(
     @ActivityContext private val context: Context,
     private val attachmentController: AttachmentController,
@@ -85,4 +79,10 @@ class DefaultAttachmentOperations @Inject constructor(
     override fun canSaveOnKDrive(): Boolean = SaveOnKDriveUtils.canSaveOnKDrive(context)
 
     override fun openDriveAppStore() = context.goToAppStore(DRIVE_PACKAGE)
+}
+
+enum class SupportingAppCheck {
+    Supported,
+    Unsupported,
+    IntentUnavailable,
 }
