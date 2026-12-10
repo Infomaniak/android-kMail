@@ -22,11 +22,13 @@ import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.data.api.ApiRepository
 import com.infomaniak.mail.data.cache.mailboxContent.AttachmentController
 import com.infomaniak.mail.data.models.Attachment
+import com.infomaniak.mail.data.models.extensions.getCacheFile
 import com.infomaniak.mail.data.models.mailbox.Mailbox
 import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager
 import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager.DownloadResult
 import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager.DraftAttachment
 import com.infomaniak.mail.utils.attachment.DefaultAttachmentOperations
+import com.infomaniak.mail.utils.attachment.SupportingAppCheck
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -54,6 +56,8 @@ import okio.source
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -109,6 +113,85 @@ class AttachmentOperationsTest {
         coEvery { LocalStorageUtils.downloadThenSaveAttachmentToCacheDir(context, attachment) } returns false
 
         assertFalse(operations.download(attachment))
+    }
+
+    @Test
+    fun remoteDraftAttachment_isDownloadedAndReusedFromItsMailboxCache() = runTest {
+        val resource = "/api/mail/mailbox/draft/attachment/first"
+        every { attachment.uuid } returns REMOTE_ATTACHMENT_UUID
+        every { attachment.resource } returns resource
+        every { attachment.name } returns "example.pdf"
+        every { attachment.size } returns 3
+        every { attachment.uploadLocalUri } returns null
+        coEvery { ApiRepository.downloadAttachment(resource, DRAFT_USER_ID) } answers { response("pdf".toResponseBody()) }
+
+        val cacheFile = checkNotNull(attachment.getCacheFile(context, draftMailbox))
+        val mailboxRoot = cache.root.resolve("attachments_cache/17/28").canonicalFile.toPath()
+        assertTrue(cacheFile.canonicalFile.toPath().startsWith(mailboxRoot.resolve("remote/$REMOTE_ATTACHMENT_UUID")))
+        assertTrue(cacheFile.canonicalFile.toPath().startsWith(mailboxRoot))
+        assertFalse(operations.isCached(attachment, draftMailbox))
+
+        assertTrue(operations.download(attachment, draftMailbox))
+        assertEquals("pdf", cacheFile.readText())
+        assertTrue(operations.isCached(attachment, draftMailbox))
+        assertEquals(cacheFile, attachment.getCacheFile(context, draftMailbox))
+    }
+
+    @Test
+    fun remoteDraftAttachments_withTheSameNameDoNotShareCachesAcrossUuidsOrMailboxes() = runTest {
+        every { attachment.uuid } returns "first-attachment-uuid"
+        every { attachment.resource } returns "/api/mail/mailbox/draft/attachment/first"
+        every { attachment.name } returns "example.pdf"
+        val otherMailbox = mockk<Mailbox> {
+            every { userId } returns DRAFT_USER_ID
+            every { mailboxId } returns 29
+        }
+
+        val first = checkNotNull(attachment.getCacheFile(context, draftMailbox))
+        every { attachment.uuid } returns "second-attachment-uuid"
+        val second = checkNotNull(attachment.getCacheFile(context, draftMailbox))
+        val otherMailboxFile = checkNotNull(attachment.getCacheFile(context, otherMailbox))
+
+        assertNotEquals(first, second)
+        assertNotEquals(second, otherMailboxFile)
+    }
+
+    @Test
+    fun remoteDraftResource_withTraversalCannotEscapeTheMailboxCache() = runTest {
+        every { attachment.uuid } returns REMOTE_ATTACHMENT_UUID
+        every { attachment.resource } returns "/api/mail/mailbox/draft/attachment/../../../../outside"
+        every { attachment.name } returns "example.pdf"
+
+        val cacheFile = checkNotNull(attachment.getCacheFile(context, draftMailbox))
+        val mailboxRoot = cache.root.resolve("attachments_cache/17/28").canonicalFile.toPath()
+
+        assertTrue(cacheFile.canonicalFile.toPath().startsWith(mailboxRoot))
+    }
+
+    @Test
+    fun remoteDraftAttachment_withMissingOrUnsafeUuidDoesNotUseTheMailboxCacheRoot() = runTest {
+        every { attachment.resource } returns "/api/mail/mailbox/draft/attachment/first"
+
+        for (uuid in listOf("", "../outside")) {
+            every { attachment.uuid } returns uuid
+
+            assertNull(attachment.getCacheFile(context, draftMailbox))
+            assertFalse(operations.download(attachment, draftMailbox))
+        }
+
+        coVerify(exactly = 0) { ApiRepository.downloadAttachment(any(), any()) }
+    }
+
+    @Test
+    fun supportedAppCheck_returnsIntentUnavailableWhenTheFileCannotBePrepared() {
+        mockkObject(LocalStorageUtils)
+        every { attachment.resource } returns RESOURCE
+        every { attachment.uploadLocalUri } returns null
+        coEvery { LocalStorageUtils.getAttachmentsCacheDir(context, any(), DRAFT_USER_ID, 28) } returns null
+
+        assertEquals(SupportingAppCheck.IntentUnavailable, runBlocking {
+            operations.checkSupportingApp(attachment, draftMailbox)
+        })
     }
 
     @Test
@@ -209,6 +292,7 @@ class AttachmentOperationsTest {
 
     private companion object {
         const val DRAFT_USER_ID = 17
+        const val REMOTE_ATTACHMENT_UUID = "first-attachment-uuid"
         const val RESOURCE = "folder/f1/message/m1/attachment/a1"
     }
 }

@@ -34,6 +34,7 @@ import com.infomaniak.mail.ui.main.SnackbarManager
 import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager
 import com.infomaniak.mail.utils.attachment.AttachmentOpeningManager
 import com.infomaniak.mail.utils.attachment.AttachmentOperations
+import com.infomaniak.mail.utils.attachment.SupportingAppCheck
 import com.infomaniak.mail.utils.extensions.AttachmentExt.AttachmentIntentType.OPEN_WITH
 import com.infomaniak.mail.utils.extensions.AttachmentExt.AttachmentIntentType.SAVE_TO_DRIVE
 import io.mockk.Runs
@@ -120,7 +121,7 @@ class AttachmentOpeningManagerTest {
         val intent = mockk<Intent>()
         var isCached = cached
         coEvery { operations.getAttachment(localUuid) } returns attachment
-        coEvery { operations.hasSupportedApp(attachment) } returns true
+        coEvery { operations.checkSupportingApp(attachment) } returns SupportingAppCheck.Supported
         coEvery { operations.isCached(attachment) } answers { isCached }
         coEvery { operations.getOpenIntent(attachment) } returns intent
         coEvery { operations.download(attachment) } coAnswers {
@@ -339,7 +340,7 @@ class AttachmentOpeningManagerTest {
         val attachment = mockk<Attachment> { every { localUuid } returns "draft-uuid" }
         val draftMailbox = mockk<Mailbox>()
         val intent = mockk<Intent>()
-        coEvery { operations.hasSupportedApp(attachment, draftMailbox) } returns true
+        coEvery { operations.checkSupportingApp(attachment, draftMailbox) } returns SupportingAppCheck.Supported
         coEvery { operations.isCached(attachment, draftMailbox) } returns false
         coEvery { operations.download(attachment, draftMailbox) } returns true
         coEvery { operations.getOpenIntent(attachment, OPEN_WITH, draftMailbox) } returns intent
@@ -390,7 +391,7 @@ class AttachmentOpeningManagerTest {
     @Test
     fun actionDialog_noSupportingApp_closesWithoutDownloading() = runTest(dispatcher) {
         val (attachment, _) = attachment("uuid-1")
-        coEvery { operations.hasSupportedApp(attachment) } returns false
+        coEvery { operations.checkSupportingApp(attachment) } returns SupportingAppCheck.Unsupported
         var dialogClosedCount = 0
 
         openingManager.requestOpen("uuid-1", activityScope, onFinished = { dialogClosedCount++ })
@@ -403,9 +404,24 @@ class AttachmentOpeningManagerTest {
     }
 
     @Test
+    fun actionDialog_unavailableSupportingIntent_reportsGenericErrorWithoutDownloading() = runTest(dispatcher) {
+        val (attachment, _) = attachment("uuid-1")
+        coEvery { operations.checkSupportingApp(attachment) } returns SupportingAppCheck.IntentUnavailable
+        var dialogClosedCount = 0
+
+        openingManager.requestOpen("uuid-1", activityScope, onFinished = { dialogClosedCount++ })
+        advanceUntilIdle()
+
+        assertEquals(1, dialogClosedCount)
+        assertTrue(openedIntents.isEmpty())
+        coVerify(exactly = 0) { operations.download(attachment) }
+        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+    }
+
+    @Test
     fun actionDialog_supportingAppCheckFails_closesAndReportsError() = runTest(dispatcher) {
         val (attachment, _) = attachment("uuid-1")
-        coEvery { operations.hasSupportedApp(attachment) } throws IllegalStateException("Cannot query applications")
+        coEvery { operations.checkSupportingApp(attachment) } throws IllegalStateException("Cannot query applications")
         var dialogClosedCount = 0
 
         openingManager.requestOpen("uuid-1", activityScope, onFinished = { dialogClosedCount++ })
@@ -463,7 +479,7 @@ class AttachmentOpeningManagerTest {
     fun saveToDriveAction_usesSharedDownloadWithoutRequiringAnOpenWithApp() = runTest(dispatcher) {
         val (attachment, _) = attachment("uuid-1")
         val driveIntent = mockk<Intent>()
-        coEvery { operations.hasSupportedApp(attachment) } returns false
+        coEvery { operations.checkSupportingApp(attachment) } returns SupportingAppCheck.Unsupported
         coEvery { operations.getOpenIntent(attachment, SAVE_TO_DRIVE) } returns driveIntent
         var dialogClosedCount = 0
 
@@ -473,7 +489,7 @@ class AttachmentOpeningManagerTest {
         assertEquals(1, dialogClosedCount)
         assertEquals(listOf(driveIntent), openedIntents)
         coVerify(exactly = 1) { operations.download(attachment) }
-        coVerify(exactly = 0) { operations.hasSupportedApp(any()) }
+        coVerify(exactly = 0) { operations.checkSupportingApp(any()) }
         verify(exactly = 0) { snackbarManager.postValue(any()) }
     }
 
@@ -717,7 +733,7 @@ class AttachmentOpeningManagerTest {
     fun earlierSupportingAppCheckFails_afterANewRequest_doesNotShowAnError() = runTest(dispatcher) {
         val (first, _) = attachment("uuid-1")
         val (_, secondIntent) = attachment("uuid-2", cached = true)
-        coEvery { operations.hasSupportedApp(first) } coAnswers {
+        coEvery { operations.checkSupportingApp(first) } coAnswers {
             delay(300)
             throw IllegalStateException("Cannot query applications")
         }
@@ -736,9 +752,9 @@ class AttachmentOpeningManagerTest {
     fun earlierAttachmentHasNoSupportingApp_afterANewRequest_doesNotShowAnError() = runTest(dispatcher) {
         val (first, _) = attachment("uuid-1")
         val (_, secondIntent) = attachment("uuid-2", cached = true)
-        coEvery { operations.hasSupportedApp(first) } coAnswers {
+        coEvery { operations.checkSupportingApp(first) } coAnswers {
             delay(300)
-            false
+            SupportingAppCheck.Unsupported
         }
 
         openingManager.requestOpen("uuid-1", viewScope)
@@ -851,7 +867,7 @@ class AttachmentOpeningManagerTest {
     @Test
     fun missingSupportingApp_showsErrorAndDoesNotDownload() = runTest(dispatcher) {
         val (attachment, _) = attachment("uuid-1")
-        coEvery { operations.hasSupportedApp(attachment) } returns false
+        coEvery { operations.checkSupportingApp(attachment) } returns SupportingAppCheck.Unsupported
 
         openingManager.requestOpen("uuid-1", viewScope)
         advanceUntilIdle()

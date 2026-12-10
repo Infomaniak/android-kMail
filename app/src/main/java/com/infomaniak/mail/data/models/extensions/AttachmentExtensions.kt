@@ -21,6 +21,7 @@ package com.infomaniak.mail.data.models.extensions
 
 import androidx.core.net.toFile
 import androidx.core.net.toUri
+import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.AttachmentDisposition
 import com.infomaniak.mail.data.models.AttachmentUploadStatus
@@ -28,6 +29,9 @@ import com.infomaniak.mail.data.models.InternalModelProperties
 import com.infomaniak.mail.data.models.draft.Draft
 import com.infomaniak.mail.utils.attachment.AttachableMimeTypeUtils
 import com.infomaniak.mail.utils.SentryDebug
+import com.infomaniak.mail.utils.toSafeFileName
+
+private const val FOLDER_PATH_SEGMENT = "folder/"
 
 val Attachment.isCalendarEvent: Boolean get() = AttachableMimeTypeUtils.calendarMatches.contains(mimeType)
 
@@ -52,6 +56,17 @@ fun Attachment.backupLocalData(oldAttachment: Attachment, draft: Draft) {
 
 fun Attachment.getUploadLocalFile() = uploadLocalUri?.toUri()?.toFile()
 
-internal fun Attachment.extractPathFromResource(): String {
-    return resource?.substringAfter("folder/")?.replace(Regex("(message|attachment)/"), "") ?: ""
+internal fun Attachment.extractPathFromResource(): String? {
+    val attachmentResource = resource ?: return ""
+    if (FOLDER_PATH_SEGMENT in attachmentResource) {
+        return attachmentResource.substringAfter(FOLDER_PATH_SEGMENT).replace(Regex("(message|attachment)/"), "")
+    }
+
+    val attachmentUuid = uuid
+    if (attachmentUuid.isBlank() || attachmentUuid != attachmentUuid.toSafeFileName()) {
+        SentryLog.e("AttachmentCache", "Remote attachment UUID is missing or invalid for its cache path")
+        return null
+    }
+
+    return "remote/$attachmentUuid"
 }

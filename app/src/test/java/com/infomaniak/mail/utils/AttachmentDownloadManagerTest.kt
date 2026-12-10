@@ -78,7 +78,6 @@ class AttachmentDownloadManagerTest {
     private fun attachment(localUuid: String, cached: Boolean = false, duration: Long = 100): Attachment {
         val attachment = mockk<Attachment> { every { this@mockk.localUuid } returns localUuid }
         coEvery { operations.getAttachment(localUuid) } returns attachment
-        coEvery { operations.hasSupportedApp(attachment) } returns true
         coEvery { operations.isCached(attachment) } returns cached
         coEvery { operations.download(attachment) } coAnswers {
             delay(duration)
@@ -268,15 +267,13 @@ class AttachmentDownloadManagerTest {
     }
 
     @Test
-    fun downloadWithoutSupportingApp_isStillAvailableForSaveToDrive() = runTest(dispatcher) {
+    fun downloadDoesNotRequireSupportingAppPreflight() = runTest(dispatcher) {
         val attachment = attachment("uuid-1")
-        coEvery { operations.hasSupportedApp(attachment) } returns false
 
         manager.downloadAttachment("uuid-1", scope)
         advanceUntilIdle()
 
         coVerify(exactly = 1) { operations.download(attachment) }
-        coVerify(exactly = 0) { operations.hasSupportedApp(any()) }
     }
 
     @Test
