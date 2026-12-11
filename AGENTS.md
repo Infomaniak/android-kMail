@@ -54,13 +54,13 @@ android-kMail/
 ./gradlew :app:assembleStandardDebug
 
 # Build included Core modules
-./gradlew :Core:Legacy:assemble :Core:Legacy:Confetti:assemble
+./gradlew :Core:Legacy:assemble
 
 # Run all tests
-./gradlew :app:testStandardDebugUnitTest && ./gradlew :Core:Legacy:test :Core:Legacy:Confetti:test
+./gradlew :app:testStandardDebugUnitTest && ./gradlew :Core:Legacy:test
 
 # Lint included Core modules (uses ktlint)
-./gradlew :Core:Legacy:ktlintCheck :Core:Legacy:Confetti:ktlintCheck
+./gradlew :Core:Legacy:ktlintCheck
 ```
 
 ## Important Rules

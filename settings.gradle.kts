@@ -67,7 +67,6 @@ if (useOldKotlinCompositeBuild) {
 include(
     ":app",
     ":Core:Legacy",
-    ":Core:Legacy:Confetti",
     ":EmojiComponents",
     ":HtmlCleaner",
 )
