@@ -23,7 +23,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
-import com.infomaniak.core.legacy.utils.safeNavigate
+import com.infomaniak.core.fragmentnavigation.navigateWithLegacyCurrentClassName
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.ui.main.thread.actions.AttachmentActionsBottomSheetDialog
@@ -59,14 +59,14 @@ class AttachmentDialogNavigationTest {
 
     @Before
     fun setUp() {
-        mockkStatic("androidx.navigation.fragment.FragmentKt", "com.infomaniak.core.legacy.utils.ExtensionsKt")
+        mockkStatic("androidx.navigation.fragment.FragmentKt", "com.infomaniak.core.fragmentnavigation.FragmentNavigationExtKt")
         mockkObject(AttachmentExt)
         every { fragment.findNavController() } returns navController
         every { navController.currentDestination } returns currentDestination
         every { currentDestination.id } returns R.id.attachmentActionsBottomSheetDialog
         every { attachment.createDownloadDialogNavArgs(OPEN_WITH) } returns args
         every {
-            fragment.safeNavigate(
+            fragment.navigateWithLegacyCurrentClassName(
                 resId = R.id.downloadAttachmentProgressDialog,
                 args = args,
                 navOptions = capture(navigationOptions),
@@ -78,7 +78,7 @@ class AttachmentDialogNavigationTest {
     @After
     fun tearDown() {
         unmockkObject(AttachmentExt)
-        unmockkStatic("androidx.navigation.fragment.FragmentKt", "com.infomaniak.core.legacy.utils.ExtensionsKt")
+        unmockkStatic("androidx.navigation.fragment.FragmentKt", "com.infomaniak.core.fragmentnavigation.FragmentNavigationExtKt")
     }
 
     @Test
@@ -88,7 +88,7 @@ class AttachmentDialogNavigationTest {
         assertEquals(R.id.attachmentActionsBottomSheetDialog, navigationOptions.captured.popUpToId)
         assertTrue(navigationOptions.captured.isPopUpToInclusive())
         verify(exactly = 1) {
-            fragment.safeNavigate(
+            fragment.navigateWithLegacyCurrentClassName(
                 resId = R.id.downloadAttachmentProgressDialog,
                 args = args,
                 navOptions = any(),
@@ -105,7 +105,7 @@ class AttachmentDialogNavigationTest {
         fragment.navigateToDownloadProgressDialog(attachment, OPEN_WITH, closeAttachmentActions = true)
 
         verify(exactly = 0) {
-            fragment.safeNavigate(
+            fragment.navigateWithLegacyCurrentClassName(
                 resId = any(),
                 args = any(),
                 navOptions = any(),

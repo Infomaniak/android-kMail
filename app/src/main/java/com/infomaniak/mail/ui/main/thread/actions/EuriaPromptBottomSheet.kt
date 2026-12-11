@@ -23,7 +23,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.navArgs
-import com.infomaniak.core.legacy.utils.safeBinding
+import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.core.legacy.utils.setBackNavigationResult
 import com.infomaniak.mail.R
 import com.infomaniak.mail.databinding.ViewAiPromptBinding

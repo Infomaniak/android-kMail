@@ -17,7 +17,7 @@
  */
 package com.infomaniak.mail.ui.newMessage.encryption
 
-import com.infomaniak.core.legacy.utils.UtilsUi.openUrl
+import com.infomaniak.core.common.extensions.openUrl
 import com.infomaniak.mail.MatomoMail
 import com.infomaniak.mail.MatomoMail.MatomoName
 import splitties.init.appCtx
@@ -28,6 +28,6 @@ object EncryptionUtils {
 
     fun onReadMoreClicked() {
         MatomoMail.trackEncryptionEvent(MatomoName.ReadFAQ)
-        appCtx.openUrl(ENCRYPTION_FAQ_URL)
+        appCtx.openUrl(ENCRYPTION_FAQ_URL, openInNewTask = true)
     }
 }

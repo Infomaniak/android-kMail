@@ -25,7 +25,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.infomaniak.core.common.extensions.isNightModeEnabled
-import com.infomaniak.core.legacy.utils.safeNavigate
+import com.infomaniak.core.fragmentnavigation.navigateWithLegacyCurrentClassName
 import com.infomaniak.core.legacy.utils.setBackNavigationResult
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.MatomoMail.MatomoName
@@ -316,7 +316,7 @@ class MessageActionsBottomSheetDialog : MailActionsBottomSheetDialog() {
 
             override fun onPrint() {
                 trackBottomSheetMessageActionsEvent(MatomoName.Print)
-                safeNavigate(
+                navigateWithLegacyCurrentClassName(
                     resId = R.id.printMailFragment,
                     args = PrintMailFragmentArgs(messageUid).toBundle(),
                     currentClassName = MessageActionsBottomSheetDialog::class.java.name,

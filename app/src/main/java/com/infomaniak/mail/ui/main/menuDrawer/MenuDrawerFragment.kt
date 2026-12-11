@@ -34,10 +34,10 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.infomaniak.core.bugtracker.BugTrackerActivity
 import com.infomaniak.core.bugtracker.BugTrackerActivityArgs
+import com.infomaniak.core.common.extensions.openUrl
 import com.infomaniak.core.common.launchInOnLifecycle
+import com.infomaniak.core.fragmentnavigation.navigateWithLegacyCurrentClassName
 import com.infomaniak.core.fragmentnavigation.safelyNavigate
-import com.infomaniak.core.legacy.utils.UtilsUi.openUrl
-import com.infomaniak.core.legacy.utils.safeNavigate
 import com.infomaniak.mail.BuildConfig
 import com.infomaniak.mail.CHATBOT_URL
 import com.infomaniak.mail.IMPORT_EMAILS_URL
@@ -186,7 +186,7 @@ class MenuDrawerFragment : Fragment() {
     }
 
     private fun onInvalidMailboxClicked(mailboxEmail: String) {
-        safeNavigate(
+        navigateWithLegacyCurrentClassName(
             resId = R.id.lockedMailboxBottomSheetDialog,
             args = LockedMailboxBottomSheetDialogArgs(mailboxEmail).toBundle(),
             currentClassName = currentClassName,
@@ -270,13 +270,13 @@ class MenuDrawerFragment : Fragment() {
 
     private fun onImportMailsClicked() {
         trackMenuDrawerEvent(MatomoName.ImportEmails)
-        context?.openUrl(IMPORT_EMAILS_URL)
+        context?.openUrl(IMPORT_EMAILS_URL, openInNewTask = true)
         closeDrawer()
     }
 
     private fun onRestoreMailsClicked() {
         trackMenuDrawerEvent(MatomoName.RestoreEmails)
-        safeNavigate(R.id.restoreEmailsBottomSheetDialog, currentClassName = currentClassName)
+        navigateWithLegacyCurrentClassName(R.id.restoreEmailsBottomSheetDialog, currentClassName = currentClassName)
     }
 
     private fun onFeedbackClicked() {
@@ -298,7 +298,7 @@ class MenuDrawerFragment : Fragment() {
             }.also(::startActivity)
         } else {
             trackMenuDrawerEvent(MatomoName.Feedback)
-            context?.openUrl(requireContext().getString(R.string.urlUserReportAndroid))
+            context?.openUrl(requireContext().getString(R.string.urlUserReportAndroid), openInNewTask = true)
         }
 
         closeDrawer()
@@ -307,7 +307,7 @@ class MenuDrawerFragment : Fragment() {
     private fun onHelpClicked() {
         ShortcutManagerCompat.reportShortcutUsed(requireContext(), Shortcuts.SUPPORT.id)
         trackMenuDrawerEvent(MatomoName.Help)
-        context?.openUrl(CHATBOT_URL)
+        context?.openUrl(CHATBOT_URL, openInNewTask = true)
         closeDrawer()
     }
 

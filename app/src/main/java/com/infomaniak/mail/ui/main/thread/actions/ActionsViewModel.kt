@@ -20,7 +20,7 @@ package com.infomaniak.mail.ui.main.thread.actions
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.infomaniak.core.legacy.utils.SingleLiveEvent
+import com.infomaniak.core.livedata.SingleLiveEvent
 import com.infomaniak.core.network.models.ApiResponse
 import com.infomaniak.core.network.utils.ApiErrorCode.Companion.translateError
 import com.infomaniak.mail.R

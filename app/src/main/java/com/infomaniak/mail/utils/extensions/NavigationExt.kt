@@ -28,7 +28,7 @@ import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.infomaniak.core.common.extensions.clearStack
 import com.infomaniak.core.fragmentnavigation.isAtInitialDestination
-import com.infomaniak.core.legacy.utils.safeNavigate
+import com.infomaniak.core.fragmentnavigation.navigateWithLegacyCurrentClassName
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.draft.Draft
@@ -147,7 +147,7 @@ private fun Fragment.safeNavigateToDialog(
     val navController = runCatching { findNavController() }.getOrNull() ?: return
     if (navController.currentDestination?.id == resId) return
 
-    safeNavigate(
+    navigateWithLegacyCurrentClassName(
         resId = resId,
         args = args,
         currentClassName = currentClassName,

@@ -26,9 +26,9 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import com.infomaniak.core.common.extensions.openUrl
+import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.core.ksuite.data.KSuite
-import com.infomaniak.core.legacy.utils.UtilsUi.openUrl
-import com.infomaniak.core.legacy.utils.safeBinding
 import com.infomaniak.core.ui.view.utils.SnackbarUtils.showSnackbar
 import com.infomaniak.mail.MANAGE_SIGNATURES_URL
 import com.infomaniak.mail.MatomoMail.MatomoName
@@ -59,7 +59,7 @@ class SignatureSettingFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch { setupAdapter(mailbox()) }
 
         binding.manageSignatures.setOnClickListener {
-            requireContext().openUrl(MANAGE_SIGNATURES_URL)
+            requireContext().openUrl(MANAGE_SIGNATURES_URL, openInNewTask = true)
         }
 
         updateSignatures()

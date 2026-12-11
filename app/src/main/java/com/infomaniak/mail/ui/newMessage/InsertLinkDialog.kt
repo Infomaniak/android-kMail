@@ -25,7 +25,7 @@ import androidx.core.widget.addTextChangedListener
 import androidx.core.widget.doOnTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.infomaniak.core.legacy.utils.context
-import com.infomaniak.core.legacy.utils.showKeyboard
+import com.infomaniak.core.ui.view.extension.showKeyboard
 import com.infomaniak.mail.R
 import com.infomaniak.mail.databinding.DialogInsertLinkBinding
 import com.infomaniak.mail.ui.alertDialogs.BaseAlertDialog

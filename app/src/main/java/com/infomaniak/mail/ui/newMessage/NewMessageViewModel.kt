@@ -41,8 +41,8 @@ import com.infomaniak.core.common.extensions.parcelableArrayList
 import com.infomaniak.core.common.utils.FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR
 import com.infomaniak.core.common.utils.format
 import com.infomaniak.core.file.getFileNameAndSize
-import com.infomaniak.core.legacy.utils.SingleLiveEvent
 import com.infomaniak.core.legacy.utils.guessMimeType
+import com.infomaniak.core.livedata.SingleLiveEvent
 import com.infomaniak.core.matomo.Matomo.TrackerAction
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.core.ui.showToast

@@ -25,8 +25,8 @@ import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.core.legacy.ui.WebViewActivity
-import com.infomaniak.core.legacy.utils.safeBinding
 import com.infomaniak.core.network.AUTOLOG_URL
 import com.infomaniak.core.network.TERMINATE_ACCOUNT_URL
 import com.infomaniak.mail.databinding.FragmentAccountManagementSettingsBinding

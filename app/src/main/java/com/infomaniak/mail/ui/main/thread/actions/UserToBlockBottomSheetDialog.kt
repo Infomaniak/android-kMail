@@ -23,7 +23,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
-import com.infomaniak.core.legacy.utils.safeBinding
+import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.mail.databinding.BottomSheetUserToBlockBinding
 import com.infomaniak.mail.ui.main.thread.actions.multiselection.MultiselectionViewModel
 
