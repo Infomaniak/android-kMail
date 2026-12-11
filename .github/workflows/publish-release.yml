@@ -1,0 +1,25 @@
+name: Publish release
+
+on:
+  pull_request:
+    types: [ closed ]
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    uses: Infomaniak/.github/.github/workflows/android-publish-release.yml@v2
+    permissions:
+      contents: write # create the tag
+      actions: write # dispatch the publication on the tag
+    with:
+      app-name: 'Infomaniak Mail'
+      sentry-project: mail-android
+      kchat-app-emoji: ':ikmail:'
+      prepare-env-secrets: SENTRY_AUTH_TOKEN
+      prepare-env-script: |
+        echo "sentryAuthToken=$SENTRY_AUTH_TOKEN" > env.properties
+    secrets: inherit
