@@ -18,6 +18,8 @@
 package com.infomaniak.mail.data.api
 
 import com.infomaniak.core.auth.networking.AuthHttpClientProvider
+import com.infomaniak.core.common.utils.FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR
+import com.infomaniak.core.common.utils.format
 import com.infomaniak.core.network.networking.HttpUtils
 import com.infomaniak.core.network.networking.ManualAuthorizationRequired
 import com.infomaniak.mail.data.models.ai.AssistantMessage
@@ -42,6 +44,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.Date
 
 @OptIn(ManualAuthorizationRequired::class)
 class ApiRepositorySerializationTest {
@@ -159,7 +162,7 @@ class ApiRepositorySerializationTest {
     }
 
     @Test
-    fun addContact_encodesMixedTypeMapBody() = runTest {
+    fun addContact_encodesMixedTypeBody() = runTest {
         ApiRepository.addContact(addressBookId = 42, Recipient.createValidRecipient("john.doe@example.com", "John Doe"))
 
         assertEquals("POST", request.method)
@@ -174,6 +177,24 @@ class ApiRepositorySerializationTest {
             ),
             request.bodyJson(),
         )
+    }
+
+    @Test
+    fun mixedTypeBodies_keepTheirJsonShape() = runTest {
+        val date = Date(0)
+        val endDate = date.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR)
+
+        ApiRepository.moveMessages("mailbox", listOf("1@folder", "2@folder"), "destination", alsoMoveReactionMessages = false)
+        assertEquals(Json.parseToJsonElement("""{"uids":["1@folder","2@folder"],"to":"destination"}"""), request.bodyJson())
+
+        ApiRepository.reportPhishing("mailbox", listOf("1@folder"))
+        assertEquals(Json.parseToJsonElement("""{"type":"phishing","uids":["1@folder"]}"""), request.bodyJson())
+
+        ApiRepository.snoozeMessages("mailbox", listOf("1@folder"), date)
+        assertEquals(Json.parseToJsonElement("""{"uids":["1@folder"],"end_date":"$endDate"}"""), request.bodyJson())
+
+        ApiRepository.rescheduleSnoozedThreads("mailbox", listOf("snooze"), date)
+        assertEquals(Json.parseToJsonElement("""{"uuids":["snooze"],"end_date":"$endDate"}"""), request.bodyJson())
     }
 
     private fun Request.bodyJson() = Buffer().let { buffer ->

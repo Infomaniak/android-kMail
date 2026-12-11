@@ -92,9 +92,13 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -121,12 +125,6 @@ object ApiRepository : ApiRepositoryCore() {
         okHttpClient: OkHttpClient = AuthHttpClientProvider.authOkHttpClient,
     ): T = ApiController.callApi(url, method, body, okHttpClient)
 
-    /**
-     * Mixed-type maps would otherwise be inferred as e.g. `Map<String, Serializable>`, for which a polymorphic serializer
-     * is resolved and fails at runtime. Typing them as `Map<String, Any?>` explicitly selects Core's dynamic encoding.
-     */
-    private fun dynamicBody(vararg pairs: Pair<String, Any?>): Map<String, Any?> = mapOf(*pairs)
-
     suspend fun ping(): ApiResponse<String> = callApi(ApiRoutes.ping(), GET)
 
     suspend fun getAddressBooks(): ApiResponse<AddressBooksResult> = callApi(ApiRoutes.addressBooks(), GET)
@@ -136,12 +134,17 @@ object ApiRepository : ApiRepositoryCore() {
     suspend fun addContact(addressBookId: Int, recipient: Recipient): ApiResponse<Int> {
         val (firstName, lastName) = recipient.computeFirstAndLastName()
 
-        val body = dynamicBody(
-            "addressbookId" to addressBookId,
-            "firstname" to firstName,
-            "lastname" to lastName,
-            "emails" to arrayOf(mapOf("value" to recipient.email, "type" to "HOME")),
-        )
+        val body = buildJsonObject {
+            put("addressbookId", addressBookId)
+            put("firstname", firstName)
+            put("lastname", lastName)
+            putJsonArray("emails") {
+                addJsonObject {
+                    put("value", recipient.email)
+                    put("type", "HOME")
+                }
+            }
+        }
 
         return callApi(ApiRoutes.contact(), POST, body)
     }
@@ -314,10 +317,10 @@ object ApiRepository : ApiRepositoryCore() {
 
     suspend fun attachmentsToForward(mailboxUuid: String, message: Message): ApiResponse<AttachmentsToForwardResult> {
 
-        val body = dynamicBody(
-            "to_forward_uids" to arrayOf(message.uid),
-            "mode" to AttachmentDisposition.INLINE.name.lowercase(),
-        )
+        val body = buildJsonObject {
+            putJsonArray("to_forward_uids") { add(message.uid) }
+            put("mode", AttachmentDisposition.INLINE.name.lowercase())
+        }
 
         return callApi(ApiRoutes.attachmentToForward(mailboxUuid), POST, body)
     }
@@ -340,9 +343,16 @@ object ApiRepository : ApiRepositoryCore() {
         callApi(
             url = ApiRoutes.moveMessages(mailboxUuid).withMoveReactions(alsoMoveReactionMessages),
             method = POST,
-            body = dynamicBody("uids" to it, "to" to destinationId),
+            body = buildJsonObject {
+                putUids("uids", it)
+                put("to", destinationId)
+            },
             okHttpClient = okHttpClient,
         )
+    }
+
+    private fun JsonObjectBuilder.putUids(key: String, uids: List<String>) {
+        putJsonArray(key) { uids.forEach(::add) }
     }
 
     private fun String.withMoveReactions(alsoMoveReactions: Boolean): String {
@@ -425,7 +435,11 @@ object ApiRepository : ApiRepositoryCore() {
     }
 
     suspend fun reportPhishing(mailboxUuid: String, uids: List<String>): ApiResponse<Boolean> {
-        return callApi(ApiRoutes.reportPhishing(mailboxUuid), POST, dynamicBody("type" to "phishing", "uids" to uids))
+        val body = buildJsonObject {
+            put("type", "phishing")
+            putUids("uids", uids)
+        }
+        return callApi(ApiRoutes.reportPhishing(mailboxUuid), POST, body)
     }
 
     suspend fun blockUser(mailboxUuid: String, folderId: String, shortUid: Int): ApiResponse<Boolean> {
@@ -437,7 +451,10 @@ object ApiRepository : ApiRepositoryCore() {
             callApi(
                 url = ApiRoutes.snooze(mailboxUuid),
                 method = POST,
-                body = dynamicBody("uids" to it, "end_date" to date.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR)),
+                body = buildJsonObject {
+                    putUids("uids", it)
+                    put("end_date", date.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR))
+                },
             )
         }
     }
@@ -462,7 +479,10 @@ object ApiRepository : ApiRepositoryCore() {
             callApi(
                 url = ApiRoutes.snooze(mailboxUuid),
                 method = PUT,
-                body = dynamicBody("uuids" to it, "end_date" to newDate.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR)),
+                body = buildJsonObject {
+                    putUids("uuids", it)
+                    put("end_date", newDate.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR))
+                },
             )
         }
     }
