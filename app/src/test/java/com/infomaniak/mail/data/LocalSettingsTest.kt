@@ -30,9 +30,15 @@ import com.infomaniak.mail.data.models.SwipeAction
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 
 class LocalSettingsTest {
+
+    @Before
+    fun clearStore() {
+        store.clear()
+    }
 
     @Test
     fun enumSettings_readValuesStoredByLegacySharedValues() {

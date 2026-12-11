@@ -878,7 +878,7 @@ class NewMessageViewModel @Inject constructor(
             attachmentLocalUuid = attachment.localUuid,
             snackbarManager = snackbarManager,
         )?.let { file ->
-            val mimeType = FileType.guessMimeTypeFromFileName(file.path) ?: "*/*"
+            val mimeType = FileType.guessMimeTypeFromFileName(file.name) ?: "*/*"
             Pair(
                 attachment.initLocalValues(fileName, file.length(), mimeType, file.toUri().toString()),
                 fileSize > availableSpace,
