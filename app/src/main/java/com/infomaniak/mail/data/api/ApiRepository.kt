@@ -51,6 +51,8 @@ import com.infomaniak.mail.data.models.ShareThread
 import com.infomaniak.mail.data.models.SwissTransferContainer
 import com.infomaniak.mail.data.models.addressBook.AddressBooksResult
 import com.infomaniak.mail.data.models.ai.AiMessage
+import com.infomaniak.mail.data.models.ai.AiRequest
+import com.infomaniak.mail.data.models.ai.AiRequestMessage
 import com.infomaniak.mail.data.models.ai.AiResult
 import com.infomaniak.mail.data.models.ai.ContextMessage
 import com.infomaniak.mail.data.models.ai.UserMessage
@@ -87,6 +89,12 @@ import com.infomaniak.mail.utils.Utils.EML_CONTENT_TYPE
 import com.infomaniak.mail.utils.toSafeFileName
 import io.realm.kotlin.ext.copyFromRealm
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -102,9 +110,22 @@ object ApiRepository : ApiRepositoryCore() {
     suspend inline fun <reified T> callApi(
         url: String,
         method: ApiController.ApiMethod,
-        body: Any? = null,
+        okHttpClient: OkHttpClient = AuthHttpClientProvider.authOkHttpClient,
+    ): T = ApiController.callApi(url, method, okHttpClient)
+
+    // The body type stays reified so that Core can resolve its serializer.
+    suspend inline fun <reified T, reified B> callApi(
+        url: String,
+        method: ApiController.ApiMethod,
+        body: B?,
         okHttpClient: OkHttpClient = AuthHttpClientProvider.authOkHttpClient,
     ): T = ApiController.callApi(url, method, body, okHttpClient)
+
+    /**
+     * Mixed-type maps would otherwise be inferred as e.g. `Map<String, Serializable>`, for which a polymorphic serializer
+     * is resolved and fails at runtime. Typing them as `Map<String, Any?>` explicitly selects Core's dynamic encoding.
+     */
+    private fun dynamicBody(vararg pairs: Pair<String, Any?>): Map<String, Any?> = mapOf(*pairs)
 
     suspend fun ping(): ApiResponse<String> = callApi(ApiRoutes.ping(), GET)
 
@@ -115,7 +136,7 @@ object ApiRepository : ApiRepositoryCore() {
     suspend fun addContact(addressBookId: Int, recipient: Recipient): ApiResponse<Int> {
         val (firstName, lastName) = recipient.computeFirstAndLastName()
 
-        val body = mapOf(
+        val body = dynamicBody(
             "addressbookId" to addressBookId,
             "firstname" to firstName,
             "lastname" to lastName,
@@ -293,7 +314,7 @@ object ApiRepository : ApiRepositoryCore() {
 
     suspend fun attachmentsToForward(mailboxUuid: String, message: Message): ApiResponse<AttachmentsToForwardResult> {
 
-        val body = mapOf(
+        val body = dynamicBody(
             "to_forward_uids" to arrayOf(message.uid),
             "mode" to AttachmentDisposition.INLINE.name.lowercase(),
         )
@@ -319,7 +340,7 @@ object ApiRepository : ApiRepositoryCore() {
         callApi(
             url = ApiRoutes.moveMessages(mailboxUuid).withMoveReactions(alsoMoveReactionMessages),
             method = POST,
-            body = mapOf("uids" to it, "to" to destinationId),
+            body = dynamicBody("uids" to it, "to" to destinationId),
             okHttpClient = okHttpClient,
         )
     }
@@ -404,7 +425,7 @@ object ApiRepository : ApiRepositoryCore() {
     }
 
     suspend fun reportPhishing(mailboxUuid: String, uids: List<String>): ApiResponse<Boolean> {
-        return callApi(ApiRoutes.reportPhishing(mailboxUuid), POST, mapOf("type" to "phishing", "uids" to uids))
+        return callApi(ApiRoutes.reportPhishing(mailboxUuid), POST, dynamicBody("type" to "phishing", "uids" to uids))
     }
 
     suspend fun blockUser(mailboxUuid: String, folderId: String, shortUid: Int): ApiResponse<Boolean> {
@@ -416,7 +437,7 @@ object ApiRepository : ApiRepositoryCore() {
             callApi(
                 url = ApiRoutes.snooze(mailboxUuid),
                 method = POST,
-                body = mapOf("uids" to it, "end_date" to date.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR)),
+                body = dynamicBody("uids" to it, "end_date" to date.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR)),
             )
         }
     }
@@ -441,7 +462,7 @@ object ApiRepository : ApiRepositoryCore() {
             callApi(
                 url = ApiRoutes.snooze(mailboxUuid),
                 method = PUT,
-                body = mapOf("uuids" to it, "end_date" to newDate.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR)),
+                body = dynamicBody("uuids" to it, "end_date" to newDate.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR)),
             )
         }
     }
@@ -533,32 +554,38 @@ object ApiRepository : ApiRepositoryCore() {
         )
     }
 
-    private fun getAiBodyFromMessages(messages: List<AiMessage>) = mapOf(
-        "messages" to messages.map { message ->
-            mapOf(
-                "content" to message.content,
-                "type" to message.type,
+    private fun getAiBodyFromMessages(messages: List<AiMessage>) = AiRequest(
+        messages = messages.map { message ->
+            AiRequestMessage(
+                content = message.content,
+                type = message.type,
                 // vars is transient for response decoding, but must be sent with AI requests.
-                "vars" to message.vars.mapValues { (_, value) -> encodeAiVariable(value) },
+                vars = buildJsonObject {
+                    message.vars.forEach { (key, value) -> if (value != null) put(key, encodeAiVariable(value)) }
+                },
             )
         },
-        "output" to "mail",
+        output = "mail",
     )
 
     @OptIn(InternalModelProperties::class)
-    private fun encodeAiVariable(value: Any?): Any? = when (value) {
+    private fun encodeAiVariable(value: Any?): JsonElement = when (value) {
+        null -> JsonNull
         // Keep the existing request field names rather than the Recipient response serializer's names.
-        is Recipient -> mapOf(
-            "email" to value.email,
-            "name" to value.name,
-            "hasExternalProvider" to value.hasExternalProvider,
-            "isDisplayedAsExternal" to value.isDisplayedAsExternal,
-            "isManuallyEntered" to value.isManuallyEntered,
-            "cachedInitials" to value.cachedInitials,
-            "contactId" to value.contactId,
-        )
-        is List<*> -> value.map(::encodeAiVariable)
-        else -> value
+        is Recipient -> buildJsonObject {
+            put("email", value.email)
+            put("name", value.name)
+            put("hasExternalProvider", value.hasExternalProvider)
+            put("isDisplayedAsExternal", value.isDisplayedAsExternal)
+            put("isManuallyEntered", value.isManuallyEntered)
+            value.cachedInitials?.let { put("cachedInitials", it) }
+            put("contactId", value.contactId)
+        }
+        is List<*> -> JsonArray(value.map(::encodeAiVariable))
+        is String -> JsonPrimitive(value)
+        is Boolean -> JsonPrimitive(value)
+        is Number -> JsonPrimitive(value)
+        else -> throw IllegalArgumentException("Unsupported AI variable of type ${value.javaClass.name}")
     }
 
     suspend fun getFeatureFlags(currentMailboxUuid: String): ApiResponse<List<String>> {
@@ -612,9 +639,13 @@ object ApiRepository : ApiRepositoryCore() {
         val body = mapOf("reply" to attendanceState.apiValue)
 
         return if (useInfomaniakCalendarRoute) {
-            callApi<ApiResponse<Boolean>>(ApiRoutes.infomaniakCalendarEventReply(calendarEventId), POST, body)
+            callApi<ApiResponse<Boolean>, _>(ApiRoutes.infomaniakCalendarEventReply(calendarEventId), POST, body)
         } else {
-            callApi<ApiResponse<Map<String, CalendarEvent>>>(ApiRoutes.icsCalendarEventReply(attachmentResource), POST, body)
+            callApi<ApiResponse<Map<String, CalendarEvent>>, _>(
+                ApiRoutes.icsCalendarEventReply(attachmentResource),
+                POST,
+                body,
+            )
         }
     }
 

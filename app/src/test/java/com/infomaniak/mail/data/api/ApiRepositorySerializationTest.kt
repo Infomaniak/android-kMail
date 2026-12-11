@@ -62,6 +62,7 @@ class ApiRepositorySerializationTest {
     fun setUp() {
         mockkObject(AuthHttpClientProvider, HttpUtils)
         every { AuthHttpClientProvider.authOkHttpClientLongTimeout } returns client
+        every { AuthHttpClientProvider.authOkHttpClient } returns client
         every { HttpUtils.getHeaders(any()) } returns Headers.headersOf()
     }
 
@@ -150,6 +151,24 @@ class ApiRepositorySerializationTest {
                         {"content":"First reply","type":"assistant","vars":{}}
                     ],
                     "output":"mail"
+                }
+                """.trimIndent()
+            ),
+            request.bodyJson(),
+        )
+    }
+
+    @Test
+    fun addContact_encodesMixedTypeMapBody() = runTest {
+        ApiRepository.addContact(addressBookId = 42, Recipient.createValidRecipient("john.doe@example.com", "John Doe"))
+
+        assertEquals("POST", request.method)
+        assertEquals(
+            Json.parseToJsonElement(
+                """
+                {
+                    "addressbookId":42,"firstname":"John","lastname":"Doe",
+                    "emails":[{"value":"john.doe@example.com","type":"HOME"}]
                 }
                 """.trimIndent()
             ),
