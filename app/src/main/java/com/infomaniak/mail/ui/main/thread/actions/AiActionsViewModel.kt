@@ -23,7 +23,7 @@ import android.app.Application
 import android.os.CountDownTimer
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.infomaniak.core.legacy.utils.SingleLiveEvent
+import com.infomaniak.core.livedata.SingleLiveEvent
 import com.infomaniak.core.network.models.ApiResponse
 import com.infomaniak.core.network.models.ApiResponseStatus
 import com.infomaniak.mail.data.api.ApiRepository

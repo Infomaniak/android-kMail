@@ -19,6 +19,7 @@ plugins {
 val enableLeakCanary = false
 
 val appCompileSdk: Int = rootProject.extra["appCompileSdk"] as Int
+val appCompileSdkMinor: Int = rootProject.extra["appCompileSdkMinor"] as Int
 val appTargetSdk: Int = rootProject.extra["appTargetSdk"] as Int
 val appMinSdk: Int = rootProject.extra["appMinSdk"] as Int
 val javaVersion: JavaVersion = rootProject.extra["javaVersion"] as JavaVersion
@@ -26,6 +27,7 @@ val javaVersion: JavaVersion = rootProject.extra["javaVersion"] as JavaVersion
 android {
     namespace = "com.infomaniak.mail"
     compileSdk = appCompileSdk
+    compileSdkMinor = appCompileSdkMinor
 
     defaultConfig {
         applicationId = "com.infomaniak.mail"
@@ -197,6 +199,7 @@ dependencies {
     implementation(core.infomaniak.core.ksuite)
     implementation(core.infomaniak.core.ksuite.myksuite)
     implementation(core.infomaniak.core.ksuite.pro)
+    implementation("com.infomaniak.core:LiveData")
     implementation(core.infomaniak.core.matomo)
     implementation(core.infomaniak.core.network)
     implementation(core.infomaniak.core.notifications)
@@ -213,12 +216,12 @@ dependencies {
     implementation(core.infomaniak.core.ui.compose.materialthemefromxml)
     implementation(core.infomaniak.core.ui.compose.preview)
     implementation(core.infomaniak.core.ui.view)
+    implementation(core.infomaniak.core.ui.view.confetti)
     implementation(core.infomaniak.core.ui.view.edgetoedge)
     implementation(core.infomaniak.core.ui.view.primarypalette)
     implementation(libs.realm.models)
 
     implementation(project(":Core:Legacy"))
-    implementation(project(":Core:Legacy:Confetti"))
     implementation(project(":EmojiComponents"))
     implementation(project(":HtmlCleaner"))
 

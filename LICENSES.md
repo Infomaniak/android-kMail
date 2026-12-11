@@ -26,6 +26,7 @@ excluded). This list may not be exhaustive.
 | [Google Play App Update](https://developer.android.com/guide/playcore/in-app-updates)                        | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [Google Play Review](https://developer.android.com/guide/playcore/in-app-review)                             | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [Google Play Services](https://developers.google.com/android/guides/overview) _(standard flavor only)_       | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
+| [Infomaniak Core LiveData](https://github.com/Infomaniak/android-core/tree/main/LiveData)                    | [GNU GPL v3.0](https://www.gnu.org/licenses/gpl-3.0.html)            |
 | [Infomaniak Core Notifications](https://github.com/Infomaniak/android-core/tree/main/Notifications)          | [GNU GPL v3.0](https://www.gnu.org/licenses/gpl-3.0.html)            |
 | [Infomaniak Core SharedValues](https://github.com/Infomaniak/android-core/tree/main/SharedValues)            | [GNU GPL v3.0](https://www.gnu.org/licenses/gpl-3.0.html)            |
 | [Infomaniak Rich HTML Editor](https://github.com/Infomaniak/android-rich-html-editor)                        | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |

@@ -23,7 +23,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
-import com.infomaniak.core.legacy.utils.UtilsUi.openUrl
+import com.infomaniak.core.common.extensions.openUrl
 import com.infomaniak.mail.CHATBOT_URL
 import com.infomaniak.mail.data.models.FolderRole
 import io.sentry.Sentry
@@ -117,7 +117,7 @@ object Utils {
 
     fun openShortcutHelp(context: Context) {
         ShortcutManagerCompat.reportShortcutUsed(context, Shortcuts.SUPPORT.id)
-        context.openUrl(CHATBOT_URL)
+        context.openUrl(CHATBOT_URL, openInNewTask = true)
     }
 
     enum class MailboxErrorCode {

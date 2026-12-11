@@ -23,7 +23,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
 import androidx.core.widget.doAfterTextChanged
-import com.infomaniak.core.legacy.utils.showKeyboard
+import com.infomaniak.core.ui.view.extension.showKeyboard
 import com.infomaniak.mail.databinding.ViewAiPromptContentBinding
 
 class AiPromptView @JvmOverloads constructor(

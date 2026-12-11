@@ -41,9 +41,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView.Adapter.StateRestorationPolicy
 import com.infomaniak.core.common.observe
 import com.infomaniak.core.legacy.utils.Utils
-import com.infomaniak.core.legacy.utils.hideKeyboard
-import com.infomaniak.core.legacy.utils.showKeyboard
 import com.infomaniak.core.sentry.SentryLog
+import com.infomaniak.core.ui.view.extension.hideKeyboard
+import com.infomaniak.core.ui.view.extension.showKeyboard
 import com.infomaniak.core.ui.view.utils.SnackbarUtils.showSnackbar
 import com.infomaniak.dragdropswiperecyclerview.DragDropSwipeRecyclerView
 import com.infomaniak.dragdropswiperecyclerview.DragDropSwipeRecyclerView.ListOrientation.DirectionFlag

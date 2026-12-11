@@ -18,8 +18,8 @@
 package com.infomaniak.mail.ui.login
 
 import android.os.Bundle
+import com.infomaniak.core.common.extensions.openUrl
 import com.infomaniak.core.legacy.utils.Utils.lockOrientationForSmallScreens
-import com.infomaniak.core.legacy.utils.UtilsUi.openUrl
 import com.infomaniak.mail.BuildConfig.SHOP_URL
 import com.infomaniak.mail.R
 import com.infomaniak.mail.databinding.ActivityNoMailboxBinding
@@ -82,7 +82,7 @@ class NoMailboxActivity : BaseActivity() {
             }
 
             noMailboxActionButton.setOnClickListener {
-                openUrl(SHOP_URL)
+                openUrl(SHOP_URL, openInNewTask = true)
                 onBackPressedDispatcher.onBackPressed()
             }
 

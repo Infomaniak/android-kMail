@@ -31,11 +31,11 @@ import com.infomaniak.core.applock.AppLockHelper.silentlyReverseSwitch
 import com.infomaniak.core.applock.AppLockManager
 import com.infomaniak.core.auth.room.UserDatabase
 import com.infomaniak.core.crossapplogin.back.CrossAppLogin
+import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.core.ksuite.myksuite.ui.data.MyKSuiteData
 import com.infomaniak.core.ksuite.myksuite.ui.views.MyKSuiteDashboardFragmentArgs
 import com.infomaniak.core.ksuite.ui.utils.MatomoKSuite
 import com.infomaniak.core.legacy.utils.openAppNotificationSettings
-import com.infomaniak.core.legacy.utils.safeBinding
 import com.infomaniak.core.ui.showToast
 import com.infomaniak.mail.MatomoMail.MatomoCategory
 import com.infomaniak.mail.MatomoMail.MatomoName

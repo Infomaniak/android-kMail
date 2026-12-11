@@ -6,6 +6,7 @@ buildscript {
 
     extra.apply {
         set("appCompileSdk", 37) // Ensure any extra configChanges are added into Activities' manifests.
+        set("appCompileSdkMinor", 1)
         set("appTargetSdk", 36)
         set("appMinSdk", 27)
         set("legacyMinSdk", 27) // Duplicated from `Core/Legacy/build.gradle` : `legacyMinSdk = 27`

@@ -27,8 +27,8 @@ import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.infomaniak.core.common.utils.FORMAT_DATE_WITH_TIMEZONE
 import com.infomaniak.core.common.utils.FORMAT_EVENT_DATE
 import com.infomaniak.core.common.utils.format
+import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.core.legacy.utils.Utils
-import com.infomaniak.core.legacy.utils.safeBinding
 import com.infomaniak.core.matomo.Matomo.TrackerAction
 import com.infomaniak.core.network.utils.ApiErrorCode.Companion.translateError
 import com.infomaniak.core.ui.view.extension.hideProgressCatching

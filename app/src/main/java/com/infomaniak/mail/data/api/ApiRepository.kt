@@ -44,12 +44,15 @@ import com.infomaniak.mail.data.models.AttachmentsToForwardResult
 import com.infomaniak.mail.data.models.BackupResult
 import com.infomaniak.mail.data.models.Folder
 import com.infomaniak.mail.data.models.InfomaniakPassword
+import com.infomaniak.mail.data.models.InternalModelProperties
 import com.infomaniak.mail.data.models.MoveResult
 import com.infomaniak.mail.data.models.Quotas
 import com.infomaniak.mail.data.models.ShareThread
 import com.infomaniak.mail.data.models.SwissTransferContainer
 import com.infomaniak.mail.data.models.addressBook.AddressBooksResult
 import com.infomaniak.mail.data.models.ai.AiMessage
+import com.infomaniak.mail.data.models.ai.AiRequest
+import com.infomaniak.mail.data.models.ai.AiRequestMessage
 import com.infomaniak.mail.data.models.ai.AiResult
 import com.infomaniak.mail.data.models.ai.ContextMessage
 import com.infomaniak.mail.data.models.ai.UserMessage
@@ -86,6 +89,16 @@ import com.infomaniak.mail.utils.Utils.EML_CONTENT_TYPE
 import com.infomaniak.mail.utils.toSafeFileName
 import io.realm.kotlin.ext.copyFromRealm
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -101,9 +114,16 @@ object ApiRepository : ApiRepositoryCore() {
     suspend inline fun <reified T> callApi(
         url: String,
         method: ApiController.ApiMethod,
-        body: Any? = null,
         okHttpClient: OkHttpClient = AuthHttpClientProvider.authOkHttpClient,
-    ): T = ApiController.callApi(url, method, body, okHttpClient, useKotlinxSerialization = true)
+    ): T = ApiController.callApi(url, method, okHttpClient)
+
+    // The body type stays reified so that Core can resolve its serializer.
+    suspend inline fun <reified T, reified B> callApi(
+        url: String,
+        method: ApiController.ApiMethod,
+        body: B?,
+        okHttpClient: OkHttpClient = AuthHttpClientProvider.authOkHttpClient,
+    ): T = ApiController.callApi(url, method, body, okHttpClient)
 
     suspend fun ping(): ApiResponse<String> = callApi(ApiRoutes.ping(), GET)
 
@@ -114,12 +134,17 @@ object ApiRepository : ApiRepositoryCore() {
     suspend fun addContact(addressBookId: Int, recipient: Recipient): ApiResponse<Int> {
         val (firstName, lastName) = recipient.computeFirstAndLastName()
 
-        val body = mapOf(
-            "addressbookId" to addressBookId,
-            "firstname" to firstName,
-            "lastname" to lastName,
-            "emails" to arrayOf(mapOf("value" to recipient.email, "type" to "HOME")),
-        )
+        val body = buildJsonObject {
+            put("addressbookId", addressBookId)
+            put("firstname", firstName)
+            put("lastname", lastName)
+            putJsonArray("emails") {
+                addJsonObject {
+                    put("value", recipient.email)
+                    put("type", "HOME")
+                }
+            }
+        }
 
         return callApi(ApiRoutes.contact(), POST, body)
     }
@@ -292,10 +317,10 @@ object ApiRepository : ApiRepositoryCore() {
 
     suspend fun attachmentsToForward(mailboxUuid: String, message: Message): ApiResponse<AttachmentsToForwardResult> {
 
-        val body = mapOf(
-            "to_forward_uids" to arrayOf(message.uid),
-            "mode" to AttachmentDisposition.INLINE.name.lowercase(),
-        )
+        val body = buildJsonObject {
+            putJsonArray("to_forward_uids") { add(message.uid) }
+            put("mode", AttachmentDisposition.INLINE.name.lowercase())
+        }
 
         return callApi(ApiRoutes.attachmentToForward(mailboxUuid), POST, body)
     }
@@ -318,9 +343,16 @@ object ApiRepository : ApiRepositoryCore() {
         callApi(
             url = ApiRoutes.moveMessages(mailboxUuid).withMoveReactions(alsoMoveReactionMessages),
             method = POST,
-            body = mapOf("uids" to it, "to" to destinationId),
+            body = buildJsonObject {
+                putUids("uids", it)
+                put("to", destinationId)
+            },
             okHttpClient = okHttpClient,
         )
+    }
+
+    private fun JsonObjectBuilder.putUids(key: String, uids: List<String>) {
+        putJsonArray(key) { uids.forEach(::add) }
     }
 
     private fun String.withMoveReactions(alsoMoveReactions: Boolean): String {
@@ -403,7 +435,11 @@ object ApiRepository : ApiRepositoryCore() {
     }
 
     suspend fun reportPhishing(mailboxUuid: String, uids: List<String>): ApiResponse<Boolean> {
-        return callApi(ApiRoutes.reportPhishing(mailboxUuid), POST, mapOf("type" to "phishing", "uids" to uids))
+        val body = buildJsonObject {
+            put("type", "phishing")
+            putUids("uids", uids)
+        }
+        return callApi(ApiRoutes.reportPhishing(mailboxUuid), POST, body)
     }
 
     suspend fun blockUser(mailboxUuid: String, folderId: String, shortUid: Int): ApiResponse<Boolean> {
@@ -415,7 +451,10 @@ object ApiRepository : ApiRepositoryCore() {
             callApi(
                 url = ApiRoutes.snooze(mailboxUuid),
                 method = POST,
-                body = mapOf("uids" to it, "end_date" to date.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR)),
+                body = buildJsonObject {
+                    putUids("uids", it)
+                    put("end_date", date.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR))
+                },
             )
         }
     }
@@ -440,7 +479,10 @@ object ApiRepository : ApiRepositoryCore() {
             callApi(
                 url = ApiRoutes.snooze(mailboxUuid),
                 method = PUT,
-                body = mapOf("uuids" to it, "end_date" to newDate.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR)),
+                body = buildJsonObject {
+                    putUids("uuids", it)
+                    put("end_date", newDate.format(FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR))
+                },
             )
         }
     }
@@ -532,7 +574,39 @@ object ApiRepository : ApiRepositoryCore() {
         )
     }
 
-    private fun getAiBodyFromMessages(messages: List<AiMessage>) = mapOf("messages" to messages, "output" to "mail")
+    private fun getAiBodyFromMessages(messages: List<AiMessage>) = AiRequest(
+        messages = messages.map { message ->
+            AiRequestMessage(
+                content = message.content,
+                type = message.type,
+                // vars is transient for response decoding, but must be sent with AI requests.
+                vars = buildJsonObject {
+                    message.vars.forEach { (key, value) -> if (value != null) put(key, encodeAiVariable(value)) }
+                },
+            )
+        },
+        output = "mail",
+    )
+
+    @OptIn(InternalModelProperties::class)
+    private fun encodeAiVariable(value: Any?): JsonElement = when (value) {
+        null -> JsonNull
+        // Keep the existing request field names rather than the Recipient response serializer's names.
+        is Recipient -> buildJsonObject {
+            put("email", value.email)
+            put("name", value.name)
+            put("hasExternalProvider", value.hasExternalProvider)
+            put("isDisplayedAsExternal", value.isDisplayedAsExternal)
+            put("isManuallyEntered", value.isManuallyEntered)
+            value.cachedInitials?.let { put("cachedInitials", it) }
+            put("contactId", value.contactId)
+        }
+        is List<*> -> JsonArray(value.map(::encodeAiVariable))
+        is String -> JsonPrimitive(value)
+        is Boolean -> JsonPrimitive(value)
+        is Number -> JsonPrimitive(value)
+        else -> throw IllegalArgumentException("Unsupported AI variable of type ${value.javaClass.name}")
+    }
 
     suspend fun getFeatureFlags(currentMailboxUuid: String): ApiResponse<List<String>> {
         return callApi(ApiRoutes.featureFlags(currentMailboxUuid), GET)
@@ -585,9 +659,13 @@ object ApiRepository : ApiRepositoryCore() {
         val body = mapOf("reply" to attendanceState.apiValue)
 
         return if (useInfomaniakCalendarRoute) {
-            callApi<ApiResponse<Boolean>>(ApiRoutes.infomaniakCalendarEventReply(calendarEventId), POST, body)
+            callApi<ApiResponse<Boolean>, _>(ApiRoutes.infomaniakCalendarEventReply(calendarEventId), POST, body)
         } else {
-            callApi<ApiResponse<Map<String, CalendarEvent>>>(ApiRoutes.icsCalendarEventReply(attachmentResource), POST, body)
+            callApi<ApiResponse<Map<String, CalendarEvent>>, _>(
+                ApiRoutes.icsCalendarEventReply(attachmentResource),
+                POST,
+                body,
+            )
         }
     }
 

@@ -26,8 +26,8 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.infomaniak.core.legacy.utils.context
-import com.infomaniak.core.legacy.utils.hideKeyboard
-import com.infomaniak.core.legacy.utils.showKeyboard
+import com.infomaniak.core.ui.view.extension.hideKeyboard
+import com.infomaniak.core.ui.view.extension.showKeyboard
 import com.infomaniak.mail.R
 import com.infomaniak.mail.databinding.DialogInputBinding
 import com.infomaniak.mail.di.IoDispatcher
