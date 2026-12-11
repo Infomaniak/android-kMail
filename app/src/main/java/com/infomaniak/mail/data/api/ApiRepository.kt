@@ -44,6 +44,7 @@ import com.infomaniak.mail.data.models.AttachmentsToForwardResult
 import com.infomaniak.mail.data.models.BackupResult
 import com.infomaniak.mail.data.models.Folder
 import com.infomaniak.mail.data.models.InfomaniakPassword
+import com.infomaniak.mail.data.models.InternalModelProperties
 import com.infomaniak.mail.data.models.MoveResult
 import com.infomaniak.mail.data.models.Quotas
 import com.infomaniak.mail.data.models.ShareThread
@@ -103,7 +104,7 @@ object ApiRepository : ApiRepositoryCore() {
         method: ApiController.ApiMethod,
         body: Any? = null,
         okHttpClient: OkHttpClient = AuthHttpClientProvider.authOkHttpClient,
-    ): T = ApiController.callApi(url, method, body, okHttpClient, useKotlinxSerialization = true)
+    ): T = ApiController.callApi(url, method, body, okHttpClient)
 
     suspend fun ping(): ApiResponse<String> = callApi(ApiRoutes.ping(), GET)
 
@@ -532,7 +533,33 @@ object ApiRepository : ApiRepositoryCore() {
         )
     }
 
-    private fun getAiBodyFromMessages(messages: List<AiMessage>) = mapOf("messages" to messages, "output" to "mail")
+    private fun getAiBodyFromMessages(messages: List<AiMessage>) = mapOf(
+        "messages" to messages.map { message ->
+            mapOf(
+                "content" to message.content,
+                "type" to message.type,
+                // vars is transient for response decoding, but must be sent with AI requests.
+                "vars" to message.vars.mapValues { (_, value) -> encodeAiVariable(value) },
+            )
+        },
+        "output" to "mail",
+    )
+
+    @OptIn(InternalModelProperties::class)
+    private fun encodeAiVariable(value: Any?): Any? = when (value) {
+        // Keep the existing request field names rather than the Recipient response serializer's names.
+        is Recipient -> mapOf(
+            "email" to value.email,
+            "name" to value.name,
+            "hasExternalProvider" to value.hasExternalProvider,
+            "isDisplayedAsExternal" to value.isDisplayedAsExternal,
+            "isManuallyEntered" to value.isManuallyEntered,
+            "cachedInitials" to value.cachedInitials,
+            "contactId" to value.contactId,
+        )
+        is List<*> -> value.map(::encodeAiVariable)
+        else -> value
+    }
 
     suspend fun getFeatureFlags(currentMailboxUuid: String): ApiResponse<List<String>> {
         return callApi(ApiRoutes.featureFlags(currentMailboxUuid), GET)
