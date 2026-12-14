@@ -18,7 +18,7 @@
 package com.infomaniak.mail.data.models.extensions
 
 import android.content.Context
-import com.infomaniak.core.legacy.utils.guessMimeType
+import com.infomaniak.core.filetypes.FileType
 import com.infomaniak.mail.data.api.ApiRoutes
 import com.infomaniak.mail.data.models.Attachable
 import com.infomaniak.mail.data.models.Attachment
@@ -36,7 +36,8 @@ import java.io.File
 
 val Attachable.downloadUrl get() = ApiRoutes.resource(resource!!)
 
-val Attachable.safeMimeType get() = if (mimeType == Utils.MIMETYPE_UNKNOWN) name.guessMimeType() else mimeType
+val Attachable.safeMimeType
+    get() = if (mimeType == Utils.MIMETYPE_UNKNOWN) FileType.guessMimeTypeFromFileName(name) ?: "*/*" else mimeType
 
 fun Attachable.getFileTypeFromMimeType(): AttachmentType = AttachableMimeTypeUtils.getFileTypeFromMimeType(safeMimeType)
 
