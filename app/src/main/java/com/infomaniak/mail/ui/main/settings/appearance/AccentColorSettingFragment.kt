@@ -26,7 +26,6 @@ import androidx.core.view.isGone
 import androidx.fragment.app.Fragment
 import com.google.android.material.color.DynamicColors
 import com.infomaniak.core.fragmentnavigation.safeBinding
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.mail.MatomoMail.MatomoCategory
 import com.infomaniak.mail.MatomoMail.trackEvent
 import com.infomaniak.mail.R
@@ -75,7 +74,7 @@ class AccentColorSettingFragment : Fragment() {
             return@with
         }
 
-        val dynamicPrimaryColor = SYSTEM.getPrimary(context)
+        val dynamicPrimaryColor = SYSTEM.getPrimary(root.context)
         systemRadioButton.apply {
             setCheckMarkColor(dynamicPrimaryColor)
             setIcon(GradientDrawable().apply {

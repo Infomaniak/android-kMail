@@ -25,7 +25,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.core.ui.view.extension.hideKeyboard
 import com.infomaniak.core.ui.view.extension.showKeyboard
 import com.infomaniak.mail.R
@@ -93,7 +92,7 @@ open class InputAlertDialog @Inject constructor(
             }
         }
 
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(root.context)
             .setView(root)
             .setPositiveButton(R.string.buttonCreate, null)
             .setNegativeButton(RCore.string.buttonCancel, null)

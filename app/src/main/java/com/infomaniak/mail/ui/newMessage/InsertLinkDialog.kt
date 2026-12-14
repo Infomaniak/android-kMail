@@ -24,7 +24,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.addTextChangedListener
 import androidx.core.widget.doOnTextChanged
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.core.ui.view.extension.showKeyboard
 import com.infomaniak.mail.R
 import com.infomaniak.mail.databinding.DialogInsertLinkBinding
@@ -46,7 +45,7 @@ class InsertLinkDialog @Inject constructor(
     override val alertDialog: AlertDialog = with(binding) {
         showDisplayNamePreview()
 
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(root.context)
             .setView(root)
             .setPositiveButton(R.string.buttonConfirm, null)
             .setNegativeButton(RCore.string.buttonCancel, null)

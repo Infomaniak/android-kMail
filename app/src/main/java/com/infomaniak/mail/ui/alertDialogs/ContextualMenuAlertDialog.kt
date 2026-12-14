@@ -21,7 +21,6 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.mail.databinding.DialogLinkContextualMenuBinding
 import com.infomaniak.mail.ui.main.SnackbarManager
 import dagger.hilt.android.qualifiers.ActivityContext
@@ -44,9 +43,9 @@ abstract class ContextualMenuAlertDialog(
     }
 
     private fun initDialog(): AlertDialog = with(binding) {
-        val stringItems = items.map { context.getString(it.titleRes) }.toTypedArray()
+        val stringItems = items.map { root.context.getString(it.titleRes) }.toTypedArray()
 
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(root.context)
             .setCustomTitle(binding.root)
             .setItems(stringItems) { _, index -> items[index].onClick(dataToProcess, snackbarManager) }
             .create()

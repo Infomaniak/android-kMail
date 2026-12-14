@@ -38,7 +38,6 @@ import androidx.recyclerview.widget.AsyncListDiffer
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.card.MaterialCardView
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.core.matomo.Matomo.TrackerAction
 import com.infomaniak.core.ui.view.extension.setMarginsRelative
 import com.infomaniak.core.ui.view.utils.toPx
@@ -300,11 +299,11 @@ class ThreadListAdapter @Inject constructor(
 
         with(thread) {
             expeditor.text = formatRecipientNames(computeDisplayedRecipients())
-            mailSubject.text = context.formatSubject(subject)
-            mailBodyPreview.text = computePreview(context)
+            mailSubject.text = root.context.formatSubject(subject)
+            mailBodyPreview.text = computePreview(root.context)
 
             val dateDisplay = computeThreadListDateDisplay(callbacks?.getFeatureFlags?.invoke(), localSettings)
-            mailDate.text = dateDisplay.formatThreadDate(context, this)
+            mailDate.text = dateDisplay.formatThreadDate(root.context, this)
             mailDateIcon.apply {
                 isVisible = dateDisplay.iconRes != null
                 dateDisplay.iconRes?.let(::setImageResource)
@@ -381,11 +380,11 @@ class ThreadListAdapter @Inject constructor(
     private fun shouldDisplayFolderName(folderName: String) = isFolderNameVisible && folderName.isNotEmpty()
 
     private fun CardviewThreadItemBinding.computeFolderName(thread: Thread): Spannable {
-        return context.postfixWithTag(
+        return root.context.postfixWithTag(
             tag = thread.folderName,
             tagColor = TagColor(R.color.folderTagBackground, R.color.folderTagTextColor),
             ellipsizeConfiguration = SubjectFormatter.EllipsizeConfiguration(
-                maxWidth = context.resources.getDimension(R.dimen.folderNameTagMaxSize),
+                maxWidth = root.context.resources.getDimension(R.dimen.folderNameTagMaxSize),
                 truncateAt = TruncateAt.END,
             ),
         )
@@ -490,9 +489,9 @@ class ThreadListAdapter @Inject constructor(
         val isTabletSelected = targetThread.uid == openedThreadUid
 
         selectionCardView.backgroundTintList = when {
-            isMultiSelected -> ColorStateList.valueOf(context.getAttributeColor(RMaterial.attr.colorPrimaryContainer))
-            isTabletSelected -> context.getColorStateList(R.color.tabletSelectedBackground)
-            else -> context.getColorStateList(R.color.backgroundColor)
+            isMultiSelected -> ColorStateList.valueOf(root.context.getAttributeColor(RMaterial.attr.colorPrimaryContainer))
+            isTabletSelected -> root.context.getColorStateList(R.color.tabletSelectedBackground)
+            else -> root.context.getColorStateList(R.color.backgroundColor)
         }
 
         multiSelection?.let {
@@ -545,7 +544,7 @@ class ThreadListAdapter @Inject constructor(
 
             recipients.forEach { recipient ->
 
-                val name = recipient.displayedName(context)
+                val name = recipient.displayedName(root.context)
 
                 val formattedName = when {
                     recipient.isMe() -> {
@@ -563,8 +562,8 @@ class ThreadListAdapter @Inject constructor(
         }
 
         return when (recipients.count()) {
-            0 -> context.getString(R.string.unknownRecipientTitle)
-            1 -> recipients.single().displayedName(context)
+            0 -> root.context.getString(R.string.unknownRecipientTitle)
+            1 -> recipients.single().displayedName(root.context)
             else -> everyone()
         }
     }
@@ -577,7 +576,7 @@ class ThreadListAdapter @Inject constructor(
         mailSubject.setBodyRegularSecondary()
 
         threadCountText.setTextAppearance(R.style.Label_Secondary)
-        threadCountCard.strokeColor = context.getColor(R.color.threadCountBorderRead)
+        threadCountCard.strokeColor = root.context.getColor(R.color.threadCountBorderRead)
     }
 
     private fun CardviewThreadItemBinding.setThreadUiUnread() {
@@ -588,7 +587,7 @@ class ThreadListAdapter @Inject constructor(
         mailSubject.setBodyMediumPrimary()
 
         threadCountText.setTextAppearance(R.style.LabelMedium)
-        threadCountCard.strokeColor = context.getColor(R.color.threadCountBorderUnread)
+        threadCountCard.strokeColor = root.context.getColor(R.color.threadCountBorderUnread)
     }
 
     private fun TextView.setBodyRegularSecondary() {

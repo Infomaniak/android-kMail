@@ -29,7 +29,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.navArgs
 import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.core.fragmentnavigation.safelyNavigate
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.mail.MatomoMail
 import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.R
@@ -71,7 +70,7 @@ class EncryptionActionsBottomSheet : ActionsBottomSheetDialog() {
             textColorRes = R.color.onEncryptionTagColor,
         )
 
-        encryptionStatusTitle.text = context.postfixWithTag(
+        encryptionStatusTitle.text = root.context.postfixWithTag(
             original = encryptionStatusTitle.text,
             tagRes = if (isValidEncryption) R.string.settingsEnabled else R.string.encryptedStatePanelStatePartialLabel,
             tagColor = tagColor,

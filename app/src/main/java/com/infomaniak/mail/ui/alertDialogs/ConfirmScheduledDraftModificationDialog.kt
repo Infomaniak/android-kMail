@@ -20,7 +20,6 @@ package com.infomaniak.mail.ui.alertDialogs
 import android.content.Context
 import androidx.annotation.StringRes
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.mail.R
 import com.infomaniak.mail.databinding.DialogConfirmScheduledDraftModificationBinding
 import dagger.hilt.android.qualifiers.ActivityContext
@@ -44,7 +43,7 @@ open class ConfirmScheduledDraftModificationDialog @Inject constructor(
     private var onDismissed: (() -> Unit)? = null
 
     private fun initDialog() = with(binding) {
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(root.context)
             .setView(root)
             .setPositiveButton(R.string.buttonConfirm, null)
             .setNegativeButton(RCore.string.buttonCancel, null)

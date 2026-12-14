@@ -24,7 +24,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.navigation.fragment.navArgs
 import com.infomaniak.core.fragmentnavigation.safeBinding
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.core.legacy.views.DividerItemDecorator
 import com.infomaniak.mail.R
 import com.infomaniak.mail.databinding.BottomSheetAttendeesBinding
@@ -45,11 +44,11 @@ class UnencryptableRecipientsBottomSheetDialog : ActionsBottomSheetDialog() {
         super.onViewCreated(view, savedInstanceState)
 
         val recipients = navigationArgs.unencryptableRecipients
-        root.title = context.getString(R.string.encryptedRecipientRequiringPasswordTitle, recipients.count())
+        root.title = root.context.getString(R.string.encryptedRecipientRequiringPasswordTitle, recipients.count())
         attendeeRecyclerView.adapter = UnencryptableRecipientsAdapter(recipients)
 
-        val margin = context.resources.getDimensionPixelSize(R.dimen.dividerHorizontalPadding)
-        val divider = DividerItemDecorator(InsetDrawable(UiUtils.dividerDrawable(context), margin, 0, margin, 0))
+        val margin = root.context.resources.getDimensionPixelSize(R.dimen.dividerHorizontalPadding)
+        val divider = DividerItemDecorator(InsetDrawable(UiUtils.dividerDrawable(root.context), margin, 0, margin, 0))
         attendeeRecyclerView.addItemDecoration(divider)
     }
 }
