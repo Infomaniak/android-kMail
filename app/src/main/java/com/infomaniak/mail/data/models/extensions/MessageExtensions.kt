@@ -22,6 +22,7 @@ import com.infomaniak.mail.R
 import com.infomaniak.mail.data.cache.mailboxContent.FolderController
 import com.infomaniak.mail.data.models.AcknowledgeStatus
 import com.infomaniak.mail.data.models.Attachment
+import com.infomaniak.mail.data.models.AttachmentDisposition
 import com.infomaniak.mail.data.models.Folder
 import com.infomaniak.mail.data.models.FolderRole
 import com.infomaniak.mail.data.models.SnoozeState
@@ -115,6 +116,9 @@ fun Message.computeFolderAndReason(folderId: String): Pair<Folder?, String?> {
 }
 
 val Message.calendarAttachment: Attachment? get() = if (isDraft) null else attachments.firstOrNull(Attachment::isCalendarEvent)
+
+val Message.nonInlineAttachments: List<Attachment>
+    get() = attachments.filterNot { it.disposition == AttachmentDisposition.INLINE }
 
 fun Message.getFormattedPreview(context: Context, totalUnseenReactionOnLastEmoji: Int = 0): FormatedPreview = when {
     isEncrypted -> FormatedPreview.Encryption(context.getString(R.string.encryptedMessageHeader))

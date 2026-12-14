@@ -62,6 +62,7 @@ import com.infomaniak.mail.data.models.extensions.displayedName
 import com.infomaniak.mail.data.models.extensions.isInSpamFolder
 import com.infomaniak.mail.data.models.extensions.isMe
 import com.infomaniak.mail.data.models.extensions.isReplyAuthorized
+import com.infomaniak.mail.data.models.extensions.nonInlineAttachments
 import com.infomaniak.mail.data.models.mailbox.Mailbox
 import com.infomaniak.mail.data.models.mailbox.SenderDetails
 import com.infomaniak.mail.data.models.mailbox.SendersRestrictions
@@ -1034,16 +1035,19 @@ class ThreadAdapter(
 
     @SuppressLint("SetTextI18n")
     private fun MessageViewHolder.bindAttachments(message: Message) = with(binding) {
+        val regularAttachments = message.nonInlineAttachments
+        val swissTransferFiles = message.swissTransferFiles
+        val attachments = regularAttachments + swissTransferFiles
 
-        if (!message.hasAttachable) {
+        if (attachments.isEmpty()) {
+            attachmentAdapter.submitList(emptyList())
             attachmentLayout.root.isVisible = false
             return@with
         }
 
-        val attachments = message.attachments + message.swissTransferFiles
-        val attachmentString = computeAttachmentString(root.context, message)
-        val fileSize = formatAttachmentFileSize(attachments)
-        val downloadAllString = root.context.resources.getString(R.string.buttonDownloadAll)
+        val attachmentString = computeAttachmentString(context, regularAttachments.size, swissTransferFiles.size)
+        val fileSize = context.formatShortFileSize(attachments.sumOf { it.size })
+        val downloadAllString = context.resources.getString(R.string.buttonDownloadAll)
         val totalAttachmentsSize = SpannableString("$attachmentString ($fileSize). $downloadAllString").apply {
             setSpan(
                 ForegroundColorSpan(root.context.getColor(R.color.primary_color_disabled)),
@@ -1061,10 +1065,7 @@ class ThreadAdapter(
         attachmentLayout.root.isVisible = true
     }
 
-    private fun computeAttachmentString(context: Context, message: Message): String {
-        val attachmentsCount = message.attachments.size
-        val swissTransferFilesCount = message.swissTransferFiles.size
-
+    private fun computeAttachmentString(context: Context, attachmentsCount: Int, swissTransferFilesCount: Int): String {
         return buildString {
             if (attachmentsCount > 0) {
                 append(context.resources.getQuantityString(R.plurals.attachmentQuantity, attachmentsCount, attachmentsCount))
@@ -1082,14 +1083,6 @@ class ThreadAdapter(
                 )
             }
         }
-    }
-
-    private fun ItemMessageBinding.formatAttachmentFileSize(attachments: List<Attachable>): String {
-        if (attachments.isEmpty()) return ""
-
-        val totalAttachmentsFileSizeInBytes = attachments.sumOf { it.size }
-
-        return root.context.formatShortFileSize(totalAttachmentsFileSizeInBytes)
     }
 
     private fun MessageViewHolder.bindContent(message: Message) {
