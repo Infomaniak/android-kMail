@@ -32,6 +32,7 @@ import com.infomaniak.mail.data.models.getMessages.SnoozeMessageFlags
 import com.infomaniak.mail.data.models.message.FormatedPreview
 import com.infomaniak.mail.data.models.message.Message
 import com.infomaniak.mail.utils.AccountUtils
+import com.infomaniak.mail.utils.HtmlUtils.getDisplayedCidReferences
 import com.infomaniak.mail.utils.extensions.toRealmInstant
 import io.realm.kotlin.ext.copyFromRealm
 import io.realm.kotlin.ext.isManaged
@@ -119,13 +120,12 @@ val Message.calendarAttachment: Attachment? get() = if (isDraft) null else attac
 
 val Message.listedAttachments: List<Attachment>
     get() {
-        val bodyValue = body?.value
-        return attachments.filterNot { attachment ->
-            val contentId = attachment.contentId
-            attachment.disposition == AttachmentDisposition.INLINE &&
-                    !contentId.isNullOrBlank() &&
-                    bodyValue?.contains(contentId) == true
-        }
+        fun Attachment.inlineContentId() = contentId?.takeIf { disposition == AttachmentDisposition.INLINE && it.isNotBlank() }
+
+        if (attachments.none { it.inlineContentId() != null }) return attachments.toList()
+
+        val displayedCids = body?.getDisplayedCidReferences().orEmpty()
+        return attachments.filterNot { it.inlineContentId() in displayedCids }
     }
 
 fun Message.getFormattedPreview(context: Context, totalUnseenReactionOnLastEmoji: Int = 0): FormatedPreview = when {
