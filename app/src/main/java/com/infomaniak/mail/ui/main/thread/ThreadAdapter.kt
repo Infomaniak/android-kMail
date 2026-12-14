@@ -1035,18 +1035,15 @@ class ThreadAdapter(
 
     @SuppressLint("SetTextI18n")
     private fun MessageViewHolder.bindAttachments(message: Message) = with(binding) {
-        val messageAttachments = message.listedAttachments
-        val swissTransferFiles = message.swissTransferFiles
-        val attachments = messageAttachments + swissTransferFiles
+        val attachments = message.listedAttachments + message.swissTransferFiles
 
         if (attachments.isEmpty()) {
-            attachmentAdapter.submitList(emptyList())
             attachmentLayout.root.isVisible = false
             return@with
         }
 
-        val attachmentString = computeAttachmentString(context, messageAttachments.size, swissTransferFiles.size)
-        val fileSize = context.formatShortFileSize(attachments.sumOf { it.size })
+        val attachmentString = computeAttachmentString(context, message)
+        val fileSize = formatAttachmentFileSize(attachments)
         val downloadAllString = context.resources.getString(R.string.buttonDownloadAll)
         val totalAttachmentsSize = SpannableString("$attachmentString ($fileSize). $downloadAllString").apply {
             setSpan(
@@ -1065,7 +1062,10 @@ class ThreadAdapter(
         attachmentLayout.root.isVisible = true
     }
 
-    private fun computeAttachmentString(context: Context, attachmentsCount: Int, swissTransferFilesCount: Int): String {
+    private fun computeAttachmentString(context: Context, message: Message): String {
+        val attachmentsCount = message.listedAttachments.size
+        val swissTransferFilesCount = message.swissTransferFiles.size
+
         return buildString {
             if (attachmentsCount > 0) {
                 append(context.resources.getQuantityString(R.plurals.attachmentQuantity, attachmentsCount, attachmentsCount))
@@ -1083,6 +1083,14 @@ class ThreadAdapter(
                 )
             }
         }
+    }
+
+    private fun ItemMessageBinding.formatAttachmentFileSize(attachments: List<Attachable>): String {
+        if (attachments.isEmpty()) return ""
+
+        val totalAttachmentsFileSizeInBytes = attachments.sumOf { it.size }
+
+        return context.formatShortFileSize(totalAttachmentsFileSizeInBytes)
     }
 
     private fun MessageViewHolder.bindContent(message: Message) {

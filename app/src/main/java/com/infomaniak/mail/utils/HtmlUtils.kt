@@ -18,21 +18,15 @@
 package com.infomaniak.mail.utils
 
 import com.infomaniak.mail.data.models.Attachment
-import com.infomaniak.mail.data.models.message.Body
 import com.infomaniak.mail.ui.main.thread.webViewClient.MessageWebViewClient
-import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
-import java.net.URI
-import java.net.URISyntaxException
 
 object HtmlUtils {
 
     const val CID_PROTOCOL = "${MessageWebViewClient.CID_SCHEME}:"
     const val SRC_ATTRIBUTE = "src"
     private const val CID_IMAGE_CSS_QUERY = "img[$SRC_ATTRIBUTE^='$CID_PROTOCOL']"
-    private const val STYLE_ATTRIBUTE = "style"
-    private val CSS_URL_REGEX = Regex("""url\(\s*['"]?([^'")]+)""", RegexOption.IGNORE_CASE)
 
     fun <T> Document.processCids(
         attachments: List<Attachment>,
@@ -55,44 +49,4 @@ object HtmlUtils {
     }
 
     private fun getCid(imageElement: Element) = imageElement.attr(SRC_ATTRIBUTE).removePrefix(CID_PROTOCOL)
-
-    /**
-     * Returns the Content-IDs that the displayed body can resolve, using the same semantics as the WebView's CID resolver:
-     * case-insensitive `cid:` scheme on an HTML attribute value, with HTML entities and percent-escapes decoded.
-     */
-    fun Body.getDisplayedCidReferences(): Set<String> {
-        // Plain text bodies (including their sub-bodies) are escaped before being displayed, so they can't reference a CID
-        if (type == Utils.TEXT_PLAIN) return emptySet()
-
-        val displayedHtml = MessageBodyUtils.mergeSplitBodyAndSubBodies(value, subBodies)
-        if (!displayedHtml.contains(CID_PROTOCOL, ignoreCase = true)) return emptySet()
-
-        return buildSet {
-            val document = Jsoup.parse(displayedHtml)
-            document.allElements.forEach { element ->
-                element.attributes().forEach { attribute ->
-                    attribute.value.toCidOrNull()?.let(::add)
-                    if (attribute.key.equals(STYLE_ATTRIBUTE, ignoreCase = true)) addCssCids(attribute.value)
-                }
-            }
-            document.select(STYLE_ATTRIBUTE).forEach { addCssCids(it.data()) }
-        }
-    }
-
-    private fun MutableSet<String>.addCssCids(css: String) {
-        CSS_URL_REGEX.findAll(css).forEach { match -> match.groupValues[1].toCidOrNull()?.let(::add) }
-    }
-
-    private fun String.toCidOrNull(): String? {
-        val url = trim()
-        if (!url.startsWith(CID_PROTOCOL, ignoreCase = true)) return null
-
-        val cid = try {
-            URI(url).schemeSpecificPart
-        } catch (_: URISyntaxException) {
-            url.substring(CID_PROTOCOL.length)
-        }
-
-        return cid?.takeIf(String::isNotBlank)
-    }
 }
