@@ -28,8 +28,8 @@ import androidx.fragment.app.viewModels
 import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.core.network.AUTOLOG_URL
 import com.infomaniak.core.network.TERMINATE_ACCOUNT_URL
-import com.infomaniak.core.webview.ui.WebViewActivity
 import com.infomaniak.mail.databinding.FragmentAccountManagementSettingsBinding
+import com.infomaniak.mail.ui.webview.MailWebViewActivity
 import com.infomaniak.mail.utils.AccountUtils
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -65,7 +65,7 @@ class AccountManagementSettingsFragment : Fragment() {
 
     private fun setDeleteAccountClickListener() = with(binding) {
         deleteAccountButton.setOnClickListener {
-            WebViewActivity.startActivity(
+            MailWebViewActivity.startActivity(
                 context = requireContext(),
                 url = TERMINATE_ACCOUNT_FULL_URL,
                 headers = mapOf("Authorization" to "Bearer ${AccountUtils.currentUser?.apiToken?.accessToken}"),

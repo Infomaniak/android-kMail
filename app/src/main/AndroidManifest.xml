@@ -127,6 +127,11 @@
             android:theme="@style/WebViewTheme" />
 
         <activity
+            android:name=".ui.webview.MailWebViewActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name="com.infomaniak.mail.ui.applock.AppLockActivity"
             android:exported="false"
             android:launchMode="singleTop"
