@@ -18,7 +18,6 @@
 package com.infomaniak.mail.utils
 
 import android.content.Context
-import com.infomaniak.core.legacy.utils.contains
 import com.infomaniak.mail.data.api.ApiRepository
 import com.infomaniak.mail.data.cache.mailboxContent.ReplyForwardFooterManager
 import com.infomaniak.mail.data.cache.mailboxInfo.MailboxController
@@ -186,8 +185,8 @@ class DraftInitManager @Inject constructor(
 
     fun formatSubject(draftMode: DraftMode, previousSubject: String?): String {
 
-        fun String.isReply(): Boolean = this in Regex(REGEX_REPLY, RegexOption.IGNORE_CASE)
-        fun String.isForward(): Boolean = this in Regex(REGEX_FORWARD, RegexOption.IGNORE_CASE)
+        fun String.isReply(): Boolean = Regex(REGEX_REPLY, RegexOption.IGNORE_CASE).containsMatchIn(this)
+        fun String.isForward(): Boolean = Regex(REGEX_FORWARD, RegexOption.IGNORE_CASE).containsMatchIn(this)
 
         val subject = previousSubject ?: ""
 
