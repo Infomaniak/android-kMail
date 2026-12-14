@@ -20,6 +20,9 @@ package com.infomaniak.mail.data.models.extensions
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.message.Body
 import com.infomaniak.mail.data.models.message.Message
+import com.infomaniak.mail.data.models.message.SubBody
+import com.infomaniak.mail.utils.Utils.TEXT_HTML
+import com.infomaniak.mail.utils.Utils.TEXT_PLAIN
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,19 +33,21 @@ class MessageExtensionsTest {
     @Test
     fun listedAttachments_keepsInlineImageWhenItsContentIdDoesNotMatchTheBody() {
         val inlineImage = Attachment().apply { markAsInline("embedded-image") }
-        val unmatchedInlineImage = Attachment().apply { markAsInline("footer-attachment") }
+        val unmatchedInlineImage = Attachment().apply { markAsInline("embedded") }
+        val textOnlyImage = Attachment().apply { markAsInline("text-only-image") }
         val attachedImage = Json.decodeFromString<Attachment>(
             """{"disposition":"attachment","mime_type":"image/png","content_id":"attached-image"}""",
         )
         val message = Message().apply {
             body = Body().apply {
-                value = """<img src="cid:embedded-image"><img src="cid:footer-body"><img src="cid:attached-image">"""
+                type = TEXT_HTML
+                value = """<img src="cid:embedded-image"><p>cid:text-only-image</p><img src="cid:attached-image">"""
             }
-            attachments.addAll(listOf(inlineImage, unmatchedInlineImage, attachedImage))
+            attachments.addAll(listOf(inlineImage, unmatchedInlineImage, textOnlyImage, attachedImage))
         }
 
-        assertEquals(listOf(unmatchedInlineImage, attachedImage), message.listedAttachments)
-        assertEquals(listOf(inlineImage, unmatchedInlineImage, attachedImage), message.attachments.toList())
+        assertEquals(listOf(unmatchedInlineImage, textOnlyImage, attachedImage), message.listedAttachments)
+        assertEquals(listOf(inlineImage, unmatchedInlineImage, textOnlyImage, attachedImage), message.attachments.toList())
     }
 
     @Test
@@ -68,5 +73,34 @@ class MessageExtensionsTest {
         }
 
         assertEquals(listOf(inlineImage, emptyContentIdImage), message.listedAttachments)
+    }
+
+    @Test
+    fun listedAttachments_hidesInlineImageReferencedInSubBody() {
+        val inlineImage = Attachment().apply { markAsInline("forwarded&image@example.test") }
+        val message = Message().apply {
+            body = Body().apply {
+                type = TEXT_HTML
+                value = "<p>Main message</p>"
+                subBodies.add(SubBody().apply { bodyValue = """<img src="CID:forwarded&amp;image%40example.test">""" })
+            }
+            attachments.add(inlineImage)
+        }
+
+        assertTrue(message.listedAttachments.isEmpty())
+    }
+
+    @Test
+    fun listedAttachments_doesNotInterpretPlainTextAsHtml() {
+        val inlineImage = Attachment().apply { markAsInline("example-image") }
+        val message = Message().apply {
+            body = Body().apply {
+                type = TEXT_PLAIN
+                value = """<img src="cid:example-image">"""
+            }
+            attachments.add(inlineImage)
+        }
+
+        assertEquals(listOf(inlineImage), message.listedAttachments)
     }
 }

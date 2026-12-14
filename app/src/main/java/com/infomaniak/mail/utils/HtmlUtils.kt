@@ -21,12 +21,22 @@ import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.ui.main.thread.webViewClient.MessageWebViewClient
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import java.net.URI
+import java.net.URISyntaxException
 
 object HtmlUtils {
 
     const val CID_PROTOCOL = "${MessageWebViewClient.CID_SCHEME}:"
     const val SRC_ATTRIBUTE = "src"
     private const val CID_IMAGE_CSS_QUERY = "img[$SRC_ATTRIBUTE^='$CID_PROTOCOL']"
+
+    fun Document.cidImageIds(): Set<String> = select(CID_IMAGE_CSS_QUERY).mapNotNullTo(mutableSetOf()) { image ->
+        try {
+            URI(image.attr(SRC_ATTRIBUTE)).schemeSpecificPart
+        } catch (_: URISyntaxException) {
+            null // An invalid CID URL cannot reliably identify an attachment.
+        }
+    }
 
     fun <T> Document.processCids(
         attachments: List<Attachment>,

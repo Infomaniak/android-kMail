@@ -1035,14 +1035,15 @@ class ThreadAdapter(
 
     @SuppressLint("SetTextI18n")
     private fun MessageViewHolder.bindAttachments(message: Message) = with(binding) {
-        val attachments = message.listedAttachments + message.swissTransferFiles
+        val listedAttachments = message.listedAttachments
+        val attachments = listedAttachments + message.swissTransferFiles
 
         if (attachments.isEmpty()) {
             attachmentLayout.root.isVisible = false
             return@with
         }
 
-        val attachmentString = computeAttachmentString(context, message)
+        val attachmentString = computeAttachmentString(context, listedAttachments.size, message.swissTransferFiles.size)
         val fileSize = formatAttachmentFileSize(attachments)
         val downloadAllString = context.resources.getString(R.string.buttonDownloadAll)
         val totalAttachmentsSize = SpannableString("$attachmentString ($fileSize). $downloadAllString").apply {
@@ -1062,10 +1063,7 @@ class ThreadAdapter(
         attachmentLayout.root.isVisible = true
     }
 
-    private fun computeAttachmentString(context: Context, message: Message): String {
-        val attachmentsCount = message.listedAttachments.size
-        val swissTransferFilesCount = message.swissTransferFiles.size
-
+    private fun computeAttachmentString(context: Context, attachmentsCount: Int, swissTransferFilesCount: Int): String {
         return buildString {
             if (attachmentsCount > 0) {
                 append(context.resources.getQuantityString(R.plurals.attachmentQuantity, attachmentsCount, attachmentsCount))

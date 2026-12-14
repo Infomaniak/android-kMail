@@ -32,6 +32,9 @@ import com.infomaniak.mail.data.models.getMessages.SnoozeMessageFlags
 import com.infomaniak.mail.data.models.message.FormatedPreview
 import com.infomaniak.mail.data.models.message.Message
 import com.infomaniak.mail.utils.AccountUtils
+import com.infomaniak.mail.utils.HtmlUtils.cidImageIds
+import com.infomaniak.mail.utils.MessageBodyUtils.mergeSplitBodyAndSubBodies
+import com.infomaniak.mail.utils.Utils.TEXT_PLAIN
 import com.infomaniak.mail.utils.extensions.toRealmInstant
 import io.realm.kotlin.ext.copyFromRealm
 import io.realm.kotlin.ext.isManaged
@@ -39,6 +42,7 @@ import io.realm.kotlin.types.RealmList
 import io.realm.kotlin.types.TypedRealmObject
 import io.sentry.Sentry
 import io.sentry.SentryLevel
+import org.jsoup.Jsoup
 import kotlin.random.Random
 
 val Message.folder: Folder
@@ -119,12 +123,12 @@ val Message.calendarAttachment: Attachment? get() = if (isDraft) null else attac
 
 val Message.listedAttachments: List<Attachment>
     get() {
-        val bodyValue = body?.value
+        val body = body ?: return attachments
+        if (body.type == TEXT_PLAIN || attachments.none { it.disposition == AttachmentDisposition.INLINE }) return attachments
+
+        val cidImageIds = Jsoup.parse(mergeSplitBodyAndSubBodies(body.value, body.subBodies)).cidImageIds()
         return attachments.filterNot { attachment ->
-            val contentId = attachment.contentId
-            attachment.disposition == AttachmentDisposition.INLINE &&
-                    !contentId.isNullOrBlank() &&
-                    bodyValue?.contains(contentId) == true
+            attachment.disposition == AttachmentDisposition.INLINE && attachment.contentId in cidImageIds
         }
     }
 
