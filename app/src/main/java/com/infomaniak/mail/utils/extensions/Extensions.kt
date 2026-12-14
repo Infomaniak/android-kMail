@@ -64,11 +64,11 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.infomaniak.core.common.extensions.removeAccents
 import com.infomaniak.core.common.utils.endOfTheWeek
 import com.infomaniak.core.common.utils.isEmailRfc5321Compliant
 import com.infomaniak.core.common.utils.startOfTheDay
 import com.infomaniak.core.common.utils.startOfTheWeek
-import com.infomaniak.core.legacy.utils.removeAccents
 import com.infomaniak.core.login.InfomaniakLogin
 import com.infomaniak.core.network.LOGIN_ENDPOINT_URL
 import com.infomaniak.core.network.api.ApiController
