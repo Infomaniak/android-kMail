@@ -117,8 +117,16 @@ fun Message.computeFolderAndReason(folderId: String): Pair<Folder?, String?> {
 
 val Message.calendarAttachment: Attachment? get() = if (isDraft) null else attachments.firstOrNull(Attachment::isCalendarEvent)
 
-val Message.nonInlineAttachments: List<Attachment>
-    get() = attachments.filterNot { it.disposition == AttachmentDisposition.INLINE }
+val Message.listedAttachments: List<Attachment>
+    get() {
+        val bodyValue = body?.value
+        return attachments.filterNot { attachment ->
+            val contentId = attachment.contentId
+            attachment.disposition == AttachmentDisposition.INLINE &&
+                    !contentId.isNullOrBlank() &&
+                    bodyValue?.contains(contentId) == true
+        }
+    }
 
 fun Message.getFormattedPreview(context: Context, totalUnseenReactionOnLastEmoji: Int = 0): FormatedPreview = when {
     isEncrypted -> FormatedPreview.Encryption(context.getString(R.string.encryptedMessageHeader))

@@ -74,7 +74,7 @@ import com.infomaniak.mail.data.models.extensions.downloadUrl
 import com.infomaniak.mail.data.models.extensions.folder
 import com.infomaniak.mail.data.models.extensions.getRecipientsForReplyTo
 import com.infomaniak.mail.data.models.extensions.kSuite
-import com.infomaniak.mail.data.models.extensions.nonInlineAttachments
+import com.infomaniak.mail.data.models.extensions.listedAttachments
 import com.infomaniak.mail.data.models.message.Message
 import com.infomaniak.mail.data.models.snooze.BatchSnoozeResult
 import com.infomaniak.mail.data.models.thread.Thread
@@ -1075,7 +1075,7 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
 
         val truncatedSubject = message.subject?.let { it.substring(0..min(MAXIMUM_SUBJECT_LENGTH, it.lastIndex)) }
 
-        if (message.nonInlineAttachments.isNotEmpty()) {
+        if (message.listedAttachments.isNotEmpty()) {
             downloadAttachments(message, allAttachmentsFileName(truncatedSubject ?: ""))
         }
 

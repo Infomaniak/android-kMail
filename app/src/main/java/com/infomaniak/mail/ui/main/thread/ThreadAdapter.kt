@@ -62,7 +62,7 @@ import com.infomaniak.mail.data.models.extensions.displayedName
 import com.infomaniak.mail.data.models.extensions.isInSpamFolder
 import com.infomaniak.mail.data.models.extensions.isMe
 import com.infomaniak.mail.data.models.extensions.isReplyAuthorized
-import com.infomaniak.mail.data.models.extensions.nonInlineAttachments
+import com.infomaniak.mail.data.models.extensions.listedAttachments
 import com.infomaniak.mail.data.models.mailbox.Mailbox
 import com.infomaniak.mail.data.models.mailbox.SenderDetails
 import com.infomaniak.mail.data.models.mailbox.SendersRestrictions
@@ -1035,9 +1035,9 @@ class ThreadAdapter(
 
     @SuppressLint("SetTextI18n")
     private fun MessageViewHolder.bindAttachments(message: Message) = with(binding) {
-        val regularAttachments = message.nonInlineAttachments
+        val messageAttachments = message.listedAttachments
         val swissTransferFiles = message.swissTransferFiles
-        val attachments = regularAttachments + swissTransferFiles
+        val attachments = messageAttachments + swissTransferFiles
 
         if (attachments.isEmpty()) {
             attachmentAdapter.submitList(emptyList())
@@ -1045,7 +1045,7 @@ class ThreadAdapter(
             return@with
         }
 
-        val attachmentString = computeAttachmentString(context, regularAttachments.size, swissTransferFiles.size)
+        val attachmentString = computeAttachmentString(context, messageAttachments.size, swissTransferFiles.size)
         val fileSize = context.formatShortFileSize(attachments.sumOf { it.size })
         val downloadAllString = context.resources.getString(R.string.buttonDownloadAll)
         val totalAttachmentsSize = SpannableString("$attachmentString ($fileSize). $downloadAllString").apply {
