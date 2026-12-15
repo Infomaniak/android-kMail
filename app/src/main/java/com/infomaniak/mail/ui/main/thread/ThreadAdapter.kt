@@ -1043,9 +1043,9 @@ class ThreadAdapter(
             return@with
         }
 
-        val attachmentString = computeAttachmentString(context, listedAttachments.size, message.swissTransferFiles.size)
+        val attachmentString = computeAttachmentString(root.context, listedAttachments.size, message.swissTransferFiles.size)
         val fileSize = formatAttachmentFileSize(attachments)
-        val downloadAllString = context.resources.getString(R.string.buttonDownloadAll)
+        val downloadAllString = root.context.resources.getString(R.string.buttonDownloadAll)
         val totalAttachmentsSize = SpannableString("$attachmentString ($fileSize). $downloadAllString").apply {
             setSpan(
                 ForegroundColorSpan(root.context.getColor(R.color.primary_color_disabled)),
@@ -1088,7 +1088,7 @@ class ThreadAdapter(
 
         val totalAttachmentsFileSizeInBytes = attachments.sumOf { it.size }
 
-        return context.formatShortFileSize(totalAttachmentsFileSizeInBytes)
+        return root.context.formatShortFileSize(totalAttachmentsFileSizeInBytes)
     }
 
     private fun MessageViewHolder.bindContent(message: Message) {
