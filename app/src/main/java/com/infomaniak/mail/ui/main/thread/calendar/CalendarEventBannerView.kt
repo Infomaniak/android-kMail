@@ -30,7 +30,6 @@ import com.infomaniak.core.common.utils.FormatData
 import com.infomaniak.core.common.utils.addDays
 import com.infomaniak.core.common.utils.formatWithLocal
 import com.infomaniak.core.common.utils.isSameDayAs
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.MatomoMail.trackCalendarEventEvent
 import com.infomaniak.mail.R
@@ -132,7 +131,7 @@ class CalendarEventBannerView @JvmOverloads constructor(
             findViewTreeLifecycleOwner()?.lifecycleScope?.launch {
                 val navigateToDownload = navigateToDownloadProgressDialog ?: return@launch
                 attachment.executeIntent(
-                    context = context,
+                    context = root.context,
                     openCachedAttachment = {
                         attachmentOpeningManager.requestOpen(attachment.localUuid, this, AttachmentIntentType.OPEN_WITH)
                     },
@@ -172,14 +171,14 @@ class CalendarEventBannerView @JvmOverloads constructor(
                 "${startDate.formatFullDate()}\n${startDate.formatShortHour()} - ${displayEndDate.formatShortHour()}"
             }
             isSameDay && isFullDay -> {
-                "${startDate.formatFullDate()}\n${context.getString(R.string.calendarAllDayLong)}"
+                "${startDate.formatFullDate()}\n${root.context.getString(R.string.calendarAllDayLong)}"
             }
             !isSameDay && !isFullDay -> {
                 "${startDate.formatDateAndHour()} -\n${displayEndDate.formatDateAndHour()}"
             }
             else -> {
                 "${startDate.formatMediumDate()} - ${displayEndDate.formatMediumDate()}\n" +
-                        context.getString(R.string.calendarAllDayLong)
+                        root.context.getString(R.string.calendarAllDayLong)
             }
         }
     }
@@ -253,8 +252,8 @@ class CalendarEventBannerView @JvmOverloads constructor(
         organizer?.let { attendee ->
             organizerAvatar.loadAvatar(attendee)
 
-            val (name, _) = context.getPrettyNameAndEmail(attendee)
-            organizerName.text = context.getString(R.string.calendarOrganizerName, name)
+            val (name, _) = root.context.getPrettyNameAndEmail(attendee)
+            organizerName.text = root.context.getString(R.string.calendarOrganizerName, name)
         }
     }
 

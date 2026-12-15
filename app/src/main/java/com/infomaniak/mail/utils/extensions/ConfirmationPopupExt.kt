@@ -17,7 +17,6 @@
  */
 package com.infomaniak.mail.utils.extensions
 
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.FolderRole
 import com.infomaniak.mail.ui.alertDialogs.DescriptionAlertDialog
@@ -60,13 +59,13 @@ private fun DescriptionAlertDialog.showDeletePermanentlyDialog(
     onCancel: (() -> Unit)? = null,
 ) {
     val description = if (hasScheduledDrafts) {
-        binding.context.resources.getQuantityString(R.plurals.scheduleDeleteConfirmAlertDescription, deletedCount)
+        binding.root.context.resources.getQuantityString(R.plurals.scheduleDeleteConfirmAlertDescription, deletedCount)
     } else {
-        binding.context.resources.getQuantityString(R.plurals.threadListDeletionConfirmationAlertDescription, deletedCount)
+        binding.root.context.resources.getQuantityString(R.plurals.threadListDeletionConfirmationAlertDescription, deletedCount)
     }
 
     show(
-        title = binding.context.resources.getQuantityString(
+        title = binding.root.context.resources.getQuantityString(
             R.plurals.threadListDeletionConfirmationAlertTitle,
             deletedCount,
             deletedCount,
@@ -87,8 +86,8 @@ private fun DescriptionAlertDialog.showDeleteSnoozeDialog(
     onPositiveButtonClicked: () -> Unit,
     onCancel: (() -> Unit)? = null,
 ) = show(
-    title = binding.context.getString(R.string.actionDelete),
-    description = binding.context.resources.getQuantityString(R.plurals.snoozeDeleteConfirmAlertDescription, deletedCount),
+    title = binding.root.context.getString(R.string.actionDelete),
+    description = binding.root.context.resources.getQuantityString(R.plurals.snoozeDeleteConfirmAlertDescription, deletedCount),
     displayLoader = displayLoader,
     onPositiveButtonClicked = {
         onPositiveButtonClicked()
@@ -107,8 +106,8 @@ fun DescriptionAlertDialog.moveWithConfirmationPopup(
     onPositiveButtonClicked: () -> Unit,
 ) = if (folderRole == FolderRole.SNOOZED) {
     show(
-        title = binding.context.getString(R.string.actionMove),
-        description = binding.context.resources.getQuantityString(R.plurals.snoozeMoveConfirmAlertDescription, count),
+        title = binding.root.context.getString(R.string.actionMove),
+        description = binding.root.context.resources.getQuantityString(R.plurals.snoozeMoveConfirmAlertDescription, count),
         displayLoader = false,
         onPositiveButtonClicked = {
             onPositiveButtonClicked()
@@ -129,8 +128,8 @@ fun DescriptionAlertDialog.archiveWithConfirmationPopup(
     val isDialogShown = folderRole == FolderRole.SNOOZED
     if (isDialogShown) {
         show(
-            title = binding.context.getString(R.string.actionArchive),
-            description = binding.context.resources.getQuantityString(R.plurals.snoozeArchiveConfirmAlertDescription, count),
+            title = binding.root.context.getString(R.string.actionArchive),
+            description = binding.root.context.resources.getQuantityString(R.plurals.snoozeArchiveConfirmAlertDescription, count),
             displayLoader = displayLoader,
             onPositiveButtonClicked = {
                 onPositiveButtonClicked()
@@ -152,8 +151,8 @@ fun DescriptionAlertDialog.replyWithConfirmationPopup(
 ) {
     if (hasNoReplyRecipients) {
         show(
-            title = binding.context.getString(R.string.actionReply),
-            description = binding.context.resources.getString(R.string.alertSenderNoReply),
+            title = binding.root.context.getString(R.string.actionReply),
+            description = binding.root.context.resources.getString(R.string.alertSenderNoReply),
             displayLoader = displayLoader,
             onPositiveButtonClicked = { onPositiveButtonClicked() },
             onCancel = onCancel,

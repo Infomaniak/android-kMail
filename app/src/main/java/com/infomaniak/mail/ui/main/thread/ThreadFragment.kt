@@ -43,7 +43,6 @@ import androidx.work.Data
 import com.infomaniak.core.common.observe
 import com.infomaniak.core.fragmentnavigation.safelyNavigate
 import com.infomaniak.core.ksuite.data.KSuite
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.core.legacy.utils.getBackNavigationResult
 import com.infomaniak.core.legacy.views.DividerItemDecorator
 import com.infomaniak.core.sentry.SentryLog
@@ -343,7 +342,7 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
             twoPaneViewModel.closeThread()
         }
 
-        val defaultTextColor = context.getColor(R.color.primaryTextColor)
+        val defaultTextColor = root.context.getColor(R.color.primaryTextColor)
         appBar.addOnOffsetChangedListener { appBarLayout, verticalOffset ->
 
             val subjectHeight = appBarLayout.height
@@ -778,11 +777,11 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
             threadSubject.text = subjectWithTags
 
             threadSubject.setOnLongClickListener {
-                context.copyStringToClipboard(subjectWithoutTags, R.string.snackbarSubjectCopiedToClipboard, snackbarManager)
+                root.context.copyStringToClipboard(subjectWithoutTags, R.string.snackbarSubjectCopiedToClipboard, snackbarManager)
                 true
             }
             toolbarSubject.setOnLongClickListener {
-                context.copyStringToClipboard(subjectWithoutTags, R.string.snackbarSubjectCopiedToClipboard, snackbarManager)
+                root.context.copyStringToClipboard(subjectWithoutTags, R.string.snackbarSubjectCopiedToClipboard, snackbarManager)
                 true
             }
         }

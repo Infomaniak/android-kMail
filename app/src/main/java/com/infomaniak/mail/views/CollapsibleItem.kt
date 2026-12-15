@@ -20,7 +20,6 @@ package com.infomaniak.mail.views
 import android.view.View
 import androidx.core.content.res.ResourcesCompat
 import androidx.viewbinding.ViewBinding
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.mail.R
 import com.infomaniak.mail.utils.extensions.toggleChevron
 
@@ -45,6 +44,6 @@ interface CollapsibleItem {
 
     private fun getRotation(isCollapsed: Boolean): Float {
         val rotationAngle = if (isCollapsed) R.dimen.angleViewNotRotated else R.dimen.angleViewRotated
-        return ResourcesCompat.getFloat(binding.context.resources, rotationAngle)
+        return ResourcesCompat.getFloat(binding.root.context.resources, rotationAngle)
     }
 }

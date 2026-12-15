@@ -43,7 +43,6 @@ import com.infomaniak.core.common.utils.FORMAT_DATE_DAY_FULL_MONTH_YEAR_WITH_TIM
 import com.infomaniak.core.common.utils.FormatData
 import com.infomaniak.core.common.utils.format
 import com.infomaniak.core.common.utils.formatWithLocal
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.emojicomponents.data.Reaction
 import com.infomaniak.emojicomponents.views.EmojiReactionsView
 import com.infomaniak.mail.MatomoMail.MatomoName
@@ -158,7 +157,7 @@ class ThreadAdapter(
             fullMessageWebView.isVisible = !value
 
             val textId = if (isQuoteCollapsed) R.string.messageShowQuotedText else R.string.messageHideQuotedText
-            quoteButton.text = context.getString(textId)
+            quoteButton.text = root.context.getString(textId)
         }
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
@@ -470,15 +469,15 @@ class ThreadAdapter(
 
     private fun ItemMessageBinding.toggleFrameLayoutsTheme(isThemeTheSame: Boolean) {
         if (isThemeTheSame) {
-            val color = context.getColor(R.color.background_color_dark)
+            val color = root.context.getColor(R.color.background_color_dark)
             webViewsFrameLayout.setBackgroundColor(color)
             quoteButtonFrameLayout.setBackgroundColor(color)
-            quoteButton.setTextColor(context.getAttributeColor(RAndroid.attr.colorPrimary))
+            quoteButton.setTextColor(root.context.getAttributeColor(RAndroid.attr.colorPrimary))
         } else {
-            val color = context.getColor(R.color.background_color_light)
+            val color = root.context.getColor(R.color.background_color_light)
             webViewsFrameLayout.setBackgroundColor(color)
             quoteButtonFrameLayout.setBackgroundColor(color)
-            quoteButton.setTextColor(context.getAttributeColor(RMaterial.attr.colorPrimaryInverse))
+            quoteButton.setTextColor(root.context.getAttributeColor(RMaterial.attr.colorPrimaryInverse))
         }
     }
 
@@ -504,7 +503,7 @@ class ThreadAdapter(
             userAvatar.loadAvatar(firstSender, message.bimi)
             certifiedIcon.isVisible = message.bimi?.isCertified == true
 
-            shortMessageDate.text = context.mailFormattedDate(messageDate)
+            shortMessageDate.text = root.context.mailFormattedDate(messageDate)
         }
 
         val listener: OnClickListener? = message.sender?.let { recipient ->
@@ -763,7 +762,7 @@ class ThreadAdapter(
         bccGroup.isVisible = bccIsNotEmpty
         if (bccIsNotEmpty) bccAdapter.updateList(message.bcc.toList())
 
-        detailedMessageDate.text = context.fullDateWithYear(messageDate)
+        detailedMessageDate.text = root.context.fullDateWithYear(messageDate)
     }
 
     private fun MessageViewHolder.bindAlerts(messageUi: MessageUi) = with(binding) {
@@ -833,7 +832,7 @@ class ThreadAdapter(
 
     private fun ItemMessageBinding.bindScheduled(message: Message) {
         scheduleAlert.setDescription(
-            context.getString(
+            root.context.getString(
                 R.string.scheduledEmailHeader,
                 message.displayDate.toDate().format(FORMAT_DATE_DAY_FULL_MONTH_YEAR_WITH_TIME),
             ),
@@ -928,7 +927,7 @@ class ThreadAdapter(
     private fun ItemMessageBinding.bindSpam(message: Message) {
         val firstExpeditor = message.from.firstOrNull()
         val spamAction = getSpamBannerAction(message, firstExpeditor)
-        val spamData = context.getSpamBannerData(spamAction = spamAction, emailToUnblock = firstExpeditor?.email)
+        val spamData = root.context.getSpamBannerData(spamAction = spamAction, emailToUnblock = firstExpeditor?.email)
 
         spamAlert.apply {
             if (spamData.spamAction == SpamAction.None) {
@@ -1042,12 +1041,12 @@ class ThreadAdapter(
         }
 
         val attachments = message.attachments + message.swissTransferFiles
-        val attachmentString = computeAttachmentString(context, message)
+        val attachmentString = computeAttachmentString(root.context, message)
         val fileSize = formatAttachmentFileSize(attachments)
-        val downloadAllString = context.resources.getString(R.string.buttonDownloadAll)
+        val downloadAllString = root.context.resources.getString(R.string.buttonDownloadAll)
         val totalAttachmentsSize = SpannableString("$attachmentString ($fileSize). $downloadAllString").apply {
             setSpan(
-                ForegroundColorSpan(context.getColor(R.color.primary_color_disabled)),
+                ForegroundColorSpan(root.context.getColor(R.color.primary_color_disabled)),
                 length - downloadAllString.length,
                 length,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
@@ -1090,7 +1089,7 @@ class ThreadAdapter(
 
         val totalAttachmentsFileSizeInBytes = attachments.sumOf { it.size }
 
-        return context.formatShortFileSize(totalAttachmentsFileSizeInBytes)
+        return root.context.formatShortFileSize(totalAttachmentsFileSizeInBytes)
     }
 
     private fun MessageViewHolder.bindContent(message: Message) {
@@ -1225,13 +1224,13 @@ class ThreadAdapter(
         }
         sendingProgressText.isVisible = message.isMessageWithSendDelay
 
-        recipient.text = if (isExpanded) getAllRecipientsFormatted(message) else context.formatSubject(message.subject)
+        recipient.text = if (isExpanded) getAllRecipientsFormatted(message) else root.context.formatSubject(message.subject)
         recipientChevron.isVisible = isExpanded
         recipientOverlayedButton.isVisible = isExpanded
     }
 
     private fun ItemMessageBinding.getAllRecipientsFormatted(message: Message): String {
-        return message.allRecipients.joinToString { it.displayedName(context) }
+        return message.allRecipients.joinToString { it.displayedName(root.context) }
     }
 
     fun isMessageUidManuallyAllowed(messageUid: String) = manuallyAllowedMessagesUids.contains(messageUid)

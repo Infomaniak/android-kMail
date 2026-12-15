@@ -28,7 +28,6 @@ import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.core.ksuite.data.KSuite
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.core.common.utils.getNextMonday
 import com.infomaniak.core.common.utils.getTimeAtHour
 import com.infomaniak.core.common.utils.isAtLeastXMinutesInTheFuture
@@ -103,7 +102,7 @@ abstract class SelectScheduleOptionBottomSheet : EdgeToEdgeBottomSheetDialog() {
 
         if (lastSelectedDate?.isAtLeastXMinutesInTheFuture(MIN_SELECTABLE_DATE_MINUTES) == true && lastSelectedDate.isNotAlreadySelected()) {
             lastScheduleOption.isVisible = true
-            lastScheduleOption.setDescription(context.dayOfWeekDateWithoutYear(date = lastSelectedDate))
+            lastScheduleOption.setDescription(root.context.dayOfWeekDateWithoutYear(date = lastSelectedDate))
         }
     }
 
@@ -120,7 +119,7 @@ abstract class SelectScheduleOptionBottomSheet : EdgeToEdgeBottomSheetDialog() {
         }
     }
 
-    private fun createScheduleOptionItem(scheduleOption: ScheduleOption): ActionItemView = ActionItemView(binding.context).apply {
+    private fun createScheduleOptionItem(scheduleOption: ScheduleOption): ActionItemView = ActionItemView(binding.root.context).apply {
         setTitle(scheduleOption.titleRes)
         setDescription(context.dayOfWeekDateWithoutYear(date = scheduleOption.date()))
         setIconResource(scheduleOption.iconRes)

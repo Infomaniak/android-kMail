@@ -26,7 +26,6 @@ import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.core.common.utils.FORMAT_DATE_DAY_MONTH_YEAR
 import com.infomaniak.core.common.utils.day
 import com.infomaniak.core.common.utils.format
@@ -66,7 +65,7 @@ abstract class SelectDateAndTimeDialog(private val activityContext: Context) : B
     private lateinit var selectedDate: Date
 
     private fun initDialog() = with(binding) {
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(root.context)
             .setView(root)
             .setPositiveButton(R.string.buttonConfirm, null)
             .setNegativeButton(RCore.string.buttonCancel, null)
@@ -128,7 +127,7 @@ abstract class SelectDateAndTimeDialog(private val activityContext: Context) : B
         selectedDate = date
         with(binding) {
             dateField.setText(date.format(FORMAT_DATE_DAY_MONTH_YEAR))
-            timeField.setText(context.formatTime(date))
+            timeField.setText(root.context.formatTime(date))
         }
     }
 
@@ -152,7 +151,7 @@ abstract class SelectDateAndTimeDialog(private val activityContext: Context) : B
             .setTimeFormat(if (DateFormat.is24HourFormat(activityContext)) TimeFormat.CLOCK_24H else TimeFormat.CLOCK_12H)
             .setHour(dateToDisplay.hours())
             .setMinute(dateToDisplay.minutes())
-            .setTitleText(binding.context.getString(R.string.selectTimeDialogTitle))
+            .setTitleText(binding.root.context.getString(R.string.selectTimeDialogTitle))
             .build()
 
         timePicker.addOnPositiveButtonClickListener { onDateSelected(timePicker.hour, timePicker.minute) }
@@ -165,7 +164,7 @@ abstract class SelectDateAndTimeDialog(private val activityContext: Context) : B
         val utcTime = dateToDisplay.time + TimeZone.getDefault().getOffset(dateToDisplay.time)
 
         val datePicker = MaterialDatePicker.Builder.datePicker()
-            .setTitleText(binding.context.getString(R.string.selectDateDialogTitle))
+            .setTitleText(binding.root.context.getString(R.string.selectDateDialogTitle))
             .setSelection(utcTime)
             .setCalendarConstraints(defineCalendarConstraint().build())
             .build()

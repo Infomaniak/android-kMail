@@ -22,7 +22,6 @@ import androidx.annotation.StringRes
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.mail.R
 import com.infomaniak.mail.databinding.DialogDescriptionBinding
 import dagger.hilt.android.qualifiers.ActivityContext
@@ -45,7 +44,7 @@ open class DescriptionAlertDialog @Inject constructor(
     private var onDismissed: (() -> Unit)? = null
 
     protected fun initDialog(customThemeRes: Int? = null) = with(binding) {
-        val builder = customThemeRes?.let { MaterialAlertDialogBuilder(context, it) } ?: MaterialAlertDialogBuilder(context)
+        val builder = customThemeRes?.let { MaterialAlertDialogBuilder(root.context, it) } ?: MaterialAlertDialogBuilder(root.context)
 
         builder
             .setView(root)

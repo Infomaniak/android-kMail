@@ -30,7 +30,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.infomaniak.core.common.extensions.goToAppStore
 import com.infomaniak.core.fragmentnavigation.safeBinding
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.core.matomo.Matomo.TrackerAction
 import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.MatomoMail.trackSyncAutoConfigEvent
@@ -73,7 +72,7 @@ class SyncConfigureFragment : Fragment() {
     private fun setupListeners() = with(binding) {
         installButton.setOnClickListener {
             trackSyncAutoConfigEvent(MatomoName.OpenAppStore)
-            context.goToAppStore(SyncAutoConfigViewModel.SYNC_PACKAGE)
+            root.context.goToAppStore(SyncAutoConfigViewModel.SYNC_PACKAGE)
         }
 
         startButton.setOnClickListener {

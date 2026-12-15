@@ -52,7 +52,6 @@ import com.infomaniak.core.common.utils.isToday
 import com.infomaniak.core.fragmentnavigation.safelyNavigate
 import com.infomaniak.core.inappupdate.updatemanagers.InAppUpdateManager
 import com.infomaniak.core.ksuite.data.KSuite
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.core.legacy.utils.getBackNavigationResult
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.core.ui.view.extension.setMargins
@@ -863,7 +862,7 @@ class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectio
     }
 
     private fun displayFolderName(folder: Folder) {
-        val folderName = folder.getLocalizedName(binding.context)
+        val folderName = folder.getLocalizedName(binding.root.context)
         SentryLog.i("UI", "Received folder: ${folder.displayForSentry()}")
         binding.toolbar.title = folderName
     }

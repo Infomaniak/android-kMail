@@ -26,7 +26,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.navArgs
 import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.core.fragmentnavigation.safelyNavigate
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.MatomoMail.trackAccountEvent
 import com.infomaniak.mail.R
@@ -111,7 +110,7 @@ class AccountBottomSheetDialog : EdgeToEdgeBottomSheetDialog() {
         }
         addAccount.setOnClickListener {
             trackAccountEvent(MatomoName.Add)
-            context.launchLoginActivity()
+            root.context.launchLoginActivity()
         }
         observeAccounts()
 

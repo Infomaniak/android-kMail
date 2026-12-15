@@ -20,7 +20,6 @@ package com.infomaniak.mail.ui.main.thread.actions
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.infomaniak.core.legacy.utils.context
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.message.Message
 import com.infomaniak.mail.databinding.DialogConfirmationToBlockUserBinding
@@ -43,7 +42,7 @@ class ConfirmationToBlockUserDialog @Inject constructor(
     private var messageOfUserToBlock: Message? = null
 
     override val alertDialog: AlertDialog = with(binding) {
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(root.context)
             .setView(root)
             .setPositiveButton(R.string.buttonConfirm) { _, _ ->
                 messageOfUserToBlock?.let { message -> onPositiveButtonClick?.invoke(message) }
