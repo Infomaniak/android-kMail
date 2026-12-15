@@ -62,6 +62,7 @@ import com.infomaniak.mail.data.models.extensions.displayedName
 import com.infomaniak.mail.data.models.extensions.isInSpamFolder
 import com.infomaniak.mail.data.models.extensions.isMe
 import com.infomaniak.mail.data.models.extensions.isReplyAuthorized
+import com.infomaniak.mail.data.models.extensions.listedAttachments
 import com.infomaniak.mail.data.models.mailbox.Mailbox
 import com.infomaniak.mail.data.models.mailbox.SenderDetails
 import com.infomaniak.mail.data.models.mailbox.SendersRestrictions
@@ -1034,14 +1035,15 @@ class ThreadAdapter(
 
     @SuppressLint("SetTextI18n")
     private fun MessageViewHolder.bindAttachments(message: Message) = with(binding) {
+        val listedAttachments = message.listedAttachments
+        val attachments = listedAttachments + message.swissTransferFiles
 
-        if (!message.hasAttachable) {
+        if (attachments.isEmpty()) {
             attachmentLayout.root.isVisible = false
             return@with
         }
 
-        val attachments = message.attachments + message.swissTransferFiles
-        val attachmentString = computeAttachmentString(root.context, message)
+        val attachmentString = computeAttachmentString(root.context, listedAttachments.size, message.swissTransferFiles.size)
         val fileSize = formatAttachmentFileSize(attachments)
         val downloadAllString = root.context.resources.getString(R.string.buttonDownloadAll)
         val totalAttachmentsSize = SpannableString("$attachmentString ($fileSize). $downloadAllString").apply {
@@ -1061,10 +1063,7 @@ class ThreadAdapter(
         attachmentLayout.root.isVisible = true
     }
 
-    private fun computeAttachmentString(context: Context, message: Message): String {
-        val attachmentsCount = message.attachments.size
-        val swissTransferFilesCount = message.swissTransferFiles.size
-
+    private fun computeAttachmentString(context: Context, attachmentsCount: Int, swissTransferFilesCount: Int): String {
         return buildString {
             if (attachmentsCount > 0) {
                 append(context.resources.getQuantityString(R.plurals.attachmentQuantity, attachmentsCount, attachmentsCount))

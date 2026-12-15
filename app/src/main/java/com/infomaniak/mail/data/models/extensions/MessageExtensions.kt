@@ -22,6 +22,7 @@ import com.infomaniak.mail.R
 import com.infomaniak.mail.data.cache.mailboxContent.FolderController
 import com.infomaniak.mail.data.models.AcknowledgeStatus
 import com.infomaniak.mail.data.models.Attachment
+import com.infomaniak.mail.data.models.AttachmentDisposition
 import com.infomaniak.mail.data.models.Folder
 import com.infomaniak.mail.data.models.FolderRole
 import com.infomaniak.mail.data.models.SnoozeState
@@ -31,6 +32,9 @@ import com.infomaniak.mail.data.models.getMessages.SnoozeMessageFlags
 import com.infomaniak.mail.data.models.message.FormatedPreview
 import com.infomaniak.mail.data.models.message.Message
 import com.infomaniak.mail.utils.AccountUtils
+import com.infomaniak.mail.utils.HtmlUtils.cidImageIds
+import com.infomaniak.mail.utils.MessageBodyUtils.mergeSplitBodyAndSubBodies
+import com.infomaniak.mail.utils.Utils.TEXT_PLAIN
 import com.infomaniak.mail.utils.extensions.toRealmInstant
 import io.realm.kotlin.ext.copyFromRealm
 import io.realm.kotlin.ext.isManaged
@@ -38,6 +42,7 @@ import io.realm.kotlin.types.RealmList
 import io.realm.kotlin.types.TypedRealmObject
 import io.sentry.Sentry
 import io.sentry.SentryLevel
+import org.jsoup.Jsoup
 import kotlin.random.Random
 
 val Message.folder: Folder
@@ -115,6 +120,17 @@ fun Message.computeFolderAndReason(folderId: String): Pair<Folder?, String?> {
 }
 
 val Message.calendarAttachment: Attachment? get() = if (isDraft) null else attachments.firstOrNull(Attachment::isCalendarEvent)
+
+val Message.listedAttachments: List<Attachment>
+    get() {
+        val body = body ?: return attachments
+        if (body.type == TEXT_PLAIN || attachments.none { it.disposition == AttachmentDisposition.INLINE }) return attachments
+
+        val cidImageIds = Jsoup.parse(mergeSplitBodyAndSubBodies(body.value, body.subBodies)).cidImageIds()
+        return attachments.filterNot { attachment ->
+            attachment.disposition == AttachmentDisposition.INLINE && attachment.contentId in cidImageIds
+        }
+    }
 
 fun Message.getFormattedPreview(context: Context, totalUnseenReactionOnLastEmoji: Int = 0): FormatedPreview = when {
     isEncrypted -> FormatedPreview.Encryption(context.getString(R.string.encryptedMessageHeader))
