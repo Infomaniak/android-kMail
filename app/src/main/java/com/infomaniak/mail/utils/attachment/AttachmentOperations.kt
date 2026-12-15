@@ -20,7 +20,7 @@ package com.infomaniak.mail.utils.attachment
 import android.content.Context
 import android.content.Intent
 import com.infomaniak.core.common.extensions.goToAppStore
-import com.infomaniak.core.legacy.utils.hasSupportedApplications
+import com.infomaniak.core.common.extensions.hasSupportedApplications
 import com.infomaniak.mail.data.cache.mailboxContent.AttachmentController
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.extensions.hasFileForOpening

@@ -39,6 +39,7 @@ import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
 import androidx.work.Data
 import com.airbnb.lottie.LottieAnimationView
+import com.infomaniak.core.common.createRefreshTimer
 import com.infomaniak.core.common.extensions.hasPermissions
 import com.infomaniak.core.common.observe
 import com.infomaniak.core.common.utils.FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR
@@ -48,7 +49,6 @@ import com.infomaniak.core.inappreview.view.ReviewAlertDialog
 import com.infomaniak.core.inappreview.view.ReviewAlertDialogData
 import com.infomaniak.core.inappupdate.updatemanagers.InAppUpdateManager.Companion.APP_UPDATE_TAG
 import com.infomaniak.core.ksuite.data.KSuite
-import com.infomaniak.core.legacy.utils.Utils
 import com.infomaniak.core.legacy.utils.Utils.toEnumOrThrow
 import com.infomaniak.core.matomo.Matomo.TrackerAction
 import com.infomaniak.core.sentry.SentryLog
@@ -132,7 +132,7 @@ class MainActivity : BaseActivity() {
     private var draftAction: DraftAction? = null
 
     private val showSendingSnackbarTimer: CountDownTimer by lazy {
-        Utils.createRefreshTimer(milliseconds = 1_000L) {
+        createRefreshTimer(milliseconds = 1_000L) {
             val resId = if (draftAction == DraftAction.SCHEDULE) R.string.snackbarScheduling else R.string.snackbarEmailSending
             snackbarManager.setValue(getString(resId))
         }

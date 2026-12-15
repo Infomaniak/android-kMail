@@ -34,7 +34,7 @@ import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
 import com.google.android.flexbox.JustifyContent
 import com.google.android.material.chip.Chip
-import com.infomaniak.core.legacy.views.DividerItemDecorator
+import com.infomaniak.core.recyclerview.DividerItemDecorator
 import com.infomaniak.core.ui.view.extension.getAttributes
 import com.infomaniak.core.ui.view.extension.hideKeyboard
 import com.infomaniak.core.ui.view.extension.showKeyboard

@@ -25,7 +25,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.button.MaterialButton
-import com.infomaniak.core.legacy.utils.Utils
+import com.infomaniak.core.common.createRefreshTimer
 import com.infomaniak.core.ui.view.extension.hideProgressCatching
 import com.infomaniak.core.ui.view.extension.initProgress
 import com.infomaniak.core.ui.view.extension.showProgressCatching
@@ -45,7 +45,7 @@ abstract class BaseAlertDialog(activityContext: Context) : DefaultLifecycleObser
     fun startLoading() {
         alertDialog.setCancelable(false)
         negativeButton.isEnabled = false
-        Utils.createRefreshTimer(onTimerFinish = positiveButton::showProgressCatching).start()
+        createRefreshTimer(onTimerFinish = positiveButton::showProgressCatching).start()
     }
 
     fun resetLoadingAndDismiss() = with(alertDialog) {

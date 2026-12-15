@@ -204,6 +204,7 @@ dependencies {
     implementation(core.infomaniak.core.matomo)
     implementation(core.infomaniak.core.network)
     implementation(core.infomaniak.core.notifications)
+    implementation(core.infomaniak.core.recyclerview)
     implementation(core.infomaniak.core.sentry)
     implementation(core.infomaniak.core.sharedvalues)
     implementation(core.infomaniak.core.twofactorauth.back.withuserdb)

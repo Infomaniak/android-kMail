@@ -23,6 +23,7 @@ import android.app.Application
 import android.os.CountDownTimer
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.infomaniak.core.common.createRefreshTimer
 import com.infomaniak.core.livedata.SingleLiveEvent
 import com.infomaniak.core.network.models.ApiResponse
 import com.infomaniak.core.network.models.ApiResponseStatus
@@ -55,7 +56,6 @@ import splitties.coroutines.suspendLazy
 import splitties.experimental.ExperimentalSplittiesApi
 import javax.inject.Inject
 import com.infomaniak.core.common.R as RCore
-import com.infomaniak.core.legacy.utils.Utils as UtilsLegacy
 
 @HiltViewModel
 class AiActionsViewModel @Inject constructor(
@@ -246,7 +246,7 @@ class AiActionsViewModel @Inject constructor(
     private fun startRetryTimerIfNeeded(messageUid: String, aiAction: AiAction, isRetrying: Boolean) {
         if (!isRetrying) return
 
-        val timer = UtilsLegacy.createRefreshTimer {
+        val timer = createRefreshTimer {
             val state = getStateMap(aiAction)[messageUid]
             if (state is AiProcessState.Retrying) {
                 updateAiProcessState(messageUid, aiAction, AiProcessState.Retrying(isLoaderVisible = true))
