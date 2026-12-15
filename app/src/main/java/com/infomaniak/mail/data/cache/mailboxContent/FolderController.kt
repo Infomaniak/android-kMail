@@ -18,7 +18,7 @@
 package com.infomaniak.mail.data.cache.mailboxContent
 
 import android.content.Context
-import com.infomaniak.core.legacy.utils.removeAccents
+import com.infomaniak.core.common.extensions.removeAccents
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.data.api.ApiRoutes.folder
 import com.infomaniak.mail.data.cache.RealmDatabase
