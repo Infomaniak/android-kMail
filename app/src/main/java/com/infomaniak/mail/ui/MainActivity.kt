@@ -49,7 +49,6 @@ import com.infomaniak.core.inappreview.view.ReviewAlertDialog
 import com.infomaniak.core.inappreview.view.ReviewAlertDialogData
 import com.infomaniak.core.inappupdate.updatemanagers.InAppUpdateManager.Companion.APP_UPDATE_TAG
 import com.infomaniak.core.ksuite.data.KSuite
-import com.infomaniak.core.legacy.utils.Utils.toEnumOrThrow
 import com.infomaniak.core.matomo.Matomo.TrackerAction
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.BuildConfig
@@ -98,6 +97,7 @@ import com.infomaniak.mail.utils.openKSuiteProBottomSheet
 import com.infomaniak.mail.utils.openMailPremiumBottomSheet
 import com.infomaniak.mail.utils.openMyKSuiteUpgradeBottomSheet
 import com.infomaniak.mail.workers.DraftsActionsWorker
+import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.getResultDraftAction
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -346,8 +346,8 @@ class MainActivity : BaseActivity() {
     }
 
     private fun Data.displayCompletedDraftWorkerResults() {
-        getString(DraftsActionsWorker.RESULT_DRAFT_ACTION_KEY)?.let { draftAction ->
-            when (draftAction.toEnumOrThrow<DraftAction>()) {
+        getResultDraftAction()?.let { draftAction ->
+            when (draftAction) {
                 DraftAction.SAVE -> {
                     val associatedMailboxUuid = getString(DraftsActionsWorker.ASSOCIATED_MAILBOX_UUID_KEY)
                     val remoteDraftUuid = getString(DraftsActionsWorker.REMOTE_DRAFT_UUID_KEY)
@@ -364,7 +364,7 @@ class MainActivity : BaseActivity() {
 
                     showSentDraftSnackbar(
                         cancelResourceUrl,
-                        isReaction = draftAction.toEnumOrThrow<DraftAction>() == DraftAction.SEND_REACTION,
+                        isReaction = draftAction == DraftAction.SEND_REACTION,
                         emoji = getString(DraftsActionsWorker.TRACKED_DRAFT_EMOJI_KEY),
                     )
                 }
