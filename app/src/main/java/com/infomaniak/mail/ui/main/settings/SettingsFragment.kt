@@ -229,7 +229,7 @@ class SettingsFragment : Fragment() {
 
         settingsNotifications.setOnClickListener {
             trackEvent(MatomoCategory.SettingsNotifications, MatomoName.OpenNotificationSettings)
-            requireContext().openAppNotificationSettings()
+            requireActivity().openAppNotificationSettings()
         }
 
         settingsSyncAutoConfig.setOnClickListener {
