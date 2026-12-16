@@ -29,7 +29,7 @@ import androidx.annotation.StyleRes
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.google.android.material.button.MaterialButton
-import com.infomaniak.core.legacy.utils.Utils
+import com.infomaniak.core.common.createRefreshTimer
 import com.infomaniak.core.ui.view.extension.getAttributes
 import com.infomaniak.core.ui.view.extension.hideProgressCatching
 import com.infomaniak.core.ui.view.extension.showProgressCatching
@@ -46,8 +46,8 @@ class MessageAlertView @JvmOverloads constructor(
     private var _binding: ViewMessageAlertBinding? = null
     private val binding get() = _binding!! // This property is only valid between onCreateView and onDestroyView
 
-    private val action1LoadingTimer = Utils.createRefreshTimer(onTimerFinish = { binding.action1.showProgress() })
-    private val action2LoadingTimer = Utils.createRefreshTimer(onTimerFinish = { binding.action2.showProgress() })
+    private val action1LoadingTimer = createRefreshTimer(onTimerFinish = { binding.action1.showProgress() })
+    private val action2LoadingTimer = createRefreshTimer(onTimerFinish = { binding.action2.showProgress() })
 
     init {
         attrs?.getAttributes(context, R.styleable.MessageAlertView) {

@@ -24,7 +24,7 @@ import android.view.LayoutInflater
 import android.widget.FrameLayout
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import com.infomaniak.core.legacy.utils.Utils
+import com.infomaniak.core.common.createRefreshTimer
 import com.infomaniak.mail.databinding.ViewEncryptionLockButtonBinding
 
 class EncryptionLockButtonView @JvmOverloads constructor(
@@ -37,7 +37,7 @@ class EncryptionLockButtonView @JvmOverloads constructor(
 
     private val loadingDelayTimer by lazy {
         // Add a delay before displaying the loader, to avoid small blink at draft's opening
-        Utils.createRefreshTimer {
+        createRefreshTimer {
             binding.unencryptedRecipientLoader.isVisible = true
             binding.unencryptableGroup.isGone = true
         }

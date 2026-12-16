@@ -39,8 +39,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView.Adapter.StateRestorationPolicy
+import com.infomaniak.core.common.createRefreshTimer
 import com.infomaniak.core.common.observe
-import com.infomaniak.core.legacy.utils.Utils
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.core.ui.view.extension.hideKeyboard
 import com.infomaniak.core.ui.view.extension.showKeyboard
@@ -128,7 +128,7 @@ class SearchFragment : TwoPaneFragment(), MultiSelectionHost, SwipeActionHost {
         )
     }
 
-    private val showLoadingTimer: CountDownTimer by lazy { Utils.createRefreshTimer(onTimerFinish = ::showRefreshLayout) }
+    private val showLoadingTimer: CountDownTimer by lazy { createRefreshTimer(onTimerFinish = ::showRefreshLayout) }
 
     override val multiSelectionBinding: MultiSelectionBinding
         get() = object : MultiSelectionBinding {

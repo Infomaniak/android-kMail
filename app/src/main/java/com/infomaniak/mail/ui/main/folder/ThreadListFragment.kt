@@ -46,6 +46,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView.Adapter.StateRestorationPolicy
+import com.infomaniak.core.common.createRefreshTimer
 import com.infomaniak.core.common.extensions.goToAppStore
 import com.infomaniak.core.common.observe
 import com.infomaniak.core.common.utils.isToday
@@ -132,7 +133,6 @@ import javax.inject.Inject
 import kotlin.math.abs
 import com.infomaniak.mail.ui.bottomSheetDialogs.AccountBottomSheetDialogArgs
 import com.infomaniak.core.legacy.R as RCore
-import com.infomaniak.core.legacy.utils.Utils as UtilsCore
 
 @AndroidEntryPoint
 class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectionHost, SwipeActionHost {
@@ -146,7 +146,7 @@ class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectio
     private val emojiReactionsViewModel: EmojiReactionsViewModel by viewModels()
     private val switchUserViewModel: SwitchUserViewModel by activityViewModels()
 
-    private val showLoadingTimer: CountDownTimer by lazy { UtilsCore.createRefreshTimer(onTimerFinish = ::showRefreshLayout) }
+    private val showLoadingTimer: CountDownTimer by lazy { createRefreshTimer(onTimerFinish = ::showRefreshLayout) }
 
     private var lastUpdatedDate: Date? = null
     private var previousCustomFolderId: String? = null

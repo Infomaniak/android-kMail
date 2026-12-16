@@ -24,11 +24,11 @@ import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
+import com.infomaniak.core.common.createRefreshTimer
 import com.infomaniak.core.common.utils.FORMAT_DATE_WITH_TIMEZONE
 import com.infomaniak.core.common.utils.FORMAT_EVENT_DATE
 import com.infomaniak.core.common.utils.format
 import com.infomaniak.core.fragmentnavigation.safeBinding
-import com.infomaniak.core.legacy.utils.Utils
 import com.infomaniak.core.matomo.Matomo.TrackerAction
 import com.infomaniak.core.network.utils.ApiErrorCode.Companion.translateError
 import com.infomaniak.core.ui.view.extension.hideProgressCatching
@@ -51,7 +51,7 @@ class RestoreEmailsBottomSheetDialog : EdgeToEdgeBottomSheetDialog() {
     private val restoreEmailViewModel: RestoreEmailsViewModel by viewModels()
 
     private val autoCompleteTextView by lazy { (binding.datePicker.editText as? MaterialAutoCompleteTextView)!! }
-    private val restoreEmailsButtonProgressTimer by lazy { Utils.createRefreshTimer(onTimerFinish = ::startProgress) }
+    private val restoreEmailsButtonProgressTimer by lazy { createRefreshTimer(onTimerFinish = ::startProgress) }
 
     private var formattedDates: Map<String, String>? = null
 
