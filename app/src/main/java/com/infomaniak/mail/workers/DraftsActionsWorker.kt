@@ -22,6 +22,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
 import androidx.lifecycle.LiveData
 import androidx.work.Constraints
+import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
 import androidx.work.NetworkType
@@ -37,6 +38,7 @@ import com.infomaniak.mail.MainApplication
 import com.infomaniak.mail.data.cache.RealmDatabase
 import com.infomaniak.mail.data.cache.mailboxContent.DraftController
 import com.infomaniak.mail.data.cache.mailboxInfo.MailboxController
+import com.infomaniak.mail.data.models.draft.DraftAction
 import com.infomaniak.mail.data.models.mailbox.Mailbox
 import com.infomaniak.mail.di.IoDispatcher
 import com.infomaniak.mail.di.MailboxInfoRealm
@@ -174,7 +176,6 @@ class DraftsActionsWorker @AssistedInject constructor(
         const val ERROR_MESSAGE_RESID_KEY = "errorMessageResIdKey"
         const val REMOTE_DRAFT_UUID_KEY = "remoteDraftUuidKey"
         const val ASSOCIATED_MAILBOX_UUID_KEY = "associatedMailboxUuidKey"
-        const val RESULT_DRAFT_ACTION_KEY = "resultDraftActionKey"
         const val BIGGEST_SCHEDULED_MESSAGES_ETOP_KEY = "biggestScheduledMessagesEtopKey"
         const val RESULT_USER_ID_KEY = "resultUserIdKey"
         const val SCHEDULED_DRAFT_DATE_KEY = "scheduledDraftDateKey"
@@ -190,5 +191,16 @@ class DraftsActionsWorker @AssistedInject constructor(
         private const val USER_ID_KEY = "userId"
         private const val MAILBOX_ID_KEY = "mailboxIdKey"
         private const val DRAFT_LOCAL_UUID_KEY = "draftLocalUuidKey"
+        private const val RESULT_DRAFT_ACTION_KEY = "resultDraftActionKey"
+
+        internal fun draftActionResult(action: DraftAction?): Pair<String, String?> = RESULT_DRAFT_ACTION_KEY to action?.name
+
+        internal fun Data.getResultDraftAction(): DraftAction? {
+            val actionName = getString(RESULT_DRAFT_ACTION_KEY) ?: return null
+            return DraftAction.entries.firstOrNull { it.name == actionName } ?: run {
+                SentryLog.e(TAG, "Unknown draft action in WorkManager result: $actionName")
+                null
+            }
+        }
     }
 }

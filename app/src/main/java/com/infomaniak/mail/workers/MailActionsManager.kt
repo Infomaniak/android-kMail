@@ -52,11 +52,11 @@ import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.EMOJI_SENT_STAT
 import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.ERROR_MESSAGE_RESID_KEY
 import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.IS_SUCCESS
 import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.REMOTE_DRAFT_UUID_KEY
-import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.RESULT_DRAFT_ACTION_KEY
 import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.RESULT_USER_ID_KEY
 import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.SCHEDULED_DRAFT_DATE_KEY
 import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.TRACKED_DRAFT_EMOJI_KEY
 import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.UNSCHEDULE_DRAFT_URL_KEY
+import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.draftActionResult
 import io.realm.kotlin.MutableRealm
 import io.realm.kotlin.Realm
 import io.sentry.Sentry
@@ -262,7 +262,7 @@ class MailActionsManager(
                 workDataOf(
                     REMOTE_DRAFT_UUID_KEY to draftLocalUuid?.let { remoteUuidOfTrackedDraft },
                     ASSOCIATED_MAILBOX_UUID_KEY to draftLocalUuid?.let { mailbox.uuid },
-                    RESULT_DRAFT_ACTION_KEY to draftLocalUuid?.let { trackedDraftAction?.name },
+                    draftActionResult(trackedDraftAction.takeIf { draftLocalUuid != null }),
                     etopPair,
                     userIdPair,
                     emojiPair,
