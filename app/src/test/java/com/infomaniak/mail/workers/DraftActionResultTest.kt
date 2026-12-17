@@ -19,12 +19,18 @@ package com.infomaniak.mail.workers
 
 import androidx.work.Data
 import androidx.work.workDataOf
+import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.data.models.draft.DraftAction
 import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.draftActionResult
 import com.infomaniak.mail.workers.DraftsActionsWorker.Companion.getResultDraftAction
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockkObject
+import io.mockk.runs
+import io.mockk.unmockkObject
+import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class DraftActionResultTest {
@@ -53,11 +59,17 @@ class DraftActionResultTest {
     }
 
     @Test
-    fun `UI rejects unknown actions and lowercase API values`() {
-        listOf("UNKNOWN", DraftAction.SEND_REACTION.apiValue).forEach { value ->
-            assertThrows(IllegalArgumentException::class.java) {
-                workDataOf(ACTION_KEY to value).getResultDraftAction()
+    fun `UI reports and ignores unknown actions and lowercase API values`() {
+        mockkObject(SentryLog)
+        every { SentryLog.e(any(), any(), any()) } just runs
+
+        try {
+            listOf("UNKNOWN", DraftAction.SEND_REACTION.apiValue).forEach { value ->
+                assertNull(workDataOf(ACTION_KEY to value).getResultDraftAction())
+                verify(exactly = 1) { SentryLog.e(any(), match { it.contains(value) }, any()) }
             }
+        } finally {
+            unmockkObject(SentryLog)
         }
     }
 

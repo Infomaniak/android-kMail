@@ -262,7 +262,7 @@ class MailActionsManager(
                 workDataOf(
                     REMOTE_DRAFT_UUID_KEY to draftLocalUuid?.let { remoteUuidOfTrackedDraft },
                     ASSOCIATED_MAILBOX_UUID_KEY to draftLocalUuid?.let { mailbox.uuid },
-                    draftActionResult(draftLocalUuid?.let { trackedDraftAction }),
+                    draftActionResult(trackedDraftAction.takeIf { draftLocalUuid != null }),
                     etopPair,
                     userIdPair,
                     emojiPair,

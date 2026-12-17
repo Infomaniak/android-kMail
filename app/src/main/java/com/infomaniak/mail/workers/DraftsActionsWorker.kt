@@ -195,6 +195,12 @@ class DraftsActionsWorker @AssistedInject constructor(
 
         internal fun draftActionResult(action: DraftAction?): Pair<String, String?> = RESULT_DRAFT_ACTION_KEY to action?.name
 
-        internal fun Data.getResultDraftAction(): DraftAction? = getString(RESULT_DRAFT_ACTION_KEY)?.let { DraftAction.valueOf(it) }
+        internal fun Data.getResultDraftAction(): DraftAction? {
+            val actionName = getString(RESULT_DRAFT_ACTION_KEY) ?: return null
+            return DraftAction.entries.firstOrNull { it.name == actionName } ?: run {
+                SentryLog.e(TAG, "Unknown draft action in WorkManager result: $actionName")
+                null
+            }
+        }
     }
 }
