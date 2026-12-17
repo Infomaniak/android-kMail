@@ -315,7 +315,7 @@ class MenuDrawerFragment : Fragment() {
         ConfettiUtils.onEasterEggConfettiClicked(
             container = (activity as? MainActivity)?.getConfettiContainer(),
             type = INFOMANIAK,
-            matomoValue = "menuDrawer",
+            matomoValue = "MenuDrawer",
         )
     }
 
