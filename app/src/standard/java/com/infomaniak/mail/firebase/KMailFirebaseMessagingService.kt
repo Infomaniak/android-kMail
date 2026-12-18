@@ -20,6 +20,7 @@ package com.infomaniak.mail.firebase
 import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.infomaniak.core.auth.models.user.User
 import com.infomaniak.core.notifications.registration.NotificationsRegistrationManager
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.core.twofactorauth.back.notifications.TwoFactorAuthNotifications
@@ -75,14 +76,24 @@ class KMailFirebaseMessagingService : FirebaseMessagingService() {
         SentryLog.i(TAG, "onMessageReceived: type=$type")
 
         when (type) {
-            TwoFactorAuthNotifications.TYPE -> twoFactorAuthManager.onApprovalChallengePushed(
-                remoteMessageData = message.data,
-                remoteMessageSentTimeUtcMillis = message.sentTime,
-                remoteMessageTimeToLiveSeconds = message.ttl // Note: could be 0 if not set.
-            )
+            TwoFactorAuthNotifications.TYPE -> onApprovalMessageReceived(message)
             "mail_app_new_email" -> onEmailMessageReceived(message)
             else -> SentryLog.e(TAG, "Unexpected notification type")
         }
+    }
+
+    private fun onApprovalMessageReceived(message: RemoteMessage) {
+        val isForConnectedAccount = runBlocking { message.data.isForConnectedAccount(AccountUtils::getUserById) }
+        if (!isForConnectedAccount) {
+            SentryLog.w(TAG, "Ignoring an approval push without a connected account.")
+            return
+        }
+
+        twoFactorAuthManager.onApprovalChallengePushed(
+            remoteMessageData = message.data,
+            remoteMessageSentTimeUtcMillis = message.sentTime,
+            remoteMessageTimeToLiveSeconds = message.ttl // Note: could be 0 if not set.
+        )
     }
 
     private fun onEmailMessageReceived(message: RemoteMessage) {
@@ -126,4 +137,11 @@ class KMailFirebaseMessagingService : FirebaseMessagingService() {
     companion object {
         private const val TAG = "KMailFirebaseMessagingService"
     }
+}
+
+// An approval push queued before logout can arrive after the account is removed.
+internal suspend fun Map<String, String>.isForConnectedAccount(findUser: suspend (Int) -> User?): Boolean {
+    val userId = this["user_id"]?.toIntOrNull() ?: return false
+
+    return findUser(userId)?.apiToken?.isTemporary == false
 }
