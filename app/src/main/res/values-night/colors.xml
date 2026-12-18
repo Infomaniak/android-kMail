@@ -49,6 +49,7 @@
     <color name="tabletSelectedBackground">@color/orca</color>
 
     <!-- Texts -->
+    <color name="titleColor">@android:color/white</color>
     <color name="primaryTextColor">@color/rabbit</color>
     <color name="secondaryTextColor">@color/shark</color>
     <color name="tertiaryTextColor">@color/elephant</color>

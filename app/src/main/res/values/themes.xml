@@ -187,7 +187,7 @@
 
     <style name="WebViewThemeBase" parent="AppThemeLogin">
         <item name="colorAccent">@color/accent</item>
-        <item name="colorCloseIcon">@color/title</item>
+        <item name="colorCloseIcon">@color/titleColor</item>
         <item name="colorPrimary">@color/backgroundColor</item>
         <item name="colorPrimaryDark">@color/backgroundColor</item>
         <item name="themeLoginToolbar">@style/LoginToolbarTheme</item>
@@ -230,8 +230,8 @@
     </style>
 
     <style name="LoginToolbarTheme" parent="Theme.AppCompat">
-        <item name="android:textColorPrimary">@color/title</item>
-        <item name="android:textColorSecondary">@color/title</item>
+        <item name="android:textColorPrimary">@color/titleColor</item>
+        <item name="android:textColorSecondary">@color/titleColor</item>
     </style>
 
     <style name="EmojiPickerTheme">
