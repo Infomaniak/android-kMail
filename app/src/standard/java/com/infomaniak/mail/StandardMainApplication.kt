@@ -18,7 +18,9 @@
 package com.infomaniak.mail
 
 import androidx.lifecycle.LifecycleOwner
+import com.infomaniak.core.notifications.createNotificationChannels
 import com.infomaniak.core.notifications.registration.NotificationsRegistrationManager
+import com.infomaniak.core.twofactorauth.back.notifications.TwoFactorAuthNotifications
 import com.infomaniak.mail.di.StandardEntryPoint
 import com.infomaniak.mail.firebase.RegisterUserDeviceWorker
 import com.infomaniak.mail.firebase.notificationTopicsForUser
@@ -32,6 +34,7 @@ class StandardMainApplication : MainApplication() {
 
     override fun onCreate() {
         super.onCreate()
+        createNotificationChannels(listOf(TwoFactorAuthNotifications.channel()))
         userDataCleanableList = userDataCleanableList + NotificationsRegistrationManager
         registerUserDeviceIfNeeded()
     }

@@ -36,7 +36,6 @@ import com.infomaniak.core.common.extensions.clearStack
 import com.infomaniak.core.notifications.PENDING_INTENT_FLAGS
 import com.infomaniak.core.notifications.buildNotification
 import com.infomaniak.core.sentry.SentryLog
-import com.infomaniak.core.twofactorauth.back.notifications.TwoFactorAuthNotifications
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.LocalSettings
 import com.infomaniak.mail.data.api.ServerStateManager
@@ -103,8 +102,6 @@ class NotificationUtils @Inject constructor(
             NotificationManager.IMPORTANCE_MIN,
         )
         channelList.add(syncMessagesChannel)
-
-        channelList.add(TwoFactorAuthNotifications.channel())
 
         createCoreNotificationChannels(channelList)
     }
