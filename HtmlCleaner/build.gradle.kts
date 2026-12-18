@@ -5,12 +5,14 @@ plugins {
 }
 
 val appCompileSdk = rootProject.ext["appCompileSdk"] as Int
+val appCompileSdkMinor = rootProject.ext["appCompileSdkMinor"] as Int
 val appMinSdk = rootProject.ext["appMinSdk"] as Int
 val javaVersion = rootProject.ext["javaVersion"] as JavaVersion
 
 android {
     namespace = "com.infomaniak.html.cleaner"
     compileSdk = appCompileSdk
+    compileSdkMinor = appCompileSdkMinor
 
     defaultConfig {
         minSdk = appMinSdk
