@@ -156,6 +156,7 @@
     <color name="bottomSheetBackgroundColor">@color/backgroundColorSecondary</color>
 
     <!-- Texts -->
+    <color name="titleColor">@color/orca</color>
     <color name="primaryTextColor">@color/orca</color>
     <color name="secondaryTextColor">@color/elephant</color>
     <color name="tertiaryTextColor">@color/shark</color>
