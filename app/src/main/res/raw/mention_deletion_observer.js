@@ -17,14 +17,16 @@
 */
 
 const extractRemovedRefs = (node, refsCollection) => {
-    if (node.nodeType === Node.ELEMENT_NODE && node.dataset.ikMentionRef) {
+    if (node.nodeType === Node.ELEMENT_NODE && node.dataset.ikMentionRef && !node.isConnected) {
         refsCollection.push(node.dataset.ikMentionRef);
     }
 
     if (node.nodeType === Node.ELEMENT_NODE) {
         const mentions = node.querySelectorAll("[data-ik-mention-ref]");
         mentions.forEach((mention) => {
-            refsCollection.push(mention.dataset.ikMentionRef);
+            if (!mention.isConnected) {
+                refsCollection.push(mention.dataset.ikMentionRef);
+            }
         });
     }
 };
