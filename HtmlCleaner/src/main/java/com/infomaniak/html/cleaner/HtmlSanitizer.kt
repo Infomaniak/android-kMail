@@ -1,6 +1,6 @@
 /*
  * Infomaniak Mail - Android
- * Copyright (C) 2023-2024 Infomaniak Network SA
+ * Copyright (C) 2023-2026 Infomaniak Network SA
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,14 +22,33 @@
 package com.infomaniak.html.cleaner
 
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+import org.jsoup.parser.Parser
+import org.jsoup.select.NodeFilter.FilterResult.CONTINUE
+import org.jsoup.select.NodeFilter.FilterResult.REMOVE
 
 class HtmlSanitizer {
     private val headCleaner = HeadCleaner()
     private val bodyCleaner = BodyCleaner()
 
     fun sanitize(dirtyDocument: Document): Document {
-        val cleanedDocument = bodyCleaner.clean(dirtyDocument)
-        headCleaner.clean(dirtyDocument, cleanedDocument)
+        val htmlOnlyDocument = dirtyDocument.clone()
+        // Drop whole foreign subtrees before the allowlist can lift their descendants into HTML.
+        htmlOnlyDocument.filter { node, depth ->
+            val isForeignElement = depth > 0 && node is Element && node.tag().namespace() != Parser.NamespaceHtml
+            if (isForeignElement) REMOVE else CONTINUE
+        }
+
+        val cleanedDocument = bodyCleaner.clean(htmlOnlyDocument)
+        headCleaner.clean(htmlOnlyDocument, cleanedDocument)
+
+        // Style content is serialized as raw text and must not contain markup that can close it early.
+        cleanedDocument.select("style").forEach { style ->
+            if (style.childrenSize() > 0 || style.html().contains("</style", ignoreCase = true)) {
+                style.remove()
+            }
+        }
+
         return cleanedDocument
     }
 
