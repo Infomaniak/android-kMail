@@ -18,11 +18,13 @@
 package com.infomaniak.mail.firebase
 
 import com.infomaniak.core.auth.models.user.User
+import com.infomaniak.core.twofactorauth.back.TwoFactorAuthManager
 import com.infomaniak.core.twofactorauth.back.notifications.TwoFactorAuthNotifications
+import io.mockk.confirmVerified
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -51,42 +53,77 @@ class ApprovalPushAccountTest {
     }
 
     @Test
-    fun routesSecondaryAccountApprovalToManagerWithOrWithoutCurrentAccount() = runTest {
+    fun secondaryAccountApprovalReachesManagerWithOrWithoutCurrentAccount() = runTest {
         val users = mapOf(42 to user(isTemporary = false))
 
         listOf(true, false).forEach { hasCurrentAccount ->
-            assertEquals(
-                RemotePushRoute.ApprovalChallenge,
-                routeRemotePush(approvalPush(userId = "42"), hasCurrentAccount) { users[it] },
-            )
+            val manager = approvalManager()
+            val handlers = mockk<RemotePushHandlers>()
+            val push = approvalPush(userId = "42")
+
+            dispatch(push, hasCurrentAccount, manager, handlers) { users[it] }
+
+            verify(exactly = 1) {
+                manager.onApprovalChallengePushed(
+                    remoteMessageData = push,
+                    remoteMessageSentTimeUtcMillis = SENT_TIME,
+                    remoteMessageTimeToLiveSeconds = TTL,
+                )
+            }
+            confirmVerified(handlers)
         }
     }
 
     @Test
-    fun ignoresIneligibleApprovalWithoutUsingCurrentAccountGate() = runTest {
+    fun ineligibleApprovalDoesNotReachManager() = runTest {
         val users = mapOf(42 to user(isTemporary = true))
 
-        assertEquals(
-            RemotePushRoute.IgnoredApprovalChallenge,
-            routeRemotePush(approvalPush(userId = "42"), hasCurrentAccount = false) { users[it] },
-        )
-        assertEquals(
-            RemotePushRoute.IgnoredApprovalChallenge,
-            routeRemotePush(approvalPush(userId = "41"), hasCurrentAccount = true) { users[it] },
-        )
+        listOf("42" to false, "41" to true).forEach { (userId, hasCurrentAccount) ->
+            val manager = approvalManager()
+            val handlers = mockk<RemotePushHandlers>(relaxed = true)
+
+            dispatch(approvalPush(userId), hasCurrentAccount, manager, handlers) { users[it] }
+
+            verify(exactly = 0) { manager.onApprovalChallengePushed(any(), any(), any()) }
+            verify(exactly = 1) { handlers.onIgnoredApproval() }
+            verify(exactly = 0) { handlers.onNoCurrentAccount() }
+        }
     }
 
     @Test
-    fun keepsCurrentAccountGateForOtherPushTypes() = runTest {
+    fun otherPushTypesKeepCurrentAccountGate() = runTest {
         val emailPush = mapOf("type" to "mail_app_new_email")
 
-        assertEquals(RemotePushRoute.NoCurrentAccount, routeRemotePush(emailPush, hasCurrentAccount = false) { null })
-        assertEquals(RemotePushRoute.NewEmail, routeRemotePush(emailPush, hasCurrentAccount = true) { null })
+        listOf(false, true).forEach { hasCurrentAccount ->
+            val manager = approvalManager()
+            val handlers = mockk<RemotePushHandlers>(relaxed = true)
+
+            dispatch(emailPush, hasCurrentAccount, manager, handlers) { error("Unexpected user lookup") }
+
+            verify(exactly = if (hasCurrentAccount) 0 else 1) { handlers.onNoCurrentAccount() }
+            verify(exactly = if (hasCurrentAccount) 1 else 0) { handlers.onNewEmail() }
+            verify(exactly = 0) { manager.onApprovalChallengePushed(any(), any(), any()) }
+        }
     }
+
+    private suspend fun dispatch(
+        data: Map<String, String>,
+        hasCurrentAccount: Boolean,
+        manager: TwoFactorAuthManager,
+        handlers: RemotePushHandlers,
+        findUser: suspend (Int) -> User?,
+    ) = dispatchRemotePush(data, SENT_TIME, TTL, hasCurrentAccount, findUser, manager, handlers)
+
+    private fun approvalManager(): TwoFactorAuthManager = mockk(relaxUnitFun = true)
 
     private fun approvalPush(userId: String) = mapOf("type" to TwoFactorAuthNotifications.TYPE, "user_id" to userId)
 
     private fun user(isTemporary: Boolean): User = mockk {
         every { apiToken.isTemporary } returns isTemporary
+    }
+
+    private companion object {
+        const val SENT_TIME = 1_000L
+        const val TTL = 60
     }
 }
