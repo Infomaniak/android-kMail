@@ -102,6 +102,7 @@ import com.infomaniak.mail.utils.LocalStorageUtils
 import com.infomaniak.mail.utils.MessageBodyUtils.EDITOR_LOCAL_SIGNATURE_ID
 import com.infomaniak.mail.utils.MessageBodyUtils.INFOMANIAK_FORWARD_QUOTE_HTML_CLASS_NAME
 import com.infomaniak.mail.utils.MessageBodyUtils.INFOMANIAK_REPLY_QUOTE_HTML_CLASS_NAME
+import com.infomaniak.mail.utils.MessageBodyUtils.TEMPLATE_PLACEHOLDER_HTML_CLASS_NAME
 import com.infomaniak.mail.utils.MessageBodyUtils.asPlainText
 import com.infomaniak.mail.utils.MessageBodyUtils.isHtmlBlank
 import com.infomaniak.mail.utils.MessageBodyUtils.splitSignatureAndQuoteFromBody
@@ -1145,6 +1146,9 @@ class NewMessageViewModel @Inject constructor(
         // (the text could get hidden later with the show quotes button).
         doc.removeEmptyElements(INFOMANIAK_REPLY_QUOTE_HTML_CLASS_NAME)
         doc.removeEmptyElements(INFOMANIAK_FORWARD_QUOTE_HTML_CLASS_NAME)
+
+        // Remove the template placeholders, keeping their content
+        doc.getElementsByClass(TEMPLATE_PLACEHOLDER_HTML_CLASS_NAME).forEach { it.unwrap() }
 
         // If the user added mentions, we need to add their inline style to send to the backend.
         // We don't do it in "insert_mentions.js" because we have a bug where the style is being deleted when the user deletes a
