@@ -76,7 +76,7 @@ function insertTemplatePlaceholderAtEndOfBody() {
     const placeholder = createTemplatePlaceholder();
     const quoteOrSignature = getQuoteOrSignatureElement();
     if (quoteOrSignature) {
-        getEditor().insertBefore(placeholder, quoteOrSignature);
+         quoteOrSignature.before(placeholder);
     } else {
         getEditor().appendChild(placeholder);
     }

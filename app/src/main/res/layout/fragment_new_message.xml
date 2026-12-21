@@ -647,7 +647,7 @@
                             style="@style/IconButton"
                             android:layout_width="@dimen/newMessageToolbarItemWidth"
                             android:layout_height="match_parent"
-                            android:contentDescription="@string/scheduleSendingTitle"
+                            android:contentDescription="@string/moreOptionsButtonContentDescription"
                             android:visibility="gone"
                             app:icon="@drawable/ic_param_dots"
                             app:iconTint="@color/icon_button_disabled"

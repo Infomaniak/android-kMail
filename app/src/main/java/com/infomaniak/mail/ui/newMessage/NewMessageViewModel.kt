@@ -215,7 +215,8 @@ class NewMessageViewModel @Inject constructor(
     }
 
     fun refreshTemplates() = viewModelScope.launch(ioCoroutineContext) {
-        updateTemplates(currentMailbox(), mailboxInfoRealm)
+        val mailbox = currentMailbox()
+        updateTemplates(mailbox, mailboxInfoRealm, AccountUtils.getHttpClient(mailbox.userId))
     }
 
     // 1. Navigating to AiPropositionFragment causes NewMessageFragment to export its body to `subjectAndBodyChannel`.

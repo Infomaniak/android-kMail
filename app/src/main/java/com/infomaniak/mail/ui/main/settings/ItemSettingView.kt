@@ -18,6 +18,7 @@
 package com.infomaniak.mail.ui.main.settings
 
 import android.content.Context
+import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
@@ -104,6 +105,11 @@ class ItemSettingView @JvmOverloads constructor(
             text = subtitle
             isVisible = true
         }
+    }
+
+    fun limitSubtitleToSingleLine() = with(binding.subtitle) {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
     }
 
     fun toggleMailboxBlockedState(mustBlock: Boolean) = with(binding) {
