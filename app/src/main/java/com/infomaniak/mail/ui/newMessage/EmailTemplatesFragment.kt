@@ -56,7 +56,7 @@ class EmailTemplatesFragment : Fragment() {
 
     private fun createTemplateItem(template: MailTemplate): ItemSettingView {
         return ItemSettingView(requireContext()).apply {
-            setTitle(template.title)
+            setTitle(template.title.ifBlank { requireContext().getString(R.string.emailTemplateNoTitle) })
             val preview = template.body.toPlainTextPreview()
             if (preview.isNotEmpty()) setSubtitle(preview)
             showChevron()

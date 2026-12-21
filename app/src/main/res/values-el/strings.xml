@@ -246,6 +246,7 @@
     <string name="draftPrefix">(Πρόχειρο)</string>
     <string name="editSendDescription">Αυτό το μήνυμα θα μετακινηθεί στα πρόχειρα ώστε να σταλεί όποτε θέλετε.</string>
     <string name="editSendTitle">Επεξεργασία αποστολής</string>
+    <string name="emailTemplateNoTitle">Χωρίς τίτλο</string>
     <string name="emailTemplatesTitle">Πρότυπα email</string>
     <string name="emailWithoutSubjectDescription">Πρόκειται να στείλετε μήνυμα χωρίς θέμα. Θέλετε να συνεχίσετε;</string>
     <string name="emailWithoutSubjectTitle">Κενό θέμα</string>

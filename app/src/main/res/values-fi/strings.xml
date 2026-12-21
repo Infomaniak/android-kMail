@@ -246,6 +246,7 @@
     <string name="draftPrefix">(Luonnos)</string>
     <string name="editSendDescription">Tämä viesti siirretään luonnoksiisi lähetettäväksi milloin haluat.</string>
     <string name="editSendTitle">Muokkaa lähetystä</string>
+    <string name="emailTemplateNoTitle">Nimetön</string>
     <string name="emailTemplatesTitle">Sähköpostimallit</string>
     <string name="emailWithoutSubjectDescription">Olet lähettämässä viestiä ilman aihetta. Haluatko jatkaa?</string>
     <string name="emailWithoutSubjectTitle">Tyhjä aihe</string>

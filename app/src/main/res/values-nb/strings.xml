@@ -246,6 +246,7 @@
     <string name="draftPrefix">(Utkast)</string>
     <string name="editSendDescription">Denne meldingen vil bli flyttet til utkastene dine for å bli sendt når du vil.</string>
     <string name="editSendTitle">Rediger sending</string>
+    <string name="emailTemplateNoTitle">Uten tittel</string>
     <string name="emailTemplatesTitle">E-postmaler</string>
     <string name="emailWithoutSubjectDescription">Du er i ferd med å sende en melding uten emne. Vil du fortsette?</string>
     <string name="emailWithoutSubjectTitle">Tomt emne</string>

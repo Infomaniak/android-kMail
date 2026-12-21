@@ -246,6 +246,7 @@
     <string name="draftPrefix">(Entwurf)</string>
     <string name="editSendDescription">Diese Nachricht wird in Ihre Entwürfe verschoben, damit Sie sie senden können, wann immer Sie möchten.</string>
     <string name="editSendTitle">Senden bearbeiten</string>
+    <string name="emailTemplateNoTitle">Ohne Titel</string>
     <string name="emailTemplatesTitle">E-Mail-Vorlagen</string>
     <string name="emailWithoutSubjectDescription">Sie sind dabei, eine Nachricht ohne Betreff zu senden. Möchten Sie fortfahren?</string>
     <string name="emailWithoutSubjectTitle">Leeres Thema</string>

@@ -246,6 +246,7 @@
     <string name="draftPrefix">(Borrador)</string>
     <string name="editSendDescription">Este mensaje se moverá a tus borradores para que puedas enviarlo cuando lo desees.</string>
     <string name="editSendTitle">Editar envío</string>
+    <string name="emailTemplateNoTitle">Sin título</string>
     <string name="emailTemplatesTitle">Plantillas de correo electrónico</string>
     <string name="emailWithoutSubjectDescription">Está a punto de enviar un mensaje sin asunto. ¿Desea continuar?</string>
     <string name="emailWithoutSubjectTitle">Asunto vacío</string>

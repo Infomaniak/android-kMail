@@ -246,6 +246,7 @@
     <string name="draftPrefix">(Brouillon)</string>
     <string name="editSendDescription">Ce message sera déplacé dans vos brouillons pour être envoyé quand vous le souhaitez.</string>
     <string name="editSendTitle">Modifier l’envoi</string>
+    <string name="emailTemplateNoTitle">Sans titre</string>
     <string name="emailTemplatesTitle">Modèles d’e-mail</string>
     <string name="emailWithoutSubjectDescription">Vous êtes sur le point d’envoyer un message sans objet. Voulez-vous continuer ?</string>
     <string name="emailWithoutSubjectTitle">Objet vide</string>

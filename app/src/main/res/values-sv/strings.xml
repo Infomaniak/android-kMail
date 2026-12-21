@@ -246,6 +246,7 @@
     <string name="draftPrefix">(Utkast)</string>
     <string name="editSendDescription">Detta meddelande kommer att flyttas till dina utkast för att skickas när du vill.</string>
     <string name="editSendTitle">Redigera sändning</string>
+    <string name="emailTemplateNoTitle">Namnlös</string>
     <string name="emailTemplatesTitle">E-postmallar</string>
     <string name="emailWithoutSubjectDescription">Du är på väg att skicka ett meddelande utan ämne. Vill du fortsätta?</string>
     <string name="emailWithoutSubjectTitle">Tomt ämne</string>

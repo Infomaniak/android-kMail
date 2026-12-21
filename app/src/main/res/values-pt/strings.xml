@@ -246,6 +246,7 @@
     <string name="draftPrefix">(Rascunho)</string>
     <string name="editSendDescription">Esta mensagem será movida para os seus rascunhos para ser enviada quando quiser.</string>
     <string name="editSendTitle">Editar envio</string>
+    <string name="emailTemplateNoTitle">Sem título</string>
     <string name="emailTemplatesTitle">Modelos de e-mail</string>
     <string name="emailWithoutSubjectDescription">Está prestes a enviar uma mensagem sem assunto. Deseja continuar?</string>
     <string name="emailWithoutSubjectTitle">Assunto vazio</string>

@@ -148,6 +148,11 @@ data class MailTemplate(
                 body = "",
             ),
             MailTemplate(
+                id = 10,
+                title = "",
+                body = "Pas de titre",
+            ),
+            MailTemplate(
                 id = 9,
                 title = "Vrai mail complet",
                 body = """

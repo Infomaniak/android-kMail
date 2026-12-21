@@ -252,6 +252,7 @@
     <string name="draftPrefix">(Wersja robocza)</string>
     <string name="editSendDescription">Ta wiadomość zostanie przeniesiona do wersji roboczych, aby zostać wysłana kiedy chcesz.</string>
     <string name="editSendTitle">Edytuj wysyłkę</string>
+    <string name="emailTemplateNoTitle">Bez tytułu</string>
     <string name="emailTemplatesTitle">Szablony e-mail</string>
     <string name="emailWithoutSubjectDescription">Zamierzasz wysłać wiadomość bez tematu. Czy chcesz kontynuować?</string>
     <string name="emailWithoutSubjectTitle">Pusty temat</string>

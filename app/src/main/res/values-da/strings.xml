@@ -246,6 +246,7 @@
     <string name="draftPrefix">(Kladde)</string>
     <string name="editSendDescription">Denne besked vil blive flyttet til dine kladder for at blive sendt, når du vil.</string>
     <string name="editSendTitle">Rediger afsendelse</string>
+    <string name="emailTemplateNoTitle">Uden titel</string>
     <string name="emailTemplatesTitle">E-mailskabeloner</string>
     <string name="emailWithoutSubjectDescription">Du er ved at sende en besked uden emne. Vil du fortsætte?</string>
     <string name="emailWithoutSubjectTitle">Tomt emne</string>

@@ -246,6 +246,7 @@
     <string name="draftPrefix">(Concept)</string>
     <string name="editSendDescription">Dit bericht wordt naar uw concepten verplaatst om te worden verzonden wanneer u maar wilt.</string>
     <string name="editSendTitle">Verzenden bewerken</string>
+    <string name="emailTemplateNoTitle">Naamloos</string>
     <string name="emailTemplatesTitle">E-mailsjablonen</string>
     <string name="emailWithoutSubjectDescription">U staat op het punt een bericht zonder onderwerp te verzenden. Wilt u doorgaan?</string>
     <string name="emailWithoutSubjectTitle">Leeg onderwerp</string>
