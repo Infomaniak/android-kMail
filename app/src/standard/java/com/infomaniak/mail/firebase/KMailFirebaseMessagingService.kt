@@ -66,34 +66,27 @@ class KMailFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onMessageReceived(message: RemoteMessage) {
         SentryLog.i(TAG, "onMessageReceived: ${message.data}")
+        SentryLog.i(TAG, "onMessageReceived: type=${message.data["type"]}")
 
-        if (AccountUtils.currentUserId == AppSettings.DEFAULT_ID) {
-            playServicesUtils.deleteFirebaseToken()
-            return
+        val route = runBlocking {
+            routeRemotePush(
+                data = message.data,
+                hasCurrentAccount = AccountUtils.currentUserId != AppSettings.DEFAULT_ID,
+                findUser = AccountUtils::getUserById,
+            )
         }
 
-        val type = message.data["type"]
-        SentryLog.i(TAG, "onMessageReceived: type=$type")
-
-        when (type) {
-            TwoFactorAuthNotifications.TYPE -> onApprovalMessageReceived(message)
-            "mail_app_new_email" -> onEmailMessageReceived(message)
-            else -> SentryLog.e(TAG, "Unexpected notification type")
+        when (route) {
+            RemotePushRoute.ApprovalChallenge -> twoFactorAuthManager.onApprovalChallengePushed(
+                remoteMessageData = message.data,
+                remoteMessageSentTimeUtcMillis = message.sentTime,
+                remoteMessageTimeToLiveSeconds = message.ttl // Note: could be 0 if not set.
+            )
+            RemotePushRoute.IgnoredApprovalChallenge -> SentryLog.w(TAG, "Ignoring an approval push without a connected account.")
+            RemotePushRoute.NoCurrentAccount -> playServicesUtils.deleteFirebaseToken()
+            RemotePushRoute.NewEmail -> onEmailMessageReceived(message)
+            RemotePushRoute.Unexpected -> SentryLog.e(TAG, "Unexpected notification type")
         }
-    }
-
-    private fun onApprovalMessageReceived(message: RemoteMessage) {
-        val isForConnectedAccount = runBlocking { message.data.isForConnectedAccount(AccountUtils::getUserById) }
-        if (!isForConnectedAccount) {
-            SentryLog.w(TAG, "Ignoring an approval push without a connected account.")
-            return
-        }
-
-        twoFactorAuthManager.onApprovalChallengePushed(
-            remoteMessageData = message.data,
-            remoteMessageSentTimeUtcMillis = message.sentTime,
-            remoteMessageTimeToLiveSeconds = message.ttl // Note: could be 0 if not set.
-        )
     }
 
     private fun onEmailMessageReceived(message: RemoteMessage) {
@@ -137,6 +130,28 @@ class KMailFirebaseMessagingService : FirebaseMessagingService() {
     companion object {
         private const val TAG = "KMailFirebaseMessagingService"
     }
+}
+
+internal enum class RemotePushRoute { ApprovalChallenge, IgnoredApprovalChallenge, NoCurrentAccount, NewEmail, Unexpected }
+
+// Approval pushes can target any connected account, so they must not depend on the current account.
+internal suspend fun routeRemotePush(
+    data: Map<String, String>,
+    hasCurrentAccount: Boolean,
+    findUser: suspend (Int) -> User?,
+): RemotePushRoute {
+    val type = data["type"]
+    if (type == TwoFactorAuthNotifications.TYPE) {
+        return if (data.isForConnectedAccount(findUser)) {
+            RemotePushRoute.ApprovalChallenge
+        } else {
+            RemotePushRoute.IgnoredApprovalChallenge
+        }
+    }
+
+    if (!hasCurrentAccount) return RemotePushRoute.NoCurrentAccount
+
+    return if (type == "mail_app_new_email") RemotePushRoute.NewEmail else RemotePushRoute.Unexpected
 }
 
 // An approval push queued before logout can arrive after the account is removed.

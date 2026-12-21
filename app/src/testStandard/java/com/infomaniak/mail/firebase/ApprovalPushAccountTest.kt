@@ -18,9 +18,11 @@
 package com.infomaniak.mail.firebase
 
 import com.infomaniak.core.auth.models.user.User
+import com.infomaniak.core.twofactorauth.back.notifications.TwoFactorAuthNotifications
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,6 +49,42 @@ class ApprovalPushAccountTest {
         assertFalse(emptyMap<String, String>().isForConnectedAccount { error("Unexpected user lookup") })
         assertFalse(mapOf("user_id" to "invalid").isForConnectedAccount { error("Unexpected user lookup") })
     }
+
+    @Test
+    fun routesSecondaryAccountApprovalToManagerWithOrWithoutCurrentAccount() = runTest {
+        val users = mapOf(42 to user(isTemporary = false))
+
+        listOf(true, false).forEach { hasCurrentAccount ->
+            assertEquals(
+                RemotePushRoute.ApprovalChallenge,
+                routeRemotePush(approvalPush(userId = "42"), hasCurrentAccount) { users[it] },
+            )
+        }
+    }
+
+    @Test
+    fun ignoresIneligibleApprovalWithoutUsingCurrentAccountGate() = runTest {
+        val users = mapOf(42 to user(isTemporary = true))
+
+        assertEquals(
+            RemotePushRoute.IgnoredApprovalChallenge,
+            routeRemotePush(approvalPush(userId = "42"), hasCurrentAccount = false) { users[it] },
+        )
+        assertEquals(
+            RemotePushRoute.IgnoredApprovalChallenge,
+            routeRemotePush(approvalPush(userId = "41"), hasCurrentAccount = true) { users[it] },
+        )
+    }
+
+    @Test
+    fun keepsCurrentAccountGateForOtherPushTypes() = runTest {
+        val emailPush = mapOf("type" to "mail_app_new_email")
+
+        assertEquals(RemotePushRoute.NoCurrentAccount, routeRemotePush(emailPush, hasCurrentAccount = false) { null })
+        assertEquals(RemotePushRoute.NewEmail, routeRemotePush(emailPush, hasCurrentAccount = true) { null })
+    }
+
+    private fun approvalPush(userId: String) = mapOf("type" to TwoFactorAuthNotifications.TYPE, "user_id" to userId)
 
     private fun user(isTemporary: Boolean): User = mockk {
         every { apiToken.isTemporary } returns isTemporary
