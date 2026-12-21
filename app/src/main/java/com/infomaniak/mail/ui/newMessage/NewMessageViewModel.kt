@@ -65,6 +65,7 @@ import com.infomaniak.mail.data.cache.userInfo.MergedContactController
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.AttachmentUploadStatus
 import com.infomaniak.mail.data.models.FeatureFlag
+import com.infomaniak.mail.data.models.MailTemplate
 import com.infomaniak.mail.data.models.addressBook.AddressBook
 import com.infomaniak.mail.data.models.addressBook.ContactGroup
 import com.infomaniak.mail.data.models.correspondent.ContactAutocompletable
@@ -200,7 +201,7 @@ class NewMessageViewModel @Inject constructor(
     //endregion
 
     val editorBodyInitializer = SingleLiveEvent<BodyContentPayload>()
-    val templateToInsert = SingleLiveEvent<BodyContentPayload>()
+    val templateToInsert = SingleLiveEvent<MailTemplate>()
 
     // 1. Navigating to AiPropositionFragment causes NewMessageFragment to export its body to `subjectAndBodyChannel`.
     // 2. Inserting the AI proposition navigates back to NewMessageFragment.

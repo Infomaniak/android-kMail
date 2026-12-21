@@ -899,11 +899,13 @@ class NewMessageFragment : Fragment() {
     }
 
     private fun observeTemplateToInsert() {
-        newMessageViewModel.templateToInsert.observe(viewLifecycleOwner) { bodyContent ->
+        newMessageViewModel.templateToInsert.observe(viewLifecycleOwner) { template ->
             newMessageViewModel.setPlaceholderVisibility(false)
+            if (isSubjectBlank()) binding.subjectTextField.setText(template.title)
             viewLifecycleOwner.lifecycleScope.launch {
+                val sanitizedHtml = BodyContentPayload(template.body, BodyContentType.HTML_UNSANITIZED).toSanitizedHtml()
                 binding.editorWebView.executeJsMethodWhenEditorIsSetup(
-                    JsExecutableMethod("insertTemplateAtPlaceholder", bodyContent.toSanitizedHtml())
+                    JsExecutableMethod("insertTemplateAtPlaceholder", sanitizedHtml)
                 )
             }
         }
