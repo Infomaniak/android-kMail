@@ -105,7 +105,7 @@
         tools:layout="@layout/fragment_email_template_viewer">
         <argument
             android:name="templateId"
-            app:argType="integer" />
+            app:argType="string" />
     </fragment>
 
     <dialog
