@@ -21,6 +21,7 @@
     <string name="accentColorSystemTitle">Systemfarge</string>
     <string name="acknowledgementMessage">Avsenderen har bedt om lesebekreftelse.</string>
     <string name="acknowledgementMessageSent">Lesebekreftelse er sendt til avsenderen.</string>
+    <string name="actionAddSubfolder">Legg til undermappe</string>
     <string name="actionArchive">Arkiver</string>
     <string name="actionBlockSender">Blokker avsender</string>
     <string name="actionCancelSnooze">Avbryt utsettelse</string>
@@ -36,7 +37,6 @@
     <string name="actionPhishing">Rapporter phishing</string>
     <string name="actionPrint">Skriv ut</string>
     <string name="actionRename">Gi nytt navn</string>
-    <string name="actionAddSubfolder">Legg til undermappe</string>
     <string name="actionReply">Svar</string>
     <string name="actionReplyAll">Svar alle</string>
     <string name="actionReportDisplayProblem">Rapporter visningsproblem</string>
@@ -247,6 +247,8 @@
     <string name="editSendDescription">Denne meldingen vil bli flyttet til utkastene dine for å bli sendt når du vil.</string>
     <string name="editSendTitle">Rediger sending</string>
     <string name="emailTemplateNoTitle">Uten tittel</string>
+    <string name="emailTemplatesEmptyDescription">Opprett en mal i webmailen, så vises den her.</string>
+    <string name="emailTemplatesEmptyTitle">Ingen maler ennå</string>
     <string name="emailTemplatesTitle">E-postmaler</string>
     <string name="emailWithoutSubjectDescription">Du er i ferd med å sende en melding uten emne. Vil du fortsette?</string>
     <string name="emailWithoutSubjectTitle">Tomt emne</string>

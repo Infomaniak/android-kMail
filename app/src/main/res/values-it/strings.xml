@@ -21,6 +21,7 @@
     <string name="accentColorSystemTitle">Colore del sistema</string>
     <string name="acknowledgementMessage">Il mittente ha richiesto una ricevuta di lettura.</string>
     <string name="acknowledgementMessageSent">È stata inviata una ricevuta di lettura al mittente.</string>
+    <string name="actionAddSubfolder">Aggiungi sottocartella</string>
     <string name="actionArchive">Archivia</string>
     <string name="actionBlockSender">Blocca mittente</string>
     <string name="actionCancelSnooze">Annulla il posticipo</string>
@@ -36,7 +37,6 @@
     <string name="actionPhishing">Segnala phishing</string>
     <string name="actionPrint">Stampa</string>
     <string name="actionRename">Rinominare</string>
-    <string name="actionAddSubfolder">Aggiungi sottocartella</string>
     <string name="actionReply">Rispondi</string>
     <string name="actionReplyAll">Rispondi a tutti</string>
     <string name="actionReportDisplayProblem">Segnala un problema di visualizzazione</string>
@@ -247,6 +247,8 @@
     <string name="editSendDescription">Questo messaggio verrà spostato nelle tue bozze per essere inviato quando vuoi.</string>
     <string name="editSendTitle">Modifica invio</string>
     <string name="emailTemplateNoTitle">Senza titolo</string>
+    <string name="emailTemplatesEmptyDescription">Crea un modello nella webmail e comparirà qui.</string>
+    <string name="emailTemplatesEmptyTitle">Ancora nessun modello</string>
     <string name="emailTemplatesTitle">Modelli di e-mail</string>
     <string name="emailWithoutSubjectDescription">Stai per inviare un messaggio senza oggetto. Vuoi continuare?</string>
     <string name="emailWithoutSubjectTitle">Oggetto vuoto</string>

@@ -21,6 +21,7 @@
     <string name="accentColorSystemTitle">Systemfärg</string>
     <string name="acknowledgementMessage">Avsändaren har begärt ett läskvitto.</string>
     <string name="acknowledgementMessageSent">Ett läskvitto har skickats till avsändaren.</string>
+    <string name="actionAddSubfolder">Lägg till undermapp</string>
     <string name="actionArchive">Arkivera</string>
     <string name="actionBlockSender">Blockera avsändare</string>
     <string name="actionCancelSnooze">Avbryt vänteläge</string>
@@ -36,7 +37,6 @@
     <string name="actionPhishing">Rapportera nätfiske</string>
     <string name="actionPrint">Skriv ut</string>
     <string name="actionRename">Byt namn</string>
-    <string name="actionAddSubfolder">Lägg till undermapp</string>
     <string name="actionReply">Svara</string>
     <string name="actionReplyAll">Svara alla</string>
     <string name="actionReportDisplayProblem">Rapportera visningsproblem</string>
@@ -247,6 +247,8 @@
     <string name="editSendDescription">Detta meddelande kommer att flyttas till dina utkast för att skickas när du vill.</string>
     <string name="editSendTitle">Redigera sändning</string>
     <string name="emailTemplateNoTitle">Namnlös</string>
+    <string name="emailTemplatesEmptyDescription">Skapa en mall i webmailen så visas den här.</string>
+    <string name="emailTemplatesEmptyTitle">Inga mallar ännu</string>
     <string name="emailTemplatesTitle">E-postmallar</string>
     <string name="emailWithoutSubjectDescription">Du är på väg att skicka ett meddelande utan ämne. Vill du fortsätta?</string>
     <string name="emailWithoutSubjectTitle">Tomt ämne</string>

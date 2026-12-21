@@ -23,19 +23,34 @@
     app:title="@string/emailTemplatesTitle"
     tools:context=".ui.newMessage.EmailTemplatesFragment">
 
-    <androidx.core.widget.NestedScrollView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <LinearLayout
-            android:id="@+id/optionsContainer"
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:divider="@drawable/divider_with_padding"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/marginStandardMedium"
-            android:showDividers="middle" />
+            android:layout_height="match_parent">
 
-    </androidx.core.widget.NestedScrollView>
+            <LinearLayout
+                android:id="@+id/optionsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_with_padding"
+                android:orientation="vertical"
+                android:paddingBottom="@dimen/marginStandardMedium"
+                android:showDividers="middle" />
+
+        </androidx.core.widget.NestedScrollView>
+
+        <com.infomaniak.mail.ui.main.EmptyStateView
+            android:id="@+id/emptyStateView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:description="@string/emailTemplatesEmptyDescription"
+            app:icon="@drawable/ic_empty_state_folder"
+            app:title="@string/emailTemplatesEmptyTitle" />
+
+    </FrameLayout>
 
 </com.infomaniak.mail.ui.main.menuDrawer.SimpleSettingView>

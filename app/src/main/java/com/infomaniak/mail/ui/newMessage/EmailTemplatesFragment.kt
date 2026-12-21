@@ -22,6 +22,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isGone
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -57,6 +58,7 @@ class EmailTemplatesFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 newMessageViewModel.templatesFlow.collect { templates ->
+                    binding.emptyStateView.isGone = templates.isNotEmpty()
                     binding.optionsContainer.removeAllViews()
                     populateTemplates(templates)
                 }

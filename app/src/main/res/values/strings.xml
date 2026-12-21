@@ -25,6 +25,7 @@
     <string name="accentColorSystemTitle">System colour</string>
     <string name="acknowledgementMessage">The sender requested a read receipt.</string>
     <string name="acknowledgementMessageSent">A read receipt has been sent to the sender.</string>
+    <string name="actionAddSubfolder">Add subfolder</string>
     <string name="actionArchive">Archive</string>
     <string name="actionBlockSender">Block sender</string>
     <string name="actionCancelSnooze">Cancel snooze</string>
@@ -40,7 +41,6 @@
     <string name="actionPhishing">Report phishing</string>
     <string name="actionPrint">Print</string>
     <string name="actionRename">Rename</string>
-    <string name="actionAddSubfolder">Add subfolder</string>
     <string name="actionReply">Reply</string>
     <string name="actionReplyAll">Reply all</string>
     <string name="actionReportDisplayProblem">Report a display problem</string>
@@ -251,6 +251,8 @@
     <string name="editSendDescription">This message will be moved to your drafts to be sent whenever you want.</string>
     <string name="editSendTitle">Edit Send</string>
     <string name="emailTemplateNoTitle">Untitled</string>
+    <string name="emailTemplatesEmptyDescription">Create a template in the webmail and it will appear here.</string>
+    <string name="emailTemplatesEmptyTitle">No email templates yet</string>
     <string name="emailTemplatesTitle">Email templates</string>
     <string name="emailWithoutSubjectDescription">You are about to send a message without a subject. Do you want to continue?</string>
     <string name="emailWithoutSubjectTitle">Empty subject</string>

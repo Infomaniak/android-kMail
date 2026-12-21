@@ -21,6 +21,7 @@
     <string name="accentColorSystemTitle">Color del sistema</string>
     <string name="acknowledgementMessage">El remitente ha solicitado una confirmación de lectura.</string>
     <string name="acknowledgementMessageSent">Se ha enviado una confirmación de lectura al remitente.</string>
+    <string name="actionAddSubfolder">Añadir subcarpeta</string>
     <string name="actionArchive">Archivar</string>
     <string name="actionBlockSender">Bloquear remitente</string>
     <string name="actionCancelSnooze">Cancelar el aplazamiento</string>
@@ -36,7 +37,6 @@
     <string name="actionPhishing">Informar sobre phishing</string>
     <string name="actionPrint">Imprimir</string>
     <string name="actionRename">Renombrar</string>
-    <string name="actionAddSubfolder">Añadir subcarpeta</string>
     <string name="actionReply">Responder</string>
     <string name="actionReplyAll">Responder a todos</string>
     <string name="actionReportDisplayProblem">Informar de un problema de visualización</string>
@@ -247,6 +247,8 @@
     <string name="editSendDescription">Este mensaje se moverá a tus borradores para que puedas enviarlo cuando lo desees.</string>
     <string name="editSendTitle">Editar envío</string>
     <string name="emailTemplateNoTitle">Sin título</string>
+    <string name="emailTemplatesEmptyDescription">Crea una plantilla en el webmail y aparecerá aquí.</string>
+    <string name="emailTemplatesEmptyTitle">Aún no hay plantillas</string>
     <string name="emailTemplatesTitle">Plantillas de correo electrónico</string>
     <string name="emailWithoutSubjectDescription">Está a punto de enviar un mensaje sin asunto. ¿Desea continuar?</string>
     <string name="emailWithoutSubjectTitle">Asunto vacío</string>

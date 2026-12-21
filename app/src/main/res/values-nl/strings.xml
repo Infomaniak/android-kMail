@@ -21,6 +21,7 @@
     <string name="accentColorSystemTitle">Systeemkleur</string>
     <string name="acknowledgementMessage">De afzender heeft om een leesbewijs gevraagd.</string>
     <string name="acknowledgementMessageSent">Een leesbewijs is naar de afzender verzonden.</string>
+    <string name="actionAddSubfolder">Submap toevoegen</string>
     <string name="actionArchive">Archiveren</string>
     <string name="actionBlockSender">Afzender blokkeren</string>
     <string name="actionCancelSnooze">Snooze annuleren</string>
@@ -36,7 +37,6 @@
     <string name="actionPhishing">Phishing melden</string>
     <string name="actionPrint">Afdrukken</string>
     <string name="actionRename">Hernoemen</string>
-    <string name="actionAddSubfolder">Submap toevoegen</string>
     <string name="actionReply">Beantwoorden</string>
     <string name="actionReplyAll">Allen beantwoorden</string>
     <string name="actionReportDisplayProblem">Weergaveprobleem melden</string>
@@ -247,6 +247,8 @@
     <string name="editSendDescription">Dit bericht wordt naar uw concepten verplaatst om te worden verzonden wanneer u maar wilt.</string>
     <string name="editSendTitle">Verzenden bewerken</string>
     <string name="emailTemplateNoTitle">Naamloos</string>
+    <string name="emailTemplatesEmptyDescription">Maak een sjabloon in de webmail en die verschijnt hier.</string>
+    <string name="emailTemplatesEmptyTitle">Nog geen sjablonen</string>
     <string name="emailTemplatesTitle">E-mailsjablonen</string>
     <string name="emailWithoutSubjectDescription">U staat op het punt een bericht zonder onderwerp te verzenden. Wilt u doorgaan?</string>
     <string name="emailWithoutSubjectTitle">Leeg onderwerp</string>
