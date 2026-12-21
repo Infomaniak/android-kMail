@@ -308,6 +308,17 @@ class HtmlFormatter(private val html: String) {
             return loadScript(R.raw.insert_mention)
         }
 
+        fun Context.getInsertTemplateScript(): String = loadScript(
+            R.raw.insert_template,
+            listOf(
+                "TEMPLATE_PLACEHOLDER_CLASS" to MessageBodyUtils.TEMPLATE_PLACEHOLDER_HTML_CLASS_NAME,
+                "REPLY_QUOTE_CLASS_NAME" to MessageBodyUtils.INFOMANIAK_REPLY_QUOTE_HTML_CLASS_NAME,
+                "FORWARD_QUOTE_CLASS_NAME" to MessageBodyUtils.INFOMANIAK_FORWARD_QUOTE_HTML_CLASS_NAME,
+                "SIGNATURE_CLASS_NAME" to MessageBodyUtils.INFOMANIAK_SIGNATURE_HTML_CLASS_NAME,
+                "LOCAL_SIGNATURE_ID" to MessageBodyUtils.EDITOR_LOCAL_SIGNATURE_ID,
+            )
+        )
+
         fun Context.getInsertInlineImageScript(): String {
             return loadScript(R.raw.insert_inline_image)
         }

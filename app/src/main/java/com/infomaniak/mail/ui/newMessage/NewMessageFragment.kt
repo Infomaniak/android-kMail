@@ -112,6 +112,7 @@ import com.infomaniak.mail.utils.HtmlFormatter.Companion.getFixStyleScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getIncludeQuotesScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getInsertInlineImageScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getInsertMentionScript
+import com.infomaniak.mail.utils.HtmlFormatter.Companion.getInsertTemplateScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getMentionDeletionObserverScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getMentionsStyle
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getRemoveElementsByIdScript
@@ -175,6 +176,7 @@ class NewMessageFragment : Fragment() {
     private val getEditorBodyScript by lazy { requireContext().getEditorBodyScript() }
     private val insertInlineImageScript by lazy { requireContext().getInsertInlineImageScript() }
     private val insertMentionScript by lazy { requireContext().getInsertMentionScript() }
+    private val insertTemplateScript by lazy { requireContext().getInsertTemplateScript() }
     private val mentionClickHandlerScript by lazy { requireContext().getEditorMentionClickHandlerScript() }
     private val removeElementsByIdScript by lazy { requireContext().getRemoveElementsByIdScript() }
 
@@ -546,6 +548,7 @@ class NewMessageFragment : Fragment() {
         addScript(insertInlineImageScript)
         addScript(mentionClickHandlerScript)
         addScript(removeElementsByIdScript)
+        addScript(insertTemplateScript)
 
         val formattedAiContentScript = setAiContentScript.format(
             INFOMANIAK_SIGNATURE_HTML_CLASS_NAME,
