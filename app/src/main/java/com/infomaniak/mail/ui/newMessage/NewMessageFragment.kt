@@ -51,7 +51,6 @@ import com.infomaniak.core.fragmentnavigation.safelyNavigate
 import com.infomaniak.core.ksuite.data.KSuite
 import com.infomaniak.core.ksuite.ui.utils.MatomoKSuite
 import com.infomaniak.core.legacy.utils.FilePicker
-import com.infomaniak.core.legacy.utils.getBackNavigationResult
 import com.infomaniak.core.ui.showToast
 import com.infomaniak.core.ui.view.extension.setMargins
 import com.infomaniak.core.ui.view.utils.SnackbarUtils.showSnackbar
@@ -131,6 +130,7 @@ import com.infomaniak.mail.utils.extensions.applyWindowInsetsListener
 import com.infomaniak.mail.utils.extensions.bindAlertToViewLifecycle
 import com.infomaniak.mail.utils.extensions.changeToolbarColorOnScroll
 import com.infomaniak.mail.utils.extensions.enableAlgorithmicDarkening
+import com.infomaniak.mail.utils.extensions.getBackNavigationResult
 import com.infomaniak.mail.utils.extensions.ime
 import com.infomaniak.mail.utils.extensions.initEditorWebviewBridge
 import com.infomaniak.mail.utils.extensions.initEditorWebviewClient
@@ -346,7 +346,7 @@ class NewMessageFragment : Fragment() {
             tryToSendEmail(isScheduled = true)
         }
 
-        getBackNavigationResult(OPEN_SCHEDULE_DRAFT_DATE_AND_TIME_PICKER) { _: Boolean ->
+        getBackNavigationResult(R.id.newMessageFragment, OPEN_SCHEDULE_DRAFT_DATE_AND_TIME_PICKER) { _: Boolean ->
             dateAndTimeScheduleDialog.show(
                 onDateSelected = { timestamp ->
                     trackScheduleSendEvent(MatomoName.CustomSchedule)
@@ -357,7 +357,7 @@ class NewMessageFragment : Fragment() {
             )
         }
 
-        getBackNavigationResult(SCHEDULE_DRAFT_RESULT, ::scheduleDraft)
+        getBackNavigationResult(R.id.newMessageFragment, SCHEDULE_DRAFT_RESULT, ::scheduleDraft)
 
     }
 

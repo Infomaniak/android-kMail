@@ -29,11 +29,11 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.infomaniak.core.common.extensions.goToAppStore
-import com.infomaniak.core.legacy.utils.setBackNavigationResult
 import com.infomaniak.mail.utils.LocalStorageUtils.clearEmlCacheDir
 import com.infomaniak.mail.utils.SaveOnKDriveUtils.DRIVE_PACKAGE
 import com.infomaniak.mail.utils.SaveOnKDriveUtils.SAVE_EXTERNAL_ACTIVITY_CLASS
 import com.infomaniak.mail.utils.SaveOnKDriveUtils.canSaveOnKDrive
+import com.infomaniak.mail.utils.extensions.setBackNavigationResult
 import kotlinx.coroutines.launch
 import splitties.coroutines.suspendLazy
 import splitties.experimental.ExperimentalSplittiesApi

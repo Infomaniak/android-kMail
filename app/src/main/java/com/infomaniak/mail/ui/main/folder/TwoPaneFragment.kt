@@ -31,7 +31,6 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.infomaniak.core.fragmentnavigation.safelyNavigate
-import com.infomaniak.core.legacy.utils.getBackNavigationResult
 import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.MatomoMail.trackNewMessageEvent
 import com.infomaniak.mail.R
@@ -50,6 +49,7 @@ import com.infomaniak.mail.ui.main.thread.ThreadViewModel.SnoozeScheduleType
 import com.infomaniak.mail.ui.main.thread.actions.ActionsViewModel
 import com.infomaniak.mail.ui.main.thread.actions.DownloadMessagesProgressDialog
 import com.infomaniak.mail.utils.LocalStorageUtils.clearEmlCacheDir
+import com.infomaniak.mail.utils.extensions.getBackNavigationResult
 import com.infomaniak.mail.utils.extensions.isPhone
 import com.infomaniak.mail.utils.extensions.isTabletOrFoldable
 import com.infomaniak.mail.utils.extensions.safeNavigateToNewMessageActivity
@@ -78,6 +78,7 @@ abstract class TwoPaneFragment : Fragment() {
     @Inject
     open lateinit var localSettings: LocalSettings
 
+    internal abstract val navigationDestinationId: Int
     abstract val substituteClassName: String
     abstract fun getLeftPane(): View?
     abstract fun getRightPane(): FragmentContainerView?
@@ -137,7 +138,11 @@ abstract class TwoPaneFragment : Fragment() {
     }
 
     private fun observeThreadNavigation() {
-        getBackNavigationResult(DownloadMessagesProgressDialog.DOWNLOAD_MESSAGES_RESULT, resultActivityResultLauncher::launch)
+        getBackNavigationResult(
+            navigationDestinationId,
+            DownloadMessagesProgressDialog.DOWNLOAD_MESSAGES_RESULT,
+            resultActivityResultLauncher::launch,
+        )
 
         twoPaneViewModel.newMessageArgs.observe(viewLifecycleOwner) {
             safeNavigateToNewMessageActivity(args = it.toBundle())
