@@ -18,22 +18,20 @@
 package com.infomaniak.mail.data.cache.mailboxInfo
 
 import com.infomaniak.mail.data.models.MailTemplate
-import com.infomaniak.mail.di.MailboxInfoRealm
-import io.realm.kotlin.Realm
-import io.realm.kotlin.ext.query
+import io.realm.kotlin.types.RealmList
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class MailTemplateController @Inject constructor(
-    @MailboxInfoRealm private val mailboxInfoRealm: Realm,
+    private val mailboxController: MailboxController,
 ) {
 
     //region Get data
-    fun getTemplatesAsync(mailboxObjectId: String): Flow<List<MailTemplate>> {
-        return mailboxInfoRealm.query<MailTemplate>("mailboxObjectId == $0", mailboxObjectId).asFlow().map { it.list }
+    fun getTemplatesAsync(mailboxObjectId: String): Flow<RealmList<MailTemplate>> {
+        return mailboxController.getMailboxAsync(mailboxObjectId).mapNotNull { it.obj?.templates }
     }
     //endregion
 }

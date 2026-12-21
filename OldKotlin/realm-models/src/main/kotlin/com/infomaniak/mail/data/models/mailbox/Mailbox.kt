@@ -22,6 +22,7 @@ package com.infomaniak.mail.data.models.mailbox
 import com.infomaniak.mail.data.api.ZeroAsNullLongSerializer
 import com.infomaniak.mail.data.models.AppSettings
 import com.infomaniak.mail.data.models.FeatureFlag
+import com.infomaniak.mail.data.models.MailTemplate
 import com.infomaniak.mail.data.models.Quotas
 import com.infomaniak.mail.data.models.signature.Signature
 import io.realm.kotlin.ext.realmListOf
@@ -101,6 +102,8 @@ class Mailbox : RealmObject {
     @Transient
     var haveSignaturesBeenFetched = false
     @Transient
+    var templates = realmListOf<MailTemplate>()
+    @Transient
     var _featureFlags = realmSetOf<String>()
         private set
     @Transient
@@ -130,6 +133,7 @@ class Mailbox : RealmObject {
         inboxUnreadCount: Int?,
         permissions: MailboxPermissions?,
         signatures: List<Signature>?,
+        templates: List<MailTemplate>?,
         featureFlags: Set<String>?,
         externalMailFlagEnabled: Boolean?,
         trustedDomains: List<String>?,
@@ -141,6 +145,7 @@ class Mailbox : RealmObject {
         inboxUnreadCount?.let { this.unreadCountLocal = it }
         this.permissions = permissions
         signatures?.let(this.signatures::addAll)
+        templates?.let(this.templates::addAll)
         featureFlags?.let(this._featureFlags::addAll)
         externalMailFlagEnabled?.let { this.externalMailFlagEnabled = it }
         trustedDomains?.let(this.trustedDomains::addAll)

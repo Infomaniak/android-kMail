@@ -17,21 +17,17 @@
  */
 package com.infomaniak.mail.data.models
 
-import io.realm.kotlin.types.RealmObject
-import io.realm.kotlin.types.annotations.PrimaryKey
+import io.realm.kotlin.types.EmbeddedRealmObject
 import kotlinx.serialization.Serializable
 
 @Serializable
-class MailTemplate : RealmObject {
+class MailTemplate : EmbeddedRealmObject {
 
-    @PrimaryKey
     var id: String = ""
     var title: String = ""
     var preview: String = ""
     var content: String = ""
 
-    // Not sent by the API, set locally to filter templates by mailbox.
-    var mailboxObjectId: String = ""
 
     companion object
 }

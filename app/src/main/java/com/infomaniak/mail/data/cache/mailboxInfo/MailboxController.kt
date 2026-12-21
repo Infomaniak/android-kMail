@@ -123,6 +123,7 @@ class MailboxController @Inject constructor(
                     inboxUnreadCount = localMailbox?.unreadCountLocal,
                     permissions = localMailbox?.permissions,
                     signatures = localMailbox?.signatures,
+                    templates = localMailbox?.templates,
                     featureFlags = localMailbox?._featureFlags,
                     externalMailFlagEnabled = localMailbox?.externalMailFlagEnabled,
                     trustedDomains = localMailbox?.trustedDomains,

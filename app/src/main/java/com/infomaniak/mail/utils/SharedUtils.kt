@@ -39,10 +39,8 @@ import com.infomaniak.mail.data.models.snooze.BatchSnoozeResult
 import com.infomaniak.mail.data.models.thread.Thread
 import com.infomaniak.mail.ui.MainViewModel
 import com.infomaniak.mail.utils.JsoupParserUtil.jsoupParseWithLog
-import com.infomaniak.mail.utils.extensions.copyListToRealm
 import com.infomaniak.mail.utils.extensions.getApiException
 import io.realm.kotlin.Realm
-import io.realm.kotlin.ext.query
 import io.realm.kotlin.ext.toRealmList
 import io.sentry.Sentry
 import kotlinx.coroutines.CoroutineScope
@@ -186,15 +184,15 @@ class SharedUtils @Inject constructor(
                     return apiResponse.translateError()
                 }
 
-                templates.addAll(data.onEach { it.mailboxObjectId = mailbox.objectId })
+                templates.addAll(data)
                 totalPages = pages
             }
             coroutineContext.ensureActive()
 
             customRealm.write {
-                val staleTemplates = query<MailTemplate>("mailboxObjectId == $0", mailbox.objectId).find()
-                staleTemplates.forEach { template -> delete(template) }
-                copyListToRealm(templates)
+                MailboxController.getMailboxBlocking(mailbox.objectId, realm = this)?.let { managedMailbox ->
+                    managedMailbox.templates = templates.toRealmList()
+                }
             }
             return null
         }
