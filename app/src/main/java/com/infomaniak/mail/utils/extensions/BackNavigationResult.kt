@@ -17,31 +17,34 @@
  */
 package com.infomaniak.mail.utils.extensions
 
-import androidx.annotation.IdRes
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle.Event
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.fragment.findNavController
 
-internal fun <T> Fragment.setBackNavigationResult(key: String, value: T) {
-    val navController = findNavController()
-    navController.previousBackStackEntry?.savedStateHandle?.set(key, value)
-    navController.popBackStack()
+// Keeps the exact contract of the former `com.infomaniak.core.legacy.utils` helpers: the result is written on the previous
+// entry before popping, then delivered once on ON_START or ON_RESUME of the entry that was current at registration time.
+
+fun <T> Fragment.setBackNavigationResult(key: String, value: T) {
+    findNavController().apply {
+        previousBackStackEntry?.savedStateHandle?.set(key, value)
+        popBackStack()
+    }
 }
 
-internal fun <T> Fragment.getBackNavigationResult(@IdRes destinationId: Int, key: String, onResult: (T) -> Unit) {
-    val navController = findNavController()
-    // The top entry can be a dialog when the receiving fragment's view is recreated.
-    val entry = navController.getBackStackEntry(destinationId)
-    val viewLifecycle = viewLifecycleOwner.lifecycle
+fun <T> Fragment.getBackNavigationResult(key: String, onResult: (result: T) -> Unit) {
+    val backStackEntry = findNavController().currentBackStackEntry
     val observer = LifecycleEventObserver { _, event ->
-        if ((event == Event.ON_START || event == Event.ON_RESUME) && navController.currentBackStackEntry === entry) {
-            entry.savedStateHandle.remove<T>(key)?.let(onResult)
+        val lifecycleEventsToHandle = arrayOf(Event.ON_START, Event.ON_RESUME)
+        if (event in lifecycleEventsToHandle && backStackEntry?.savedStateHandle?.contains(key) == true) {
+            backStackEntry.savedStateHandle.get<T>(key)?.let(onResult)
+            backStackEntry.savedStateHandle.remove<T>(key)
         }
     }
 
-    viewLifecycle.addObserver(LifecycleEventObserver { _, event ->
-        if (event == Event.ON_DESTROY) entry.lifecycle.removeObserver(observer)
+    backStackEntry?.lifecycle?.addObserver(observer)
+
+    viewLifecycleOwner.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+        if (event == Event.ON_DESTROY) backStackEntry?.lifecycle?.removeObserver(observer)
     })
-    entry.lifecycle.addObserver(observer)
 }

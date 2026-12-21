@@ -143,7 +143,6 @@ class SearchFragment : TwoPaneFragment(), MultiSelectionHost, SwipeActionHost {
 
     override val searchViewModel: SearchViewModel by activityViewModels()
 
-    override val navigationDestinationId: Int = R.id.searchFragment
     override val substituteClassName: String = javaClass.name
 
     override val multiSelectionLifecycleOwner: LifecycleOwner

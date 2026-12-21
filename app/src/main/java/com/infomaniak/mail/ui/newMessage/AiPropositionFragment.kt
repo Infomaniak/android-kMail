@@ -222,7 +222,7 @@ class AiPropositionFragment : Fragment() {
     private fun isHostedByNewMessageActivity() = requireActivity() is NewMessageActivity
 
     private fun observeBackNavigationResult() {
-        getBackNavigationResult<String>(R.id.aiPropositionFragment, OPEN_AI_REPLY_PROPOSITION) { _ ->
+        getBackNavigationResult<String>(OPEN_AI_REPLY_PROPOSITION) { _ ->
             aiViewModel.aiPropositionStatusLiveData.value = null
             generateNewAiProposition()
         }

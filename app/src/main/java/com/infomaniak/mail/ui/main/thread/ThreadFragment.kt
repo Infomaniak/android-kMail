@@ -238,7 +238,6 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
     private val searchViewModel: SearchViewModel by activityViewModels()
 
     private val twoPaneFragment inline get() = parentFragment as TwoPaneFragment
-    private val navigationDestinationId inline get() = twoPaneFragment.navigationDestinationId
     private val threadAdapter inline get() = binding.messagesList.adapter as ThreadAdapter
     private val isNotInSpam: Boolean
         get() = runCatchingRealm { mainViewModel.currentFolder.value?.role != FolderRole.SPAM }.getOrDefault(true)
@@ -802,8 +801,7 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
     }
 
     override fun observePickedEmoji() {
-        getBackNavigationResult<PickedEmojiPayload>(navigationDestinationId, EmojiPickerObserverTarget.Thread.name) { payload ->
-            val (emoji, messageUid) = payload
+        getBackNavigationResult<PickedEmojiPayload>(EmojiPickerObserverTarget.Thread.name) { (emoji, messageUid) ->
             trackEmojiReactionsEvent(MatomoName.AddReactionFromEmojiPicker)
             val reactions = threadViewModel.getLocalEmojiReactionsFor(messageUid) ?: return@getBackNavigationResult
             emojiReactionsViewModel.trySendEmojiReply(
@@ -867,7 +865,7 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
     }
 
     private fun setupBackActionHandler() {
-        getBackNavigationResult(navigationDestinationId, OPEN_SCHEDULE_DRAFT_DATE_AND_TIME_PICKER) { _: Boolean ->
+        getBackNavigationResult(OPEN_SCHEDULE_DRAFT_DATE_AND_TIME_PICKER) { _: Boolean ->
             val mailbox = mainViewModel.currentMailbox.value
             if (mailbox == null) {
                 snackbarManager.postValue(requireContext().getString(RCore.string.anErrorHasOccurred))
@@ -884,7 +882,7 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
             )
         }
 
-        getBackNavigationResult(navigationDestinationId, SCHEDULE_DRAFT_RESULT) { selectedScheduleEpoch: Long ->
+        getBackNavigationResult(SCHEDULE_DRAFT_RESULT) { selectedScheduleEpoch: Long ->
             val mailbox = mainViewModel.currentMailbox.value
             if (mailbox == null) {
                 snackbarManager.postValue(requireContext().getString(RCore.string.anErrorHasOccurred))
@@ -893,11 +891,11 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
             actionsViewModel.rescheduleDraft(Date(selectedScheduleEpoch), mailbox)
         }
 
-        getBackNavigationResult(navigationDestinationId, OPEN_SNOOZE_BOTTOM_SHEET) { snoozeScheduleType: SnoozeScheduleType ->
+        getBackNavigationResult(OPEN_SNOOZE_BOTTOM_SHEET) { snoozeScheduleType: SnoozeScheduleType ->
             navigateToSnoozeBottomSheet(snoozeScheduleType)
         }
 
-        getBackNavigationResult(navigationDestinationId, OPEN_SNOOZE_DATE_AND_TIME_PICKER) { _: Boolean ->
+        getBackNavigationResult(OPEN_SNOOZE_DATE_AND_TIME_PICKER) { _: Boolean ->
             dateAndTimeSnoozeDialog.show(
                 positiveButtonResId = twoPaneViewModel.snoozeScheduleType?.positiveButtonResId,
                 onDateSelected = { timestamp ->
@@ -909,7 +907,7 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
             )
         }
 
-        getBackNavigationResult(navigationDestinationId, OPEN_REACTION_BOTTOM_SHEET) { messageUid: String ->
+        getBackNavigationResult(OPEN_REACTION_BOTTOM_SHEET) { messageUid: String ->
             navigateToEmojiPicker(
                 messageUid,
                 emojiPickerObserverTarget = if (twoPaneViewModel.isThreadOpen) {
@@ -920,18 +918,15 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
             )
         }
 
-        getBackNavigationResult(navigationDestinationId, OPEN_AI_ACTIONS_BOTTOM_SHEET) { messageUid: String ->
+        getBackNavigationResult(OPEN_AI_ACTIONS_BOTTOM_SHEET) { messageUid: String ->
             navigateToAskEuriaBottomSheet(messageUid)
         }
 
-        getBackNavigationResult(navigationDestinationId, SNOOZE_RESULT) { selectedScheduleEpoch: Long ->
+        getBackNavigationResult(SNOOZE_RESULT) { selectedScheduleEpoch: Long ->
             executeSavedSnoozeScheduleType(selectedScheduleEpoch)
         }
 
-        getBackNavigationResult<AiActionNavigationResult>(
-            navigationDestinationId,
-            OPEN_AI_SUMMARY_BOTTOM_SHEET,
-        ) { (messageUid, isAlreadySummarized) ->
+        getBackNavigationResult<AiActionNavigationResult>(OPEN_AI_SUMMARY_BOTTOM_SHEET) { (messageUid, isAlreadySummarized) ->
             if (isAlreadySummarized) {
                 snackbarManager.setValue(getString(R.string.messageAlreadySummarized))
             } else {
@@ -939,10 +934,7 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
             }
         }
 
-        getBackNavigationResult<AiActionNavigationResult>(
-            navigationDestinationId,
-            OPEN_AI_TRANSLATE_BOTTOM_SHEET,
-        ) { (messageUid, isAlreadyTranslated) ->
+        getBackNavigationResult<AiActionNavigationResult>(OPEN_AI_TRANSLATE_BOTTOM_SHEET) { (messageUid, isAlreadyTranslated) ->
             if (isAlreadyTranslated) {
                 snackbarManager.setValue(getString(R.string.messageAlreadyTranslated))
             } else {
@@ -950,7 +942,7 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
             }
         }
 
-        getBackNavigationResult(navigationDestinationId, OPEN_AI_REPLY_PROPOSITION) { messageUid: String ->
+        getBackNavigationResult(OPEN_AI_REPLY_PROPOSITION) { messageUid: String ->
             aiViewModel.aiPropositionStatusLiveData.value = null
             mainViewModel.currentMailbox.value?.let { aiViewModel.setMailbox(it) }
             safeNavigate(

@@ -78,7 +78,6 @@ abstract class TwoPaneFragment : Fragment() {
     @Inject
     open lateinit var localSettings: LocalSettings
 
-    internal abstract val navigationDestinationId: Int
     abstract val substituteClassName: String
     abstract fun getLeftPane(): View?
     abstract fun getRightPane(): FragmentContainerView?
@@ -138,11 +137,7 @@ abstract class TwoPaneFragment : Fragment() {
     }
 
     private fun observeThreadNavigation() {
-        getBackNavigationResult(
-            navigationDestinationId,
-            DownloadMessagesProgressDialog.DOWNLOAD_MESSAGES_RESULT,
-            resultActivityResultLauncher::launch,
-        )
+        getBackNavigationResult(DownloadMessagesProgressDialog.DOWNLOAD_MESSAGES_RESULT, resultActivityResultLauncher::launch)
 
         twoPaneViewModel.newMessageArgs.observe(viewLifecycleOwner) {
             safeNavigateToNewMessageActivity(args = it.toBundle())

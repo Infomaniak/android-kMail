@@ -346,7 +346,7 @@ class NewMessageFragment : Fragment() {
             tryToSendEmail(isScheduled = true)
         }
 
-        getBackNavigationResult(R.id.newMessageFragment, OPEN_SCHEDULE_DRAFT_DATE_AND_TIME_PICKER) { _: Boolean ->
+        getBackNavigationResult(OPEN_SCHEDULE_DRAFT_DATE_AND_TIME_PICKER) { _: Boolean ->
             dateAndTimeScheduleDialog.show(
                 onDateSelected = { timestamp ->
                     trackScheduleSendEvent(MatomoName.CustomSchedule)
@@ -357,7 +357,7 @@ class NewMessageFragment : Fragment() {
             )
         }
 
-        getBackNavigationResult(R.id.newMessageFragment, SCHEDULE_DRAFT_RESULT, ::scheduleDraft)
+        getBackNavigationResult(SCHEDULE_DRAFT_RESULT, ::scheduleDraft)
 
     }
 

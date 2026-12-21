@@ -31,102 +31,159 @@ import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.infomaniak.core.legacy.utils.getBackNavigationResult as legacyGet
+import com.infomaniak.core.legacy.utils.setBackNavigationResult as legacySet
 
+/**
+ * Every scenario runs against both the Legacy helpers and the local adapter: the local adapter must deliver the same values,
+ * at the same lifecycle events, and leave the saved state in the same shape.
+ */
 class BackNavigationResultTest {
 
-    private val fragment = mockk<Fragment>()
-    private val navController = mockk<NavController>()
-    private val entryOwner = TestLifecycleOwner()
-    private val viewOwner = TestLifecycleOwner()
-
     @Before
-    fun setUp() {
-        mockkStatic("androidx.navigation.fragment.FragmentKt")
-        every { fragment.findNavController() } returns navController
-        every { fragment.viewLifecycleOwner } returns viewOwner
-    }
+    fun setUp() = mockkStatic("androidx.navigation.fragment.FragmentKt")
 
     @After
-    fun tearDown() {
-        unmockkStatic("androidx.navigation.fragment.FragmentKt")
-    }
+    fun tearDown() = unmockkStatic("androidx.navigation.fragment.FragmentKt")
 
     @Test
-    fun resultIsWrittenBeforePopAndDeliveredOnceOnStart() {
-        val state = SavedStateHandle()
-        val entry = registerEntry(state)
-        val results = mutableListOf<Long>()
-        every { navController.previousBackStackEntry } returns entry
+    fun resultIsWrittenOnPreviousEntryBeforePopAndDeliveredOnceOnStart() = assertSameTrace { impl ->
+        val screen = Entry(SavedStateHandle())
+        every { navController.currentBackStackEntry } returns screen.entry
+        impl.get(fragment, KEY) { value: Long -> trace += "delivered $value" }
+
+        every { navController.previousBackStackEntry } returns screen.entry
         every { navController.popBackStack() } answers {
-            assertEquals(42L, state.get<Long>(RESULT_KEY))
-            assertTrue(results.isEmpty())
-            every { navController.currentBackStackEntry } returns entry
-            entryOwner.lifecycle.handleLifecycleEvent(Event.ON_START)
+            trace += "pop with ${screen.state.get<Long>(KEY)}"
             true
         }
-        fragment.getBackNavigationResult<Long>(DESTINATION_ID, RESULT_KEY) { results += it }
+        impl.set(fragment, KEY, 42L)
 
-        fragment.setBackNavigationResult(RESULT_KEY, 42L)
-        assertEquals(listOf(42L), results)
-
-        entryOwner.lifecycle.handleLifecycleEvent(Event.ON_RESUME)
-        assertEquals(listOf(42L), results)
-        assertFalse(state.contains(RESULT_KEY))
+        screen.emit(Event.ON_START)
+        screen.emit(Event.ON_RESUME)
+        screen.emit(Event.ON_PAUSE, Event.ON_STOP, Event.ON_START, Event.ON_RESUME)
+        trace += "remaining ${screen.state.contains(KEY)}"
+    }.let {
+        val expected = listOf(
+            "pop with 42", "ON_START", "delivered 42", "ON_RESUME",
+            "ON_PAUSE", "ON_STOP", "ON_START", "ON_RESUME", "remaining false",
+        )
+        assertEquals(expected, it)
     }
 
     @Test
-    fun restoredDialogDoesNotOwnOrConsumeTheUnderlyingScreensResult() {
-        val state = SavedStateHandle(mapOf(RESULT_KEY to "screen result"))
-        val entry = registerEntry(state)
-        val dialogState = SavedStateHandle(mapOf(RESULT_KEY to "dialog result"))
-        val dialogEntry = mockk<NavBackStackEntry> { every { savedStateHandle } returns dialogState }
-        val results = mutableListOf<String>()
-        every { navController.currentBackStackEntry } returns dialogEntry
-        entryOwner.lifecycle.handleLifecycleEvent(Event.ON_START)
+    fun resultSetWhileStartedUnderADialogIsDeliveredOnResume() = assertSameTrace { impl ->
+        val screen = Entry(SavedStateHandle())
+        every { navController.currentBackStackEntry } returns screen.entry
+        screen.emit(Event.ON_START, Event.ON_RESUME)
+        impl.get(fragment, KEY) { value: String -> trace += "delivered $value" }
 
-        fragment.getBackNavigationResult<String>(DESTINATION_ID, RESULT_KEY) { results += it }
-
-        assertTrue(results.isEmpty())
-        assertTrue(state.contains(RESULT_KEY))
-        every { navController.currentBackStackEntry } returns entry
-        entryOwner.lifecycle.handleLifecycleEvent(Event.ON_RESUME)
-
-        assertEquals(listOf("screen result"), results)
-        assertFalse(state.contains(RESULT_KEY))
-        assertEquals("dialog result", dialogState.get<String>(RESULT_KEY))
+        // A dialog is opened on top: the screen entry goes back to STARTED, then the dialog sends a result and pops.
+        screen.emit(Event.ON_PAUSE)
+        screen.state[KEY] = "from dialog"
+        screen.emit(Event.ON_RESUME)
+        screen.emit(Event.ON_PAUSE, Event.ON_RESUME)
+    }.let {
+        val expected = listOf("ON_START", "ON_RESUME", "ON_PAUSE", "ON_RESUME", "delivered from dialog", "ON_PAUSE", "ON_RESUME")
+        assertEquals(expected, it)
     }
 
     @Test
-    fun destroyingTheViewLeavesPendingResultsForItsReplacement() {
-        val state = SavedStateHandle(mapOf(RESULT_KEY to true))
-        val entry = registerEntry(state)
-        every { navController.currentBackStackEntry } returns entry
-        val results = mutableListOf<Boolean>()
-        fragment.getBackNavigationResult<Boolean>(DESTINATION_ID, RESULT_KEY) { error("View was destroyed") }
+    fun pendingResultIsDeliveredImmediatelyWhenRegisteringOnAnAlreadyResumedEntry() = assertSameTrace { impl ->
+        val screen = Entry(SavedStateHandle(mapOf(KEY to true)))
+        every { navController.currentBackStackEntry } returns screen.entry
+        screen.emit(Event.ON_START, Event.ON_RESUME)
+
+        impl.get(fragment, KEY) { value: Boolean -> trace += "delivered $value" }
+        trace += "remaining ${screen.state.contains(KEY)}"
+    }.let { assertEquals(listOf("ON_START", "ON_RESUME", "delivered true", "remaining false"), it) }
+
+    @Test
+    fun destroyedViewStopsObservingAndLeavesTheResultForTheRecreatedView() = assertSameTrace { impl ->
+        val screen = Entry(SavedStateHandle())
+        every { navController.currentBackStackEntry } returns screen.entry
+        impl.get(fragment, KEY) { value: String -> trace += "old view $value" }
 
         viewOwner.lifecycle.handleLifecycleEvent(Event.ON_DESTROY)
-        entryOwner.lifecycle.handleLifecycleEvent(Event.ON_START)
-        assertTrue(state.contains(RESULT_KEY))
+        screen.state[KEY] = "result"
+        screen.emit(Event.ON_START)
+        trace += "remaining ${screen.state.contains(KEY)}"
 
         every { fragment.viewLifecycleOwner } returns TestLifecycleOwner()
-        fragment.getBackNavigationResult<Boolean>(DESTINATION_ID, RESULT_KEY) { results += it }
-        entryOwner.lifecycle.handleLifecycleEvent(Event.ON_RESUME)
+        impl.get(fragment, KEY) { value: String -> trace += "new view $value" }
+        screen.emit(Event.ON_RESUME)
+    }.let { assertEquals(listOf("ON_START", "remaining true", "new view result", "ON_RESUME"), it) }
 
-        assertEquals(listOf(true), results)
-        assertFalse(state.contains(RESULT_KEY))
+    @Test
+    fun viewRecreatedUnderARestoredDialogObservesTheDialogEntry() = assertSameTrace { impl ->
+        val screen = Entry(SavedStateHandle())
+        val dialog = Entry(SavedStateHandle())
+        every { navController.currentBackStackEntry } returns dialog.entry
+        impl.get(fragment, KEY) { value: String -> trace += "delivered $value" }
+
+        every { navController.previousBackStackEntry } returns screen.entry
+        every { navController.popBackStack() } returns true
+        impl.set(fragment, KEY, "result")
+        screen.emit(Event.ON_START, Event.ON_RESUME)
+        dialog.emit(Event.ON_START, Event.ON_RESUME)
+        trace += "screen keeps ${screen.state.get<String>(KEY)}"
+    }.let { assertEquals(listOf("ON_START", "ON_RESUME", "ON_START", "ON_RESUME", "screen keeps result"), it) }
+
+    @Test
+    fun nullResultIsConsumedWithoutCallback() = assertSameTrace { impl ->
+        val screen = Entry(SavedStateHandle(mapOf(KEY to null)))
+        every { navController.currentBackStackEntry } returns screen.entry
+        impl.get(fragment, KEY) { _: String? -> trace += "delivered" }
+        screen.emit(Event.ON_START)
+        trace += "remaining ${screen.state.contains(KEY)}"
+    }.let { assertEquals(listOf("ON_START", "remaining false"), it) }
+
+    private fun assertSameTrace(scenario: Scenario.(Impl) -> Unit): List<String> {
+        val legacy = Scenario().apply { scenario(Impl.Legacy) }.trace
+        val local = Scenario().apply { scenario(Impl.Local) }.trace
+        assertEquals(legacy, local)
+        return local
     }
 
-    private fun registerEntry(state: SavedStateHandle): NavBackStackEntry {
-        val entry = mockk<NavBackStackEntry> {
-            every { lifecycle } returns entryOwner.lifecycle
-            every { savedStateHandle } returns state
+    private class Scenario {
+        val trace = mutableListOf<String>()
+        val navController = mockk<NavController>()
+        val viewOwner = TestLifecycleOwner()
+        val fragment = mockk<Fragment> {
+            every { findNavController() } returns navController
+            every { viewLifecycleOwner } returns viewOwner
         }
-        every { navController.getBackStackEntry(DESTINATION_ID) } returns entry
-        return entry
+
+        inner class Entry(val state: SavedStateHandle) {
+            private val owner = TestLifecycleOwner()
+            val entry = mockk<NavBackStackEntry> {
+                every { lifecycle } returns owner.lifecycle
+                every { savedStateHandle } returns state
+            }
+
+            fun emit(vararg events: Event) = events.forEach {
+                trace += it.name
+                owner.lifecycle.handleLifecycleEvent(it)
+            }
+        }
+    }
+
+    private enum class Impl {
+        Legacy {
+            override fun <T> get(fragment: Fragment, key: String, onResult: (T) -> Unit) = fragment.legacyGet(key, onResult)
+            override fun <T> set(fragment: Fragment, key: String, value: T) = fragment.legacySet(key, value)
+        },
+        Local {
+            override fun <T> get(fragment: Fragment, key: String, onResult: (T) -> Unit) {
+                fragment.getBackNavigationResult(key, onResult)
+            }
+            override fun <T> set(fragment: Fragment, key: String, value: T) = fragment.setBackNavigationResult(key, value)
+        };
+
+        abstract fun <T> get(fragment: Fragment, key: String, onResult: (T) -> Unit)
+        abstract fun <T> set(fragment: Fragment, key: String, value: T)
     }
 
     private class TestLifecycleOwner : LifecycleOwner {
@@ -134,7 +191,6 @@ class BackNavigationResultTest {
     }
 
     private companion object {
-        const val DESTINATION_ID = 1
-        const val RESULT_KEY = "result"
+        const val KEY = "result"
     }
 }

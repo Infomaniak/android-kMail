@@ -154,7 +154,6 @@ class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectio
     private var shouldAutoLoadOldPage = false
 
     override val searchViewModel: SearchViewModel by activityViewModels()
-    override val navigationDestinationId: Int = R.id.threadListFragment
     override val substituteClassName: String = javaClass.name
 
     @Inject
@@ -815,10 +814,7 @@ class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectio
     }
 
     override fun observePickedEmoji() {
-        getBackNavigationResult<PickedEmojiPayload>(
-            navigationDestinationId,
-            EmojiPickerObserverTarget.ThreadList.name,
-        ) { (emoji, messageUid) ->
+        getBackNavigationResult<PickedEmojiPayload>(EmojiPickerObserverTarget.ThreadList.name) { (emoji, messageUid) ->
             trackEmojiReactionsEvent(MatomoName.AddReactionFromEmojiPicker)
             viewLifecycleOwner.lifecycleScope.launch {
                 threadListViewModel.getEmojiReactionsFor(messageUid)?.let { reactions ->
