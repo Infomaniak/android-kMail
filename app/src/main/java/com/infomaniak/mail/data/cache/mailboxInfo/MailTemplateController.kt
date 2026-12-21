@@ -19,7 +19,6 @@ package com.infomaniak.mail.data.cache.mailboxInfo
 
 import com.infomaniak.mail.data.models.MailTemplate
 import com.infomaniak.mail.di.MailboxInfoRealm
-import com.infomaniak.mail.utils.extensions.findFirstSuspend
 import io.realm.kotlin.Realm
 import io.realm.kotlin.ext.query
 import kotlinx.coroutines.flow.Flow
@@ -35,11 +34,6 @@ class MailTemplateController @Inject constructor(
     //region Get data
     fun getTemplatesAsync(mailboxObjectId: String): Flow<List<MailTemplate>> {
         return mailboxInfoRealm.query<MailTemplate>("mailboxObjectId == $0", mailboxObjectId).asFlow().map { it.list }
-    }
-
-    suspend fun getTemplate(mailboxObjectId: String, id: String): MailTemplate? {
-        return mailboxInfoRealm.query<MailTemplate>("mailboxObjectId == $0 AND id == $1", mailboxObjectId, id)
-            .findFirstSuspend()
     }
     //endregion
 }

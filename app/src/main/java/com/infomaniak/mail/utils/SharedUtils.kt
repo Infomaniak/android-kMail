@@ -179,10 +179,8 @@ class SharedUtils @Inject constructor(
                 val pages = apiResponse.pages
                 val data = apiResponse.data ?: emptyList()
 
-                val isPageInfoValid = currentPage == page &&
-                        pages >= 0 &&
-                        currentPage <= maxOf(pages, 1) &&
-                        (pages != 0 || data.isEmpty())
+                val hasPagesOrNoData = pages != 0 || data.isEmpty()
+                val isPageInfoValid = currentPage == page && pages >= 0 && currentPage <= maxOf(pages, 1) && hasPagesOrNoData
                 if (!isPageInfoValid) {
                     Sentry.captureException(TemplatePaginationException("page=$currentPage, pages=$pages, requested=$page"))
                     return apiResponse.translateError()

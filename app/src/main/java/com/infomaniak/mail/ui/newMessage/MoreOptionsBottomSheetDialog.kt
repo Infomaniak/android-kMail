@@ -55,7 +55,6 @@ class MoreOptionsBottomSheetDialog : ActionsBottomSheetDialog() {
 
         binding.scheduleSend.isEnabled = newMessageViewModel.isSendingAllowed.value == true
 
-        // TODO: Open sendOptionsFragment instead of ScheduleSendBottomSheet when the new send options are implemented
         binding.scheduleSend.setOnClickListener { setBackNavigationResult(OPEN_SCHEDULE_SEND_BOTTOM_SHEET, true) }
         binding.emailTemplates.setOnClickListener { setBackNavigationResult(OPEN_EMAIL_TEMPLATES_BOTTOM_SHEET, true) }
     }
