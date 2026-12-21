@@ -199,6 +199,7 @@ class NewMessageViewModel @Inject constructor(
     //endregion
 
     val editorBodyInitializer = SingleLiveEvent<BodyContentPayload>()
+    val templateToInsert = SingleLiveEvent<BodyContentPayload>()
 
     // 1. Navigating to AiPropositionFragment causes NewMessageFragment to export its body to `subjectAndBodyChannel`.
     // 2. Inserting the AI proposition navigates back to NewMessageFragment.

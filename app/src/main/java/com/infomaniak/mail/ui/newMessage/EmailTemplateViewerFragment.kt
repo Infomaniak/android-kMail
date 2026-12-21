@@ -75,8 +75,7 @@ class EmailTemplateViewerFragment : Fragment() {
     }
 
     private fun onInsertClicked(template: MailTemplate) {
-        newMessageViewModel.setPlaceholderVisibility(false)
-        newMessageViewModel.editorBodyInitializer.postValue(
+        newMessageViewModel.templateToInsert.postValue(
             BodyContentPayload(template.body, BodyContentType.HTML_UNSANITIZED)
         )
         findNavController().popBackStack(R.id.newMessageFragment, false)

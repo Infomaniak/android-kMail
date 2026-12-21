@@ -93,6 +93,7 @@ import com.infomaniak.mail.ui.main.SnackbarManager
 import com.infomaniak.mail.ui.main.thread.AttachmentAdapter
 import com.infomaniak.mail.ui.main.thread.ThreadFragment.Companion.OPEN_EMAIL_TEMPLATES_BOTTOM_SHEET
 import com.infomaniak.mail.ui.main.thread.webViewClient.EditorWebViewClient
+import com.infomaniak.mail.ui.newMessage.EditorContentManager.Companion.toSanitizedHtml
 import com.infomaniak.mail.ui.newMessage.MoreOptionsBottomSheetDialog.Companion.OPEN_SCHEDULE_SEND_BOTTOM_SHEET
 import com.infomaniak.mail.ui.newMessage.NewMessageRecipientFieldsManager.FieldType
 import com.infomaniak.mail.ui.newMessage.NewMessageViewModel.ImportationResult
@@ -287,6 +288,7 @@ class NewMessageFragment : Fragment() {
         observeAttachments()
         observeImportAttachmentsResult()
         observeBodyLoader()
+        observeTemplateToInsert()
         observeShimmering()
         observePlaceholderVisibility()
         observeQuotesButtonVisibility()
@@ -896,6 +898,17 @@ class NewMessageFragment : Fragment() {
         }
     }
 
+    private fun observeTemplateToInsert() {
+        newMessageViewModel.templateToInsert.observe(viewLifecycleOwner) { bodyContent ->
+            newMessageViewModel.setPlaceholderVisibility(false)
+            viewLifecycleOwner.lifecycleScope.launch {
+                binding.editorWebView.executeJsMethodWhenEditorIsSetup(
+                    JsExecutableMethod("insertTemplateAtPlaceholder", bodyContent.toSanitizedHtml())
+                )
+            }
+        }
+    }
+
     private fun observeShimmering() = lifecycleScope.launch {
         newMessageViewModel.isShimmering.collect(::setShimmerVisibility)
     }
@@ -1005,7 +1018,10 @@ class NewMessageFragment : Fragment() {
 
     private fun navigateToMoreOptionsBottomSheet() = safelyNavigate(resId = R.id.moreOptionsBottomSheetDialog, args = Bundle())
 
-    private fun navigateToEmailTemplates() = safelyNavigate(resId = R.id.emailTemplatesFragment)
+    private fun navigateToEmailTemplates(): Job = viewLifecycleOwner.lifecycleScope.launch {
+        binding.editorWebView.executeJsMethodWhenEditorIsSetup(JsExecutableMethod("placeTemplatePlaceholder"))
+        safelyNavigate(resId = R.id.emailTemplatesFragment)
+    }
 
     private fun navigateToScheduleSendBottomSheet(): Job = viewLifecycleOwner.lifecycleScope.launch {
         val mailbox = newMessageViewModel.currentMailbox()
