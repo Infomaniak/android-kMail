@@ -24,6 +24,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.infomaniak.core.common.extensions.isNightModeEnabled
@@ -36,6 +39,9 @@ import com.infomaniak.mail.utils.WebViewUtils
 import com.infomaniak.mail.utils.WebViewUtils.Companion.setupThreadWebViewSettings
 import com.infomaniak.mail.utils.extensions.enableAlgorithmicDarkening
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class EmailTemplateViewerFragment : Fragment() {
@@ -50,12 +56,22 @@ class EmailTemplateViewerFragment : Fragment() {
         return FragmentEmailTemplateViewerBinding.inflate(inflater, container, false).also { binding = it }.root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?): Unit = with(binding) {
-        val template = MailTemplate.mocks.firstOrNull { it.id == navigationArgs.templateId } ?: run {
-            findNavController().popBackStack()
-            return
-        }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        observeTemplate()
+    }
 
+    private fun observeTemplate() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                newMessageViewModel.templatesFlow
+                    .map { templates -> templates.firstOrNull { it.id == navigationArgs.templateId } }
+                    .filterNotNull()
+                    .collect { template -> renderTemplate(template) }
+            }
+        }
+    }
+
+    private fun renderTemplate(template: MailTemplate) = with(binding) {
         root.setTitle(template.title.ifBlank { getString(R.string.emailTemplateNoTitle) })
 
         setupWebView(template)
@@ -64,7 +80,7 @@ class EmailTemplateViewerFragment : Fragment() {
 
     private fun setupWebView(template: MailTemplate) = with(binding) {
         val isDarkMode = requireContext().isNightModeEnabled()
-        val sanitizedHtml = BodyContentPayload(template.body, BodyContentType.HTML_UNSANITIZED).toSanitizedHtml()
+        val sanitizedHtml = BodyContentPayload(template.content, BodyContentType.HTML_UNSANITIZED).toSanitizedHtml()
         val styledHtml = webViewUtils.processHtmlForDisplay(sanitizedHtml, isDarkMode, aliases = emptyList())
 
         templateWebView.apply {

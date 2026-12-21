@@ -29,6 +29,7 @@ import com.infomaniak.mail.data.cache.mailboxContent.RefreshController.RefreshCa
 import com.infomaniak.mail.data.cache.mailboxContent.RefreshController.RefreshMode
 import com.infomaniak.mail.data.cache.mailboxInfo.MailboxController
 import com.infomaniak.mail.data.models.FolderRole
+import com.infomaniak.mail.data.models.MailTemplate
 import com.infomaniak.mail.data.models.extensions.getRecipientsForReplyTo
 import com.infomaniak.mail.data.models.isSnoozed
 import com.infomaniak.mail.data.models.mailbox.Mailbox
@@ -38,9 +39,10 @@ import com.infomaniak.mail.data.models.snooze.BatchSnoozeResult
 import com.infomaniak.mail.data.models.thread.Thread
 import com.infomaniak.mail.ui.MainViewModel
 import com.infomaniak.mail.utils.JsoupParserUtil.jsoupParseWithLog
-import com.infomaniak.mail.utils.SharedUtils.Companion.unsnoozeThreadsWithoutRefresh
+import com.infomaniak.mail.utils.extensions.copyListToRealm
 import com.infomaniak.mail.utils.extensions.getApiException
 import io.realm.kotlin.Realm
+import io.realm.kotlin.ext.query
 import io.realm.kotlin.ext.toRealmList
 import io.sentry.Sentry
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +50,7 @@ import kotlinx.coroutines.ensureActive
 import okhttp3.OkHttpClient
 import java.util.Date
 import javax.inject.Inject
+import kotlin.coroutines.coroutineContext
 
 class SharedUtils @Inject constructor(
     private val mailboxContentRealm: RealmDatabase.MailboxContent,
@@ -100,6 +103,10 @@ class SharedUtils @Inject constructor(
 
     private class SignatureException(message: String?, cause: Throwable) : Exception(message, cause)
 
+    private class TemplateException(message: String?, cause: Throwable) : Exception(message, cause)
+
+    private class TemplatePaginationException(message: String) : Exception(message)
+
     companion object {
         private val noReplyMailRegex = listOf(
             "do-not-reply",
@@ -148,6 +155,50 @@ class SharedUtils @Inject constructor(
                 }
                 apiResponse.translateError()
             }
+        }
+
+        suspend fun updateTemplates(mailbox: Mailbox, customRealm: Realm, okHttpClient: OkHttpClient? = null): Int? {
+            val templates = mutableListOf<MailTemplate>()
+            var page = 0
+            var totalPages = 1
+
+            while (page < totalPages) {
+                coroutineContext.ensureActive()
+                page++
+
+                val apiResponse = ApiRepository.getEmailTemplates(mailbox.hostingId, mailbox.mailboxName, page, okHttpClient)
+                if (!apiResponse.isSuccess()) {
+                    val apiException = apiResponse.getApiException()
+                    if (apiException !is NetworkException) {
+                        Sentry.captureException(TemplateException(apiException.message, apiException))
+                    }
+                    return apiResponse.translateError()
+                }
+
+                val currentPage = apiResponse.page
+                val pages = apiResponse.pages
+                val data = apiResponse.data ?: emptyList()
+
+                val isPageInfoValid = currentPage == page &&
+                        pages >= 0 &&
+                        currentPage <= maxOf(pages, 1) &&
+                        (pages != 0 || data.isEmpty())
+                if (!isPageInfoValid) {
+                    Sentry.captureException(TemplatePaginationException("page=$currentPage, pages=$pages, requested=$page"))
+                    return apiResponse.translateError()
+                }
+
+                templates.addAll(data.onEach { it.mailboxObjectId = mailbox.objectId })
+                totalPages = pages
+            }
+            coroutineContext.ensureActive()
+
+            customRealm.write {
+                val staleTemplates = query<MailTemplate>("mailboxObjectId == $0", mailbox.objectId).find()
+                staleTemplates.forEach { template -> delete(template) }
+                copyListToRealm(templates)
+            }
+            return null
         }
 
         fun createHtmlForPlainText(text: String): String {

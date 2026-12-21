@@ -24,6 +24,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.infomaniak.core.legacy.utils.safeBinding
 import com.infomaniak.mail.R
@@ -33,6 +36,7 @@ import com.infomaniak.mail.ui.main.settings.ItemSettingView
 import com.infomaniak.mail.ui.newMessage.EditorContentManager.Companion.toSanitizedHtml
 import com.infomaniak.mail.utils.JsoupParserUtil.jsoupParseWithLog
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class EmailTemplatesFragment : Fragment() {
@@ -44,8 +48,20 @@ class EmailTemplatesFragment : Fragment() {
         return FragmentEmailTemplatesBinding.inflate(inflater, container, false).also { binding = it }.root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) = with(binding) {
-        populateTemplates(MailTemplate.mocks)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        newMessageViewModel.refreshTemplates()
+        observeTemplates()
+    }
+
+    private fun observeTemplates() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                newMessageViewModel.templatesFlow.collect { templates ->
+                    binding.optionsContainer.removeAllViews()
+                    populateTemplates(templates)
+                }
+            }
+        }
     }
 
     private fun populateTemplates(templates: List<MailTemplate>) = with(binding) {
@@ -57,7 +73,7 @@ class EmailTemplatesFragment : Fragment() {
     private fun createTemplateItem(template: MailTemplate): ItemSettingView {
         return ItemSettingView(requireContext()).apply {
             setTitle(template.title.ifBlank { requireContext().getString(R.string.emailTemplateNoTitle) })
-            val preview = template.body.toPlainTextPreview()
+            val preview = template.preview.ifBlank { template.content.toPlainTextPreview() }
             if (preview.isNotEmpty()) setSubtitle(preview)
             showChevron()
             setOnClickListener { onTemplateClicked(template) }

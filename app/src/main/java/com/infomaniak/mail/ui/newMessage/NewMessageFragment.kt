@@ -903,7 +903,7 @@ class NewMessageFragment : Fragment() {
             newMessageViewModel.setPlaceholderVisibility(false)
             if (isSubjectBlank()) binding.subjectTextField.setText(template.title)
             viewLifecycleOwner.lifecycleScope.launch {
-                val sanitizedHtml = BodyContentPayload(template.body, BodyContentType.HTML_UNSANITIZED).toSanitizedHtml()
+                val sanitizedHtml = BodyContentPayload(template.content, BodyContentType.HTML_UNSANITIZED).toSanitizedHtml()
                 binding.editorWebView.executeJsMethodWhenEditorIsSetup(
                     JsExecutableMethod("insertTemplateAtPlaceholder", sanitizedHtml)
                 )
