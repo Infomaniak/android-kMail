@@ -19,10 +19,10 @@ package com.infomaniak.mail.ui.bottomSheetDialogs
 
 import androidx.navigation.fragment.navArgs
 import com.infomaniak.core.ksuite.data.KSuite
-import com.infomaniak.core.legacy.utils.setBackNavigationResult
 import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.MatomoMail.trackScheduleSendEvent
 import com.infomaniak.mail.R
+import com.infomaniak.mail.utils.extensions.setBackNavigationResult
 import com.infomaniak.mail.utils.openKSuiteUpsellOrElse
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject

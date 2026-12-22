@@ -53,7 +53,6 @@ import com.infomaniak.core.common.utils.isToday
 import com.infomaniak.core.fragmentnavigation.safelyNavigate
 import com.infomaniak.core.inappupdate.updatemanagers.InAppUpdateManager
 import com.infomaniak.core.ksuite.data.KSuite
-import com.infomaniak.core.legacy.utils.getBackNavigationResult
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.core.ui.view.extension.setMargins
 import com.infomaniak.core.ui.view.extension.setPaddingRelative
@@ -117,6 +116,7 @@ import com.infomaniak.mail.utils.extensions.applyStatusBarInsets
 import com.infomaniak.mail.utils.extensions.applyWindowInsetsListener
 import com.infomaniak.mail.utils.extensions.bindAlertToViewLifecycle
 import com.infomaniak.mail.utils.extensions.bindSendingClickListener
+import com.infomaniak.mail.utils.extensions.getBackNavigationResult
 import com.infomaniak.mail.utils.extensions.observeNotNull
 import com.infomaniak.mail.utils.extensions.safeArea
 import com.infomaniak.mail.utils.extensions.safeNavigateToNewMessageActivity

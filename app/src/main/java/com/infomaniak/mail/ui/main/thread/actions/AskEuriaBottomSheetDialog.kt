@@ -28,7 +28,6 @@ import com.infomaniak.core.common.observe
 import com.infomaniak.core.fragmentnavigation.safeBinding
 import com.infomaniak.core.fragmentnavigation.safelyNavigate
 import com.infomaniak.core.ksuite.data.KSuite
-import com.infomaniak.core.legacy.utils.setBackNavigationResult
 import com.infomaniak.mail.MatomoMail.MatomoName
 import com.infomaniak.mail.MatomoMail.trackBottomSheetThreadActionsEvent
 import com.infomaniak.mail.R
@@ -45,6 +44,7 @@ import com.infomaniak.mail.ui.main.thread.actions.multiselection.MultiselectionV
 import com.infomaniak.mail.ui.newMessage.AiViewModel
 import com.infomaniak.mail.utils.SharedUtils
 import com.infomaniak.mail.utils.extensions.replyWithConfirmationPopup
+import com.infomaniak.mail.utils.extensions.setBackNavigationResult
 import com.infomaniak.mail.utils.openKSuiteUpsellOrElse
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch

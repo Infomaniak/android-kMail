@@ -24,12 +24,12 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.navArgs
 import com.infomaniak.core.fragmentnavigation.safeBinding
-import com.infomaniak.core.legacy.utils.setBackNavigationResult
 import com.infomaniak.mail.R
 import com.infomaniak.mail.databinding.ViewAiPromptBinding
 import com.infomaniak.mail.ui.bottomSheetDialogs.EdgeToEdgeBottomSheetDialog
 import com.infomaniak.mail.ui.main.thread.ThreadFragment.Companion.OPEN_AI_REPLY_PROPOSITION
 import com.infomaniak.mail.ui.newMessage.AiViewModel
+import com.infomaniak.mail.utils.extensions.setBackNavigationResult
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
