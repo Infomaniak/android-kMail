@@ -205,20 +205,17 @@ object MessageBodyUtils {
     //endregion
 
     fun mergeSplitBodyAndSubBodies(body: String, subBodies: List<SubBody>): String {
-        return body + formatSubBodiesContent(subBodies)
+        return mergeSplitBodyAndSubBodyValues(body, subBodies.mapNotNull { it.bodyValue })
     }
 
-    private fun formatSubBodiesContent(subBodies: List<SubBody>): String {
-        var subBodiesContent = ""
-
-        subBodies.forEach { subBody ->
-            subBody.bodyValue?.let {
-                if (subBodiesContent.isNotEmpty()) subBodiesContent += "<br/>"
-                subBodiesContent += "<blockquote>${it}</blockquote>"
+    fun mergeSplitBodyAndSubBodyValues(body: String, subBodyValues: List<String>): String {
+        return buildString {
+            append(body)
+            subBodyValues.forEachIndexed { index, value ->
+                if (index > 0) append("<br/>")
+                append("<blockquote>").append(value).append("</blockquote>")
             }
         }
-
-        return subBodiesContent
     }
 
     fun addPrintHeader(context: Context, message: Message, htmlDocument: Document) {

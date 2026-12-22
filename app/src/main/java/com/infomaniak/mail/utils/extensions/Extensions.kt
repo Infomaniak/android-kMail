@@ -275,6 +275,7 @@ fun WebView.initDisplayWebViewClientAndBridge(
         callbacks.onBlockedResourcesDetected,
         callbacks.navigateToNewMessageActivity,
         callbacks.onPageFinished,
+        callbacks.onPageCommitVisible,
     ).also {
         webViewClient = it
     }
@@ -319,6 +320,7 @@ data class WebViewDisplayCallbacks(
     val onBlockedResourcesDetected: () -> Unit,
     val navigateToNewMessageActivity: ((Uri) -> Unit)?,
     val onPageFinished: (() -> Unit)? = null,
+    val onPageCommitVisible: ((WebView) -> Unit)? = null,
     val onWebViewFinishedLoading: () -> Unit,
     val onMentionContactClicked: ((String, String?) -> Unit)? = null,
 )

@@ -40,6 +40,7 @@ class MessageDisplayWebViewClient(
     onBlockedResourcesDetected: () -> Unit,
     private val navigateToNewMessageActivity: ((Uri) -> Unit)?,
     private val onPageFinished: (() -> Unit)?,
+    private val onPageCommitVisible: ((WebView) -> Unit)?,
 ) : MessageWebViewClient(
     context,
     cidDictionary,
@@ -69,7 +70,13 @@ class MessageDisplayWebViewClient(
         return true
     }
 
+    override fun onPageCommitVisible(view: WebView, url: String?) {
+        if (view.webViewClient === this) onPageCommitVisible?.invoke(view)
+    }
+
     override fun onPageFinished(webView: WebView, url: String?) {
+        if (webView.webViewClient !== this) return
+
         runCatchingRealm {
             val widthInDp = webView.width.toDp(webView)
             if (widthInDp <= 0) {

@@ -35,7 +35,7 @@ import org.jsoup.nodes.TextNode
 import androidx.appcompat.R as RAndroid
 import com.google.android.material.R as RMaterial
 
-class HtmlFormatter(private val html: String) {
+class HtmlFormatter {
 
     private val prependedCssList = mutableListOf<Pair<String, String?>>()
     private val appendedCssList = mutableListOf<Pair<String, String?>>()
@@ -70,7 +70,7 @@ class HtmlFormatter(private val html: String) {
         printData = data
     }
 
-    fun inject(): String = with(HtmlSanitizer.getInstance().sanitize(jsoupParseWithLog(html))) {
+    fun inject(html: String): String = with(HtmlSanitizer.getInstance().sanitize(jsoupParseWithLog(html))) {
         outputSettings().prettyPrint(true)
         head().apply {
             injectCss()
