@@ -72,6 +72,23 @@ class BackNavigationResultTest {
     }
 
     @Test
+    fun resultWrittenByCallbackIsDeliveredOnNextLifecycleEvent() = runScenario {
+        val screen = Entry(SavedStateHandle(mapOf(KEY to "first")))
+        every { navController.currentBackStackEntry } returns screen.entry
+        fragment.getBackNavigationResult(KEY) { value: String ->
+            trace += "delivered $value"
+            if (value == "first") screen.state[KEY] = "second"
+        }
+
+        screen.emit(Event.ON_START)
+        trace += "pending ${screen.state.get<String>(KEY)}"
+        screen.emit(Event.ON_RESUME)
+        trace += "remaining ${screen.state.contains(KEY)}"
+    }.let {
+        assertEquals(listOf("ON_START", "delivered first", "pending second", "ON_RESUME", "delivered second", "remaining false"), it)
+    }
+
+    @Test
     fun resultSetWhileStartedUnderADialogIsDeliveredOnResume() = runScenario {
         val screen = Entry(SavedStateHandle())
         every { navController.currentBackStackEntry } returns screen.entry

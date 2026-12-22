@@ -22,8 +22,8 @@ import androidx.lifecycle.Lifecycle.Event
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.fragment.findNavController
 
-// Keeps the exact contract of the former `com.infomaniak.core.legacy.utils` helpers: the result is written on the previous
-// entry before popping, then delivered once on ON_START or ON_RESUME of the entry that was current at registration time.
+// The result is written on the previous entry before popping and consumed on ON_START or ON_RESUME of the entry
+// that was current at registration. Unlike Legacy, consumption precedes the callback so a new result on the same key survives.
 
 internal fun <T> Fragment.setBackNavigationResult(key: String, value: T) {
     findNavController().apply {
@@ -36,8 +36,7 @@ internal fun <T> Fragment.getBackNavigationResult(key: String, onResult: (result
     val backStackEntry = findNavController().currentBackStackEntry
     val observer = LifecycleEventObserver { _, event ->
         if ((event == Event.ON_START || event == Event.ON_RESUME) && backStackEntry?.savedStateHandle?.contains(key) == true) {
-            backStackEntry.savedStateHandle.get<T>(key)?.let(onResult)
-            backStackEntry.savedStateHandle.remove<T>(key)
+            backStackEntry.savedStateHandle.remove<T>(key)?.let(onResult)
         }
     }
 
