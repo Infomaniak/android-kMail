@@ -122,7 +122,9 @@ class HtmlSanitizerTest {
     @Test
     fun `style data with a closing marker is removed from head and body`() {
         val dirty = Jsoup.parse("<head><style>p { color: red; }</style></head><body><style>p { color: blue; }</style></body>")
-        dirty.head().appendElement("style").appendChild(DataNode("/* </StYlE */"))
+        dirty.head().appendElement("style")
+            .appendChild(DataNode("/* </St"))
+            .appendChild(DataNode("YlE */"))
         dirty.body().appendElement("style").appendChild(DataNode("/* </StYlE */"))
 
         val cleaned = htmlSanitizer.sanitize(dirty)

@@ -21,6 +21,7 @@
  */
 package com.infomaniak.html.cleaner
 
+import org.jsoup.nodes.DataNode
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.parser.Parser
@@ -31,25 +32,35 @@ class HtmlSanitizer {
     private val headCleaner = HeadCleaner()
     private val bodyCleaner = BodyCleaner()
 
+    /** Mutates [dirtyDocument]. Callers must not reuse it after sanitization. */
     fun sanitize(dirtyDocument: Document): Document {
-        val htmlOnlyDocument = dirtyDocument.clone()
         // Drop whole foreign subtrees before the allowlist can lift their descendants into HTML.
-        htmlOnlyDocument.filter { node, depth ->
+        dirtyDocument.filter { node, depth ->
             val isForeignElement = depth > 0 && node is Element && node.tag().namespace() != Parser.NamespaceHtml
             if (isForeignElement) REMOVE else CONTINUE
         }
 
-        val cleanedDocument = bodyCleaner.clean(htmlOnlyDocument)
-        headCleaner.clean(htmlOnlyDocument, cleanedDocument)
+        val cleanedDocument = bodyCleaner.clean(dirtyDocument)
+        headCleaner.clean(dirtyDocument, cleanedDocument)
 
-        // Style content is serialized as raw text and must not contain markup that can close it early.
+        // Defense in depth: reject unexpected DOM content that could close a raw-text style during serialization.
         cleanedDocument.select("style").forEach { style ->
-            if (style.childrenSize() > 0 || style.html().contains("</style", ignoreCase = true)) {
+            if (style.childrenSize() > 0 || style.hasStyleEndMarker()) {
                 style.remove()
             }
         }
 
         return cleanedDocument
+    }
+
+    private fun Element.hasStyleEndMarker(): Boolean {
+        val rawContent = when (childNodeSize()) {
+            0 -> return false
+            1 -> (childNode(0) as? DataNode)?.wholeData ?: html()
+            // A marker can span several nodes once serialized.
+            else -> html()
+        }
+        return rawContent.contains("</style", ignoreCase = true)
     }
 
     companion object {
