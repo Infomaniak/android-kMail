@@ -120,6 +120,7 @@
     <string name="buttonAccept">Hyväksy</string>
     <string name="buttonAccountDelete">Poista tili</string>
     <string name="buttonAccountSwitch">Vaihda tiliä</string>
+    <string name="buttonActivate">Ota käyttöön</string>
     <string name="buttonAddAccount">Lisää tili</string>
     <string name="buttonAddEmailAddress">Lisää sähköpostiosoite</string>
     <string name="buttonAttachMailbox">Lisää tämä sähköpostiosoite</string>
@@ -178,6 +179,7 @@
     <string name="commercialFolder">Tarjoukset</string>
     <string name="composeMailboxCurrentTitle">Lähetä viesti osoitteella:</string>
     <string name="confirmationToBlockAnExpeditorText">Kaikki tulevat viestit lähettäjältä %s siirretään roskapostikansioon.</string>
+    <string name="connect">Kirjaudu sisään</string>
     <string name="contactActionAddToContacts">Lisää yhteystietoihin</string>
     <string name="contactActionCopyEmailAddress">Kopioi sähköpostiosoite</string>
     <string name="contactActionWriteEmail">Kirjoita sähköposti</string>
@@ -309,6 +311,7 @@
     <string name="errorEmojiReactionMessageInReplyToNotValid">Et voi reagoida tähän sähköpostiin</string>
     <string name="errorEmojiReactionRecipientNotAllowed">Vain vastaanottajat ja lähettäjät voivat reagoida tähän sähköpostiin</string>
     <string name="errorFileNameTooLong">Tiedostonimi on liian pitkä</string>
+    <string name="errorFileNotFound">Tiedoston avaamisessa tapahtui virhe</string>
     <string name="errorFolderDoesNotExist">Kansiota ei ole olemassa</string>
     <string name="errorGetCredentials">Tunnistetietoja ei voitu saada</string>
     <string name="errorInvalidAttachment">Virheellinen liite</string>
@@ -326,6 +329,7 @@
     <string name="errorNewFolderAlreadyExists">Kansio on jo olemassa</string>
     <string name="errorNewFolderInvalidCharacter">Kansion nimi sisältää virheellisiä merkkejä</string>
     <string name="errorNewFolderNameTooLong">Kansion nimi ei saa ylittää 255 merkkiä</string>
+    <string name="errorNoSupportingAppFound">Asennettu sovellus ei tue tätä tiedostoa</string>
     <string name="errorRefusedRecipients">Palvelin hylkää kaikki vastaanottajat</string>
     <string name="errorRefusedSender">Palvelin hylkää lähettäjän</string>
     <string name="errorScheduleDelayTooShort">Et voi ajastaa sähköpostia vähemmän kuin %d minuutin päähän</string>
@@ -459,6 +463,7 @@
     <string name="onBoardingTitle2">Hallitse sähköpostiasi helposti</string>
     <string name="onBoardingTitle3">Paina viestiä muutaman sekunnin ajan valitaksesi useita viestejä</string>
     <string name="onBoardingTitle4">Aloita!</string>
+    <string name="openWith">Avaa sovelluksella</string>
     <string name="organizationName">Organisaatio: %s</string>
     <string name="otherOrganisation">Muu</string>
     <string name="pickerNoSelection">Ei valintaa</string>
@@ -714,6 +719,7 @@
     <string name="unknownRecipientTitle">(tuntematon)</string>
     <string name="unknownTag">Tuntematon</string>
     <string name="unsubscribeButtonTitle">Peruuta tilaus</string>
+    <string name="updateReadyTitle">Päivitys valmis</string>
     <string name="urlEntryTitle">Luo hyperlinkki</string>
     <string name="urlPlaceholder">URL</string>
     <string name="urlUserReportAndroid">https://feedback.userreport.com/dbf02b8c-36f7-4388-839c-a2b6a3029704/</string>

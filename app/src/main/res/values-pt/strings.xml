@@ -120,6 +120,7 @@
     <string name="buttonAccept">Aceitar</string>
     <string name="buttonAccountDelete">Eliminar conta</string>
     <string name="buttonAccountSwitch">Mudar de conta</string>
+    <string name="buttonActivate">Ativar</string>
     <string name="buttonAddAccount">Adicionar uma conta</string>
     <string name="buttonAddEmailAddress">Adicionar um endereço de e-mail</string>
     <string name="buttonAttachMailbox">Adicionar este endereço de e-mail</string>
@@ -178,6 +179,7 @@
     <string name="commercialFolder">Promoções</string>
     <string name="composeMailboxCurrentTitle">Enviar uma mensagem com o endereço:</string>
     <string name="confirmationToBlockAnExpeditorText">Todas as mensagens futuras de %s serão movidas para a pasta de correio não solicitado.</string>
+    <string name="connect">Iniciar sessão</string>
     <string name="contactActionAddToContacts">Adicionar aos contactos</string>
     <string name="contactActionCopyEmailAddress">Copiar endereço de e-mail</string>
     <string name="contactActionWriteEmail">Escrever um e-mail</string>
@@ -309,6 +311,7 @@
     <string name="errorEmojiReactionMessageInReplyToNotValid">Não pode reagir a este e-mail</string>
     <string name="errorEmojiReactionRecipientNotAllowed">Apenas destinatários e remetentes podem reagir a este e-mail</string>
     <string name="errorFileNameTooLong">Nome de ficheiro demasiado longo</string>
+    <string name="errorFileNotFound">Ocorreu um erro ao abrir o ficheiro</string>
     <string name="errorFolderDoesNotExist">A pasta não existe</string>
     <string name="errorGetCredentials">Não foi possível obter as credenciais</string>
     <string name="errorInvalidAttachment">Anexo inválido</string>
@@ -326,6 +329,7 @@
     <string name="errorNewFolderAlreadyExists">A pasta já existe</string>
     <string name="errorNewFolderInvalidCharacter">O nome da pasta contém caracteres inválidos</string>
     <string name="errorNewFolderNameTooLong">O nome da pasta não deve exceder 255 caracteres</string>
+    <string name="errorNoSupportingAppFound">Nenhuma aplicação instalada suporta este ficheiro</string>
     <string name="errorRefusedRecipients">O servidor está a recusar todos os destinatários</string>
     <string name="errorRefusedSender">O servidor está a recusar o remetente</string>
     <string name="errorScheduleDelayTooShort">Não pode programar um e-mail em menos de %d minutos</string>
@@ -459,6 +463,7 @@
     <string name="onBoardingTitle2">Ganhe tempo com as ações de deslizar</string>
     <string name="onBoardingTitle3">Pressione uma mensagem durante alguns segundos para selecionar várias mensagens</string>
     <string name="onBoardingTitle4">Vamos começar!</string>
+    <string name="openWith">Abrir com</string>
     <string name="organizationName">Organização: %s</string>
     <string name="otherOrganisation">Outra</string>
     <string name="pickerNoSelection">Nenhuma seleção</string>
@@ -714,6 +719,7 @@
     <string name="unknownRecipientTitle">(desconhecido)</string>
     <string name="unknownTag">Desconhecido</string>
     <string name="unsubscribeButtonTitle">Cancelar subscrição</string>
+    <string name="updateReadyTitle">Atualização pronta</string>
     <string name="urlEntryTitle">Criar uma hiperligação</string>
     <string name="urlPlaceholder">URL</string>
     <string name="urlUserReportAndroid">https://feedback.userreport.com/dbf02b8c-36f7-4388-839c-a2b6a3029704/</string>

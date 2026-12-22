@@ -120,6 +120,7 @@
     <string name="buttonAccept">Accepteren</string>
     <string name="buttonAccountDelete">Account verwijderen</string>
     <string name="buttonAccountSwitch">Account wijzigen</string>
+    <string name="buttonActivate">Activeren</string>
     <string name="buttonAddAccount">Een account toevoegen</string>
     <string name="buttonAddEmailAddress">Een e-mailadres toevoegen</string>
     <string name="buttonAttachMailbox">Dit e-mailadres toevoegen</string>
@@ -178,6 +179,7 @@
     <string name="commercialFolder">Promoties</string>
     <string name="composeMailboxCurrentTitle">Een bericht versturen met het adres:</string>
     <string name="confirmationToBlockAnExpeditorText">Alle toekomstige berichten van %s worden verplaatst naar de map Ongewenste e-mail.</string>
+    <string name="connect">Inloggen</string>
     <string name="contactActionAddToContacts">Toevoegen aan contacten</string>
     <string name="contactActionCopyEmailAddress">E-mailadres kopiëren</string>
     <string name="contactActionWriteEmail">Een e-mail schrijven</string>
@@ -309,6 +311,7 @@
     <string name="errorEmojiReactionMessageInReplyToNotValid">U kunt niet reageren op deze e-mail</string>
     <string name="errorEmojiReactionRecipientNotAllowed">Alleen ontvangers en afzenders kunnen reageren op deze e-mail</string>
     <string name="errorFileNameTooLong">Bestandsnaam te lang</string>
+    <string name="errorFileNotFound">Er is een fout opgetreden bij het openen van het bestand</string>
     <string name="errorFolderDoesNotExist">De map bestaat niet</string>
     <string name="errorGetCredentials">Kan inloggegevens niet ophalen</string>
     <string name="errorInvalidAttachment">Ongeldige bijlage</string>
@@ -326,6 +329,7 @@
     <string name="errorNewFolderAlreadyExists">De map bestaat al</string>
     <string name="errorNewFolderInvalidCharacter">De mapnaam bevat ongeldige tekens</string>
     <string name="errorNewFolderNameTooLong">De mapnaam mag niet meer dan 255 tekens bevatten</string>
+    <string name="errorNoSupportingAppFound">Dit bestand wordt niet ondersteund door een geïnstalleerde applicatie</string>
     <string name="errorRefusedRecipients">De server weigert alle ontvangers</string>
     <string name="errorRefusedSender">De server weigert de afzender</string>
     <string name="errorScheduleDelayTooShort">U kunt geen e-mail plannen over minder dan %d minuten</string>
@@ -459,6 +463,7 @@
     <string name="onBoardingTitle2">Bespaar tijd met veegacties</string>
     <string name="onBoardingTitle3">Houd een bericht enkele seconden ingedrukt om meerdere berichten te selecteren</string>
     <string name="onBoardingTitle4">Aan de slag!</string>
+    <string name="openWith">Openen met</string>
     <string name="organizationName">Organisatie: %s</string>
     <string name="otherOrganisation">Andere</string>
     <string name="pickerNoSelection">Geen selectie</string>
@@ -714,6 +719,7 @@
     <string name="unknownRecipientTitle">(onbekend)</string>
     <string name="unknownTag">Onbekend</string>
     <string name="unsubscribeButtonTitle">Afmelden</string>
+    <string name="updateReadyTitle">Update klaar</string>
     <string name="urlEntryTitle">Een hyperlink maken</string>
     <string name="urlPlaceholder">URL</string>
     <string name="urlUserReportAndroid">https://feedback.userreport.com/dbf02b8c-36f7-4388-839c-a2b6a3029704/</string>
