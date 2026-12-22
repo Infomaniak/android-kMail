@@ -32,6 +32,7 @@ import android.view.ViewGroup
 import android.widget.ListPopupWindow
 import android.widget.PopupWindow
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.doOnLayout
@@ -50,7 +51,6 @@ import com.infomaniak.core.common.observe
 import com.infomaniak.core.fragmentnavigation.safelyNavigate
 import com.infomaniak.core.ksuite.data.KSuite
 import com.infomaniak.core.ksuite.ui.utils.MatomoKSuite
-import com.infomaniak.core.legacy.utils.FilePicker
 import com.infomaniak.core.ui.showToast
 import com.infomaniak.core.ui.view.extension.setMargins
 import com.infomaniak.core.ui.view.utils.SnackbarUtils.showSnackbar
@@ -187,11 +187,11 @@ class NewMessageFragment : Fragment() {
         newMessageViewModel.featureFlagsLive.map { it.contains(FeatureFlag.MENTIONS) }.distinctUntilChanged()
     }
 
-    private val filePicker = FilePicker(fragment = this).apply {
-        initCallback { uris -> newMessageViewModel.importAttachmentsLiveData.value = uris }
+    private val filePicker = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
+        newMessageViewModel.importAttachmentsLiveData.value = uris
     }
-    private val photoPicker = FilePicker(fragment = this).apply {
-        initCallback { uris -> newMessageViewModel.importInlineAttachmentsLiveData.value = uris }
+    private val photoPicker = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
+        newMessageViewModel.importInlineAttachmentsLiveData.value = uris
     }
 
     private var addressListPopupWindow: ListPopupWindow? = null
@@ -396,8 +396,8 @@ class NewMessageFragment : Fragment() {
             fragment = this@NewMessageFragment,
             aiManager = aiManager,
             encryptionManager = encryptionMessageManager,
-            openFilePicker = filePicker::open,
-            openPhotoPicker = { photoPicker.open("image/*") },
+            openFilePicker = { filePicker.launch("*/*") },
+            openPhotoPicker = { photoPicker.launch("image/*") },
         )
 
         encryptionMessageManager.init(
