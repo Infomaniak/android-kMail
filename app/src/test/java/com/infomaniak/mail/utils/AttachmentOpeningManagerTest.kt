@@ -75,6 +75,8 @@ import java.io.IOException
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.Executors
 import kotlin.time.Duration.Companion.seconds
+import com.infomaniak.core.common.R as RCore
+import com.infomaniak.core.network.R as RCoreNetwork
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AttachmentOpeningManagerTest {
@@ -308,7 +310,7 @@ class AttachmentOpeningManagerTest {
         viewOwner.lifecycle.currentState = RESUMED
         advanceUntilIdle()
         assertEquals(1, dialogClosedCount)
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
     }
 
     @Test
@@ -364,7 +366,7 @@ class AttachmentOpeningManagerTest {
 
         assertEquals(1, dialogClosedCount)
         assertTrue(openedIntents.isEmpty())
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
     }
 
     @Test
@@ -385,7 +387,7 @@ class AttachmentOpeningManagerTest {
         assertTrue(!isDialogVisible)
         assertTrue(openedIntents.isEmpty())
         assertTrue(downloadManager.downloadingUuids.value.isEmpty())
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
     }
 
     @Test
@@ -415,7 +417,7 @@ class AttachmentOpeningManagerTest {
         assertEquals(1, dialogClosedCount)
         assertTrue(openedIntents.isEmpty())
         coVerify(exactly = 0) { operations.download(attachment) }
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
     }
 
     @Test
@@ -430,7 +432,7 @@ class AttachmentOpeningManagerTest {
         assertEquals(1, dialogClosedCount)
         assertTrue(openedIntents.isEmpty())
         coVerify(exactly = 0) { operations.download(attachment) }
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
     }
 
     @Test
@@ -444,7 +446,7 @@ class AttachmentOpeningManagerTest {
 
         assertEquals(1, dialogClosedCount)
         assertTrue(openedIntents.isEmpty())
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
     }
 
     @Test
@@ -458,7 +460,7 @@ class AttachmentOpeningManagerTest {
 
         assertEquals(1, dialogClosedCount)
         assertTrue(openedIntents.isEmpty())
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
     }
 
     @Test
@@ -604,7 +606,7 @@ class AttachmentOpeningManagerTest {
         assertTrue(openedIntents.isEmpty())
         assertTrue(downloadManager.downloadingUuids.value.isEmpty())
         coVerify(exactly = 1) { operations.download(first) }
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
     }
 
     @Test
@@ -630,7 +632,7 @@ class AttachmentOpeningManagerTest {
 
         assertTrue(openedIntents.isEmpty())
         assertTrue(downloadManager.downloadingUuids.value.isEmpty())
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.noConnection}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCoreNetwork.string.noConnection}") }
         attachments.forEach { attachment ->
             coVerify(exactly = 1) { operations.download(attachment) }
         }
@@ -652,7 +654,7 @@ class AttachmentOpeningManagerTest {
         advanceTimeBy(150)
         runCurrent()
 
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
         assertEquals(setOf("uuid-1", "uuid-2"), downloadManager.downloadingUuids.value)
 
         advanceUntilIdle()
@@ -726,7 +728,7 @@ class AttachmentOpeningManagerTest {
 
         assertEquals(1, dialogClosedCount)
         assertTrue(openedIntents.isEmpty())
-        verify(exactly = 1) { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify(exactly = 1) { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
     }
 
     @Test
@@ -857,7 +859,7 @@ class AttachmentOpeningManagerTest {
         openingManager.requestOpen("uuid-1", viewScope)
         advanceUntilIdle()
         assertTrue(openedIntents.isEmpty())
-        verify { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
 
         openingManager.requestOpen("uuid-2", viewScope)
         advanceUntilIdle()
@@ -918,7 +920,7 @@ class AttachmentOpeningManagerTest {
         openingManager.requestOpen("uuid-1", viewScope)
         advanceUntilIdle()
 
-        verify { snackbarManager.postValue("error-${R.string.anErrorHasOccurred}") }
+        verify { snackbarManager.postValue("error-${RCore.string.anErrorHasOccurred}") }
     }
 
     @Test

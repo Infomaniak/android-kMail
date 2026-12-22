@@ -61,7 +61,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.math.min
 import com.infomaniak.core.common.R as RCore
-import com.infomaniak.core.legacy.R as RCoreLegacy
+import com.infomaniak.core.ui.view.R as RCoreUiView
 
 @AndroidEntryPoint
 class RecipientFieldView @JvmOverloads constructor(
@@ -712,9 +712,9 @@ class RecipientFieldView @JvmOverloads constructor(
             chipIcon = icon?.let { ResourcesCompat.getDrawable(resources, it, null) }
             chipIconTint = iconTint?.let(context::getColorStateList)
             setChipIconSizeResource(R.dimen.iconImageSize)
-            setIconStartPaddingResource(RCoreLegacy.dimen.marginStandardVerySmall)
+            setIconStartPaddingResource(RCoreUiView.dimen.marginStandardVerySmall)
             val textStartPadding =
-                if (icon == null) RCoreLegacy.dimen.marginStandardSmall else RCoreLegacy.dimen.marginStandardVerySmall
+                if (icon == null) RCoreUiView.dimen.marginStandardSmall else RCoreUiView.dimen.marginStandardVerySmall
             setTextStartPaddingResource(textStartPadding)
         }
     }

@@ -17,6 +17,9 @@
   -->
 <resources>
 
+    <dimen name="radius">10dp</dimen>
+    <dimen name="recyclerViewPaddingBottom">120dp</dimen>
+
     <!-- TwoPane layout -->
     <dimen name="minLeftPaneWidth">275dp</dimen>
     <dimen name="minRightPaneWidth">300dp</dimen>

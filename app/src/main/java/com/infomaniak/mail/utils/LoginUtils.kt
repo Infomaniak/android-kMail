@@ -24,7 +24,6 @@ import com.infomaniak.core.auth.models.UserLoginResult
 import com.infomaniak.core.auth.models.user.User
 import com.infomaniak.core.auth.utils.LoginUtils
 import com.infomaniak.core.common.cancellable
-import com.infomaniak.core.legacy.R
 import com.infomaniak.core.login.ApiToken
 import com.infomaniak.core.login.InfomaniakLogin
 import com.infomaniak.core.network.api.ApiController.toApiError
@@ -51,6 +50,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.invoke
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import com.infomaniak.core.common.R as RCore
 
 @ActivityScoped
 class LoginUtils @Inject constructor(
@@ -177,7 +177,7 @@ class LoginUtils @Inject constructor(
     }
 
     private suspend fun otherError() = withContext(mainDispatcher) {
-        showError(activityContext.getString(R.string.anErrorHasOccurred))
+        showError(activityContext.getString(RCore.string.anErrorHasOccurred))
     }
 
     private suspend fun logout(infomaniakLogin: InfomaniakLogin, apiToken: ApiToken) {

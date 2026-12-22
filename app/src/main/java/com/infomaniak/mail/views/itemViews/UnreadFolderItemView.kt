@@ -24,7 +24,7 @@ import com.infomaniak.core.ui.view.extension.setMarginsRelative
 import com.infomaniak.mail.R
 import com.infomaniak.mail.utils.extensions.toggleChevron
 import com.infomaniak.mail.views.CollapsibleItem
-import com.infomaniak.core.legacy.R as RLegacy
+import com.infomaniak.core.ui.view.R as RCoreUiView
 
 class UnreadFolderItemView @JvmOverloads constructor(
     context: Context,
@@ -51,7 +51,7 @@ class UnreadFolderItemView @JvmOverloads constructor(
             val endMargin = if (canBeCollapsed) {
                 0
             } else {
-                context.resources.getDimensionPixelSize(RLegacy.dimen.marginStandardMedium)
+                context.resources.getDimensionPixelSize(RCoreUiView.dimen.marginStandardMedium)
             }
             binding.constraintLayout.setMarginsRelative(end = endMargin)
         }

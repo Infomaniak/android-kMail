@@ -17,6 +17,14 @@
   -->
 <resources>
 
+    <color name="accent">@color/infomaniak</color>
+    <color name="appBar">@android:color/white</color>
+    <color name="background">#F4F6FD</color>
+    <color name="backgroundCardview">@color/appBar</color>
+    <color name="divider">#F7F7F7</color>
+    <color name="infomaniak">#0098FF</color>
+    <color name="primary">@color/infomaniak</color>
+
     <!-- Primary colors -->
     <color name="pinkMail">@color/pink_mail_primary_light</color>
     <color name="pinkMailInverse">@color/pink_mail_primary_dark</color>

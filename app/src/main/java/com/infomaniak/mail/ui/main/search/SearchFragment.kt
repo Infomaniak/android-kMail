@@ -97,7 +97,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.common.R as RCore
+import com.infomaniak.core.network.R as RCoreNetwork
 
 @AndroidEntryPoint
 class SearchFragment : TwoPaneFragment(), MultiSelectionHost, SwipeActionHost {
@@ -259,7 +260,7 @@ class SearchFragment : TwoPaneFragment(), MultiSelectionHost, SwipeActionHost {
             chipsList.applySideAndBottomSystemInsets(insets, withBottom = false)
             swipeRefreshLayout.applySideAndBottomSystemInsets(insets, withBottom = false)
 
-            val recyclerViewPaddingBottom = resources.getDimensionPixelSize(RCore.dimen.recyclerViewPaddingBottom)
+            val recyclerViewPaddingBottom = resources.getDimensionPixelSize(R.dimen.recyclerViewPaddingBottom)
             mailRecyclerView.updatePaddingRelative(bottom = recyclerViewPaddingBottom + insets.safeArea().bottom)
 
             with(insets.safeArea()) {
@@ -282,7 +283,7 @@ class SearchFragment : TwoPaneFragment(), MultiSelectionHost, SwipeActionHost {
     }
 
     private fun showErrorShareUrl() {
-        showSnackbar(title = if (mainViewModel.hasNetwork) RCore.string.anErrorHasOccurred else RCore.string.noConnection)
+        showSnackbar(title = if (mainViewModel.hasNetwork) RCore.string.anErrorHasOccurred else RCoreNetwork.string.noConnection)
     }
 
     private fun updateSwipeActionsAccordingToSettings() {

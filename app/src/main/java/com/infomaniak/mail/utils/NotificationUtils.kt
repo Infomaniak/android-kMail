@@ -62,7 +62,7 @@ import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.common.R as RCore
 import com.infomaniak.core.notifications.buildNotificationChannel as buildCoreNotificationChannel
 import com.infomaniak.core.notifications.createNotificationChannels as createCoreNotificationChannels
 import com.infomaniak.core.notifications.deleteNotificationChannels as deleteCoreNotificationChannels
