@@ -18,7 +18,15 @@
 package com.infomaniak.mail.utils.extensions
 
 import android.content.Context
+import android.os.Build.VERSION.SDK_INT
+import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.app.LocaleManagerCompat
+import androidx.core.os.LocaleListCompat
+import java.util.Locale
+
+// Keep in sync with androidResources.localeFilters in app/build.gradle.kts.
+private val supportedLanguages = setOf("da", "de", "el", "en", "es", "fi", "fr", "it", "nb", "nl", "pl", "pt", "sv")
 
 fun Context.getCurrentLanguageCode(): String {
     val defaultLanguage = "en"
@@ -33,4 +41,22 @@ fun Context.getCurrentLanguageCode(): String {
     val cleanCode = languageCode?.take(2)?.lowercase() ?: defaultLanguage
 
     return cleanCode
+}
+
+fun AppCompatActivity.setDefaultLocaleIfNeeded() {
+    val systemLocales = LocaleManagerCompat.getSystemLocales(this)
+    val locales = (0 until systemLocales.size()).asSequence().mapNotNull { systemLocales[it] }
+
+    when {
+        !hasSupportedLocale(locales) -> {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.create(Locale.ENGLISH))
+        }
+        SDK_INT < 33 && !AppCompatDelegate.getApplicationLocales().isEmpty -> {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+        }
+    }
+}
+
+internal fun hasSupportedLocale(locales: Sequence<Locale>): Boolean {
+    return locales.any { it.language in supportedLanguages }
 }
