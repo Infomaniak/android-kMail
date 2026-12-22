@@ -25,18 +25,17 @@ import androidx.navigation.fragment.findNavController
 // Keeps the exact contract of the former `com.infomaniak.core.legacy.utils` helpers: the result is written on the previous
 // entry before popping, then delivered once on ON_START or ON_RESUME of the entry that was current at registration time.
 
-fun <T> Fragment.setBackNavigationResult(key: String, value: T) {
+internal fun <T> Fragment.setBackNavigationResult(key: String, value: T) {
     findNavController().apply {
         previousBackStackEntry?.savedStateHandle?.set(key, value)
         popBackStack()
     }
 }
 
-fun <T> Fragment.getBackNavigationResult(key: String, onResult: (result: T) -> Unit) {
+internal fun <T> Fragment.getBackNavigationResult(key: String, onResult: (result: T) -> Unit) {
     val backStackEntry = findNavController().currentBackStackEntry
     val observer = LifecycleEventObserver { _, event ->
-        val lifecycleEventsToHandle = arrayOf(Event.ON_START, Event.ON_RESUME)
-        if (event in lifecycleEventsToHandle && backStackEntry?.savedStateHandle?.contains(key) == true) {
+        if ((event == Event.ON_START || event == Event.ON_RESUME) && backStackEntry?.savedStateHandle?.contains(key) == true) {
             backStackEntry.savedStateHandle.get<T>(key)?.let(onResult)
             backStackEntry.savedStateHandle.remove<T>(key)
         }
