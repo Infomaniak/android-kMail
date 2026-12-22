@@ -98,7 +98,6 @@ import kotlin.math.abs
 import com.google.android.material.R as RMaterial
 import com.infomaniak.core.legacy.R as RCore
 
-// TODO: Do we want to extract features from LoaderAdapter (in Core) and put them here? Same for all adapters in the app?
 class ThreadListAdapter @Inject constructor(
     @ActivityContext context: Context,
     private val localSettings: LocalSettings,
