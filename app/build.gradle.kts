@@ -220,6 +220,7 @@ dependencies {
     implementation(core.infomaniak.core.ui.view)
     implementation(core.infomaniak.core.ui.view.confetti)
     implementation(core.infomaniak.core.ui.view.edgetoedge)
+    implementation(core.infomaniak.core.ui.view.loader)
     implementation(core.infomaniak.core.ui.view.primarypalette)
     implementation(core.infomaniak.core.webview)
     implementation(libs.realm.models)
