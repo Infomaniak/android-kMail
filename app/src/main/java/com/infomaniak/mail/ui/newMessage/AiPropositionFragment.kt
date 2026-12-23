@@ -78,7 +78,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import splitties.experimental.ExperimentalSplittiesApi
 import javax.inject.Inject
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.common.R as RCore
 
 @AndroidEntryPoint
 class AiPropositionFragment : Fragment() {

@@ -120,6 +120,7 @@
     <string name="buttonAccept">Acceptera</string>
     <string name="buttonAccountDelete">Ta bort konto</string>
     <string name="buttonAccountSwitch">Byt konto</string>
+    <string name="buttonActivate">Aktivera</string>
     <string name="buttonAddAccount">Lägg till ett konto</string>
     <string name="buttonAddEmailAddress">Lägg till en e-postadress</string>
     <string name="buttonAttachMailbox">Lägg till denna e-postadress</string>
@@ -309,6 +310,7 @@
     <string name="errorEmojiReactionMessageInReplyToNotValid">Du kan inte reagera på detta e-postmeddelande</string>
     <string name="errorEmojiReactionRecipientNotAllowed">Endast mottagare och avsändare kan reagera på detta e-postmeddelande</string>
     <string name="errorFileNameTooLong">Filnamnet är för långt</string>
+    <string name="errorFileNotFound">Ett fel inträffade när filen öppnades</string>
     <string name="errorFolderDoesNotExist">Mappen existerar inte</string>
     <string name="errorGetCredentials">Kunde inte hämta inloggningsuppgifter</string>
     <string name="errorInvalidAttachment">Ogiltig bilaga</string>
@@ -326,6 +328,7 @@
     <string name="errorNewFolderAlreadyExists">Mappen finns redan</string>
     <string name="errorNewFolderInvalidCharacter">Mappnamnet innehåller ogiltiga tecken</string>
     <string name="errorNewFolderNameTooLong">Mappnamnet får inte överstiga 255 tecken</string>
+    <string name="errorNoSupportingAppFound">Ingen installerad applikation stöder denna fil</string>
     <string name="errorRefusedRecipients">Servern vägrar alla mottagare</string>
     <string name="errorRefusedSender">Servern vägrar avsändaren</string>
     <string name="errorScheduleDelayTooShort">Du kan inte schemalägga ett e-postmeddelande mindre än %d minuter framåt i tiden</string>
@@ -459,6 +462,7 @@
     <string name="onBoardingTitle2">Spara tid med svepåtgärder</string>
     <string name="onBoardingTitle3">Tryck på ett meddelande i några sekunder för att markera flera meddelanden</string>
     <string name="onBoardingTitle4">Kom igång!</string>
+    <string name="openWith">Öppna med</string>
     <string name="organizationName">Organisation: %s</string>
     <string name="otherOrganisation">Annan</string>
     <string name="pickerNoSelection">Inget val</string>
@@ -714,6 +718,7 @@
     <string name="unknownRecipientTitle">(okänd)</string>
     <string name="unknownTag">Okänd</string>
     <string name="unsubscribeButtonTitle">Avregistrera</string>
+    <string name="updateReadyTitle">Uppdatering klar</string>
     <string name="urlEntryTitle">Skapa en hyperlänk</string>
     <string name="urlPlaceholder">URL</string>
     <string name="urlUserReportAndroid">https://feedback.userreport.com/dbf02b8c-36f7-4388-839c-a2b6a3029704/</string>

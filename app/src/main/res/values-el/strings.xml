@@ -120,6 +120,7 @@
     <string name="buttonAccept">Αποδοχή</string>
     <string name="buttonAccountDelete">Διαγραφή λογαριασμού</string>
     <string name="buttonAccountSwitch">Αλλαγή λογαριασμού</string>
+    <string name="buttonActivate">Ενεργοποίηση</string>
     <string name="buttonAddAccount">Προσθήκη λογαριασμού</string>
     <string name="buttonAddEmailAddress">Προσθήκη διεύθυνσης e-mail</string>
     <string name="buttonAttachMailbox">Προσθήκη αυτής της διεύθυνσης e-mail</string>
@@ -309,6 +310,7 @@
     <string name="errorEmojiReactionMessageInReplyToNotValid">Δεν μπορείτε να αντιδράσετε σε αυτό το email</string>
     <string name="errorEmojiReactionRecipientNotAllowed">Μόνο οι παραλήπτες και οι αποστολείς μπορούν να αντιδράσουν σε αυτό το email</string>
     <string name="errorFileNameTooLong">Το όνομα αρχείου είναι πολύ μεγάλο</string>
+    <string name="errorFileNotFound">Παρουσιάστηκε σφάλμα κατά το άνοιγμα του αρχείου</string>
     <string name="errorFolderDoesNotExist">Ο φάκελος δεν υπάρχει</string>
     <string name="errorGetCredentials">Δεν ήταν δυνατή η λήψη των στοιχείων σύνδεσης</string>
     <string name="errorInvalidAttachment">Μη έγκυρο συνημμένο</string>
@@ -326,6 +328,7 @@
     <string name="errorNewFolderAlreadyExists">Ο φάκελος υπάρχει ήδη</string>
     <string name="errorNewFolderInvalidCharacter">Το όνομα φακέλου περιέχει μη έγκυρους χαρακτήρες</string>
     <string name="errorNewFolderNameTooLong">Το όνομα φακέλου δεν πρέπει να υπερβαίνει τους 255 χαρακτήρες</string>
+    <string name="errorNoSupportingAppFound">Το αρχείο δεν υποστηρίζεται από καμία εγκατεστημένη εφαρμογή</string>
     <string name="errorRefusedRecipients">Ο διακομιστής απορρίπτει όλους τους παραλήπτες</string>
     <string name="errorRefusedSender">Ο διακομιστής απορρίπτει τον αποστολέα</string>
     <string name="errorScheduleDelayTooShort">Δεν μπορείτε να προγραμματίσετε email σε λιγότερο από %d λεπτά</string>
@@ -459,6 +462,7 @@
     <string name="onBoardingTitle2">Εξοικονομήστε χρόνο με ενέργειες σάρωσης</string>
     <string name="onBoardingTitle3">Πατήστε ένα μήνυμα για λίγα δευτερόλεπτα για να επιλέξετε πολλά μηνύματα</string>
     <string name="onBoardingTitle4">Ξεκινήστε!</string>
+    <string name="openWith">Άνοιγμα με</string>
     <string name="organizationName">Οργάνωση: %s</string>
     <string name="otherOrganisation">Άλλο</string>
     <string name="pickerNoSelection">Καμία επιλογή</string>
@@ -714,6 +718,7 @@
     <string name="unknownRecipientTitle">(άγνωστο)</string>
     <string name="unknownTag">Άγνωστο</string>
     <string name="unsubscribeButtonTitle">Κατάργηση εγγραφής</string>
+    <string name="updateReadyTitle">Ενημέρωση έτοιμη</string>
     <string name="urlEntryTitle">Δημιουργία υπερσύνδεσμου</string>
     <string name="urlPlaceholder">URL</string>
     <string name="urlUserReportAndroid">https://feedback.userreport.com/dbf02b8c-36f7-4388-839c-a2b6a3029704/</string>

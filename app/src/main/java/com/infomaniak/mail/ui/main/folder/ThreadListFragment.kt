@@ -132,7 +132,10 @@ import java.util.Date
 import javax.inject.Inject
 import kotlin.math.abs
 import com.infomaniak.mail.ui.bottomSheetDialogs.AccountBottomSheetDialogArgs
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.common.R as RCore
+import com.infomaniak.core.inappupdate.R as RCoreInAppUpdate
+import com.infomaniak.core.network.R as RCoreNetwork
+import com.infomaniak.core.ui.view.R as RCoreUiView
 
 @AndroidEntryPoint
 class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectionHost, SwipeActionHost {
@@ -273,10 +276,10 @@ class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectio
             appBarLayout.applyStatusBarInsets(insets)
             swipeRefreshLayout.applySideAndBottomSystemInsets(insets, withBottom = false)
 
-            val recyclerViewPaddingBottom = resources.getDimensionPixelSize(RCore.dimen.recyclerViewPaddingBottom)
+            val recyclerViewPaddingBottom = resources.getDimensionPixelSize(R.dimen.recyclerViewPaddingBottom)
             threadsList.updatePaddingRelative(bottom = recyclerViewPaddingBottom + insets.safeArea().bottom)
 
-            val marginStandardSize = resources.getDimensionPixelSize(RCore.dimen.marginStandard)
+            val marginStandardSize = resources.getDimensionPixelSize(RCoreUiView.dimen.marginStandard)
             with(insets.safeArea()) {
                 newMessageFab.setMargins(bottom = marginStandardSize + bottom, right = marginStandardSize + right)
             }
@@ -373,7 +376,7 @@ class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectio
     }
 
     private fun setupDensityDependentUi() = with(binding) {
-        val paddingTop = resources.getDimension(RCore.dimen.marginStandardMedium).toInt()
+        val paddingTop = resources.getDimension(RCoreUiView.dimen.marginStandardMedium).toInt()
         threadsList.setPaddingRelative(top = if (localSettings.threadDensity == COMPACT) paddingTop else 0)
     }
 
@@ -764,7 +767,7 @@ class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectio
                 title = getString(R.string.displayMailIssueTitle),
                 description = getString(R.string.displayMailIssueDescription),
                 displayLoader = false,
-                positiveButtonText = RCore.string.buttonUpdate,
+                positiveButtonText = RCoreInAppUpdate.string.buttonUpdate,
                 negativeButtonText = RCore.string.buttonLater,
                 onPositiveButtonClicked = { requireContext().goToAppStore(WEBVIEW_PACKAGE_NAME) },
                 onNegativeButtonClicked = {
@@ -969,7 +972,7 @@ class ThreadListFragment : TwoPaneFragment(), PickerEmojiObserver, MultiSelectio
     }
 
     private fun showErrorShareUrl() {
-        showSnackbar(title = if (mainViewModel.hasNetwork) RCore.string.anErrorHasOccurred else RCore.string.noConnection)
+        showSnackbar(title = if (mainViewModel.hasNetwork) RCore.string.anErrorHasOccurred else RCoreNetwork.string.noConnection)
     }
 
     private enum class EmptyState(

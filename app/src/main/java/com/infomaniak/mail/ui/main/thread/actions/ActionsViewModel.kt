@@ -64,7 +64,7 @@ import kotlinx.coroutines.launch
 import java.util.Date
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.common.R as RCore
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel

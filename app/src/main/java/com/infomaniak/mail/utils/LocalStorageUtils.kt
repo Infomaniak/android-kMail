@@ -38,7 +38,6 @@ import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
-import com.infomaniak.core.legacy.R as RCore
 
 object LocalStorageUtils {
 
@@ -172,7 +171,7 @@ object LocalStorageUtils {
             }
 
             val isNameLong = exception.message?.contains(NAME_TOO_LONG_EXCEPTION) == true
-            val snackbarMessageId = if (isNameLong) R.string.errorFileNameTooLong else RCore.string.errorFileNotFound
+            val snackbarMessageId = if (isNameLong) R.string.errorFileNameTooLong else R.string.errorFileNotFound
 
             snackbarManager.postValue(context.getString(snackbarMessageId))
 

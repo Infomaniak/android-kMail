@@ -120,6 +120,7 @@
     <string name="buttonAccept">Acepte</string>
     <string name="buttonAccountDelete">Eliminar cuenta</string>
     <string name="buttonAccountSwitch">Cambiar de cuenta</string>
+    <string name="buttonActivate">Activar</string>
     <string name="buttonAddAccount">Añadir una cuenta</string>
     <string name="buttonAddEmailAddress">Añadir una dirección de correo electrónico</string>
     <string name="buttonAttachMailbox">Añadir dirección de correo electrónico</string>
@@ -309,6 +310,7 @@
     <string name="errorEmojiReactionMessageInReplyToNotValid">No puedes reaccionar a este correo</string>
     <string name="errorEmojiReactionRecipientNotAllowed">Solo los destinatarios y remitentes pueden reaccionar a este correo</string>
     <string name="errorFileNameTooLong">Nombre de archivo demasiado largo</string>
+    <string name="errorFileNotFound">Se ha producido un error al abrir este archivo</string>
     <string name="errorFolderDoesNotExist">La carpeta no existe</string>
     <string name="errorGetCredentials">No se han podido obtener las credenciales</string>
     <string name="errorInvalidAttachment">El adjunto no es válido</string>
@@ -326,6 +328,7 @@
     <string name="errorNewFolderAlreadyExists">La carpeta ya existe</string>
     <string name="errorNewFolderInvalidCharacter">El nombre de la carpeta contiene caracteres no válidos</string>
     <string name="errorNewFolderNameTooLong">El nombre de la carpeta no debe superar los 255 caracteres</string>
+    <string name="errorNoSupportingAppFound">No hay ninguna aplicación instalada compatible con este archivo</string>
     <string name="errorRefusedRecipients">El servidor rechaza todos los destinatarios</string>
     <string name="errorRefusedSender">El servidor rechaza el remitente</string>
     <string name="errorScheduleDelayTooShort">No puedes programar un correo electrónico para dentro de menos de %d minutos</string>
@@ -459,6 +462,7 @@
     <string name="onBoardingTitle2">Ahorre tiempo con las acciones de deslizamiento</string>
     <string name="onBoardingTitle3">Pulse un mensaje durante unos segundos para seleccionar varios mensajes</string>
     <string name="onBoardingTitle4">¡Póngase en marcha!</string>
+    <string name="openWith">Abrir con</string>
     <string name="organizationName">Organización: %s</string>
     <string name="otherOrganisation">Otros</string>
     <string name="pickerNoSelection">Sin selección</string>
@@ -714,6 +718,7 @@
     <string name="unknownRecipientTitle">(desconocido)</string>
     <string name="unknownTag">Desconocido</string>
     <string name="unsubscribeButtonTitle">Cancelar suscripción</string>
+    <string name="updateReadyTitle">Actualización lista</string>
     <string name="urlEntryTitle">Crear un hiperenlace</string>
     <string name="urlPlaceholder">URL</string>
     <string name="urlUserReportAndroid">https://feedback.userreport.com/f0daec0a-6950-4891-a064-7d040bdce127/</string>

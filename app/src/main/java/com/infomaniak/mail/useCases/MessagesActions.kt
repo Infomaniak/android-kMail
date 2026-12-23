@@ -52,7 +52,7 @@ import com.infomaniak.mail.utils.extensions.getUids
 import kotlinx.coroutines.coroutineScope
 import java.util.Date
 import javax.inject.Inject
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.common.R as RCore
 
 class MessagesActions @Inject constructor(
     private val folderController: FolderController,

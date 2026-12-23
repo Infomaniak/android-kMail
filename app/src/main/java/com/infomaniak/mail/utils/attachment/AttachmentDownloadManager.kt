@@ -21,7 +21,6 @@ import androidx.annotation.StringRes
 import com.infomaniak.core.common.cancellable
 import com.infomaniak.core.common.dynamicLazyMapOfSharedFlow
 import com.infomaniak.core.common.flowForKey
-import com.infomaniak.core.legacy.R
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.mailbox.Mailbox
@@ -46,6 +45,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.minutes
+import com.infomaniak.core.common.R as RCore
+import com.infomaniak.core.network.R as RCoreNetwork
 
 @ActivityScoped
 class AttachmentDownloadManager @Inject constructor(
@@ -117,7 +118,7 @@ class AttachmentDownloadManager @Inject constructor(
     }
 
     @StringRes
-    private fun downloadErrorRes() = if (networkManager.hasNetwork) R.string.anErrorHasOccurred else R.string.noConnection
+    private fun downloadErrorRes() = if (networkManager.hasNetwork) RCore.string.anErrorHasOccurred else RCoreNetwork.string.noConnection
 
     private sealed interface DownloadState {
         data object Downloading : DownloadState

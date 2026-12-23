@@ -120,6 +120,7 @@
     <string name="buttonAccept">Accepter</string>
     <string name="buttonAccountDelete">Slet konto</string>
     <string name="buttonAccountSwitch">Skift konto</string>
+    <string name="buttonActivate">Aktiver</string>
     <string name="buttonAddAccount">Tilføj en konto</string>
     <string name="buttonAddEmailAddress">Tilføj en e-mailadresse</string>
     <string name="buttonAttachMailbox">Tilføj denne e-mailadresse</string>
@@ -309,6 +310,7 @@
     <string name="errorEmojiReactionMessageInReplyToNotValid">Du kan ikke reagere på denne e-mail</string>
     <string name="errorEmojiReactionRecipientNotAllowed">Kun modtagere og afsendere kan reagere på denne e-mail</string>
     <string name="errorFileNameTooLong">Filnavn for langt</string>
+    <string name="errorFileNotFound">Der opstod en fejl ved åbning af filen</string>
     <string name="errorFolderDoesNotExist">Mappen eksisterer ikke</string>
     <string name="errorGetCredentials">Kunne ikke få legitimationsoplysninger</string>
     <string name="errorInvalidAttachment">Ugyldig vedhæftning</string>
@@ -326,6 +328,7 @@
     <string name="errorNewFolderAlreadyExists">Mappen findes allerede</string>
     <string name="errorNewFolderInvalidCharacter">Mappenavnet indeholder ugyldige tegn</string>
     <string name="errorNewFolderNameTooLong">Mappenavnet må ikke overstige 255 tegn</string>
+    <string name="errorNoSupportingAppFound">Ingen installeret applikation understøtter denne fil</string>
     <string name="errorRefusedRecipients">Serveren afviser alle modtagere</string>
     <string name="errorRefusedSender">Serveren afviser afsenderen</string>
     <string name="errorScheduleDelayTooShort">Du kan ikke planlægge en e-mail mindre end %d minutter frem i tiden</string>
@@ -459,6 +462,7 @@
     <string name="onBoardingTitle2">Spar tid med swipe-handlinger</string>
     <string name="onBoardingTitle3">Tryk på en besked i et par sekunder for at vælge flere beskeder</string>
     <string name="onBoardingTitle4">Kom i gang!</string>
+    <string name="openWith">Åben med</string>
     <string name="organizationName">Organisation: %s</string>
     <string name="otherOrganisation">Anden</string>
     <string name="pickerNoSelection">Intet valgt</string>
@@ -714,6 +718,7 @@
     <string name="unknownRecipientTitle">(ukendt)</string>
     <string name="unknownTag">Ukendt</string>
     <string name="unsubscribeButtonTitle">Afmeld</string>
+    <string name="updateReadyTitle">Opdatering klar</string>
     <string name="urlEntryTitle">Opret et hyperlink</string>
     <string name="urlPlaceholder">URL</string>
     <string name="urlUserReportAndroid">https://feedback.userreport.com/dbf02b8c-36f7-4388-839c-a2b6a3029704/</string>

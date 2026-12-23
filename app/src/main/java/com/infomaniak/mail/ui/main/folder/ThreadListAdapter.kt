@@ -96,7 +96,7 @@ import splitties.init.appCtx
 import javax.inject.Inject
 import kotlin.math.abs
 import com.google.android.material.R as RMaterial
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.ui.view.R as RCore
 
 class ThreadListAdapter @Inject constructor(
     @ActivityContext context: Context,

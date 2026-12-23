@@ -40,7 +40,7 @@ import com.infomaniak.mail.workers.DraftsActionsWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.network.R as RCore
 
 @HiltViewModel
 class EmojiReactionsViewModel @Inject constructor(

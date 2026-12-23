@@ -33,7 +33,7 @@ import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.Attachable
 import com.infomaniak.mail.data.models.extensions.getFileTypeFromMimeType
 import com.infomaniak.mail.databinding.ViewAttachmentDetailsBinding
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.ui.view.R as RCore
 
 class AttachmentDetailsView @JvmOverloads constructor(
     context: Context,

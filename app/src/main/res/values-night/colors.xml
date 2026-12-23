@@ -17,6 +17,10 @@
   -->
 <resources>
 
+    <color name="appBar">#2D2E30</color>
+    <color name="background">#131415</color>
+    <color name="divider">#222324</color>
+
     <!-- Primary colors -->
     <color name="pinkMail">@color/pink_mail_primary_dark</color>
     <color name="pinkMailInverse">@color/pink_mail_primary_light</color>
