@@ -77,6 +77,7 @@ class HtmlFormatter(private val html: String) {
             injectMetaViewPort()
             injectScript()
         }
+        blockExternalStylesheets()
 
         printData?.let { MessageBodyUtils.addPrintHeader(it.context, it.message, this) }
 

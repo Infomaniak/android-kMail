@@ -124,6 +124,7 @@ import com.infomaniak.mail.utils.SentryDebug
 import com.infomaniak.mail.utils.SignatureUtils
 import com.infomaniak.mail.utils.WebViewUtils.Companion.evaluateJs
 import com.infomaniak.mail.utils.WebViewUtils.Companion.setupNewMessageWebViewSettings
+import com.infomaniak.mail.utils.blockExternalStylesheets
 import com.infomaniak.mail.utils.extensions.applySideAndBottomSystemInsets
 import com.infomaniak.mail.utils.extensions.applyStatusBarInsets
 import com.infomaniak.mail.utils.extensions.applyWindowInsetsListener
@@ -495,6 +496,7 @@ class NewMessageFragment : Fragment() {
     }
 
     private fun initEditorUi() = with(binding) {
+        editorWebView.blockExternalStylesheets()
         editorWebView.settings.setupNewMessageWebViewSettings()
         editorWebView.initEditorWebviewBridge(
             onInlineImagesDeleted = newMessageViewModel::deleteInlineAttachments,

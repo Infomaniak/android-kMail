@@ -77,6 +77,40 @@ class MessageDisplayWebViewClientTest {
         assertEquals("\"static,static,static\"", evaluate(html, script))
     }
 
+    @Test
+    fun positioningIsStrippedFromRulesNestedInGroupingRules() {
+        val style = """
+            @media (min-width: 0) { #media { position: absolute; } }
+            @supports (display: block) { @media (min-width: 0) { #nested { position: fixed; } } }
+        """.trimIndent()
+        val html = with(HtmlFormatter("""<style>$style</style><div id="media">media</div><div id="nested">nested</div>""")) {
+            registerScript(context.getFixStyleScript())
+            inject()
+        }
+
+        val script = listOf("media", "nested").joinToString(prefix = "[", postfix = "].join()") {
+            "getComputedStyle(document.getElementById('$it')).position"
+        }
+
+        assertEquals("\"static,static\"", evaluate(html, script))
+    }
+
+    @Test
+    fun importedStylesheetsAreBlockedButInlineStylesStillApply() {
+        val style = """@import url("data:text/css,%23imported{position:fixed}"); #inline { color: rgb(1, 2, 3); }"""
+        val html = with(HtmlFormatter("""<style>$style</style><div id="imported">imported</div><div id="inline">inline</div>""")) {
+            registerScript(context.getFixStyleScript())
+            inject()
+        }
+
+        val script = """
+            [getComputedStyle(document.getElementById('imported')).position,
+            getComputedStyle(document.getElementById('inline')).color].join('|')
+        """.trimIndent()
+
+        assertEquals("\"static|rgb(1, 2, 3)\"", evaluate(html, script))
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun evaluate(html: String, script: String): String {
         val latch = CountDownLatch(1)

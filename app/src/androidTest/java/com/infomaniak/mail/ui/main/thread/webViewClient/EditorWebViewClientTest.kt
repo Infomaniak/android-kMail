@@ -22,11 +22,14 @@ import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.infomaniak.lib.richhtmleditor.RichHtmlEditorWebView
 import com.infomaniak.mail.data.api.ApiRepository
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.utils.AccountUtils
 import com.infomaniak.mail.utils.LocalStorageUtils
+import com.infomaniak.mail.utils.WebViewUtils.Companion.evaluateJs
+import com.infomaniak.mail.utils.blockExternalStylesheets
 import com.infomaniak.mail.utils.extensions.initEditorWebviewClient
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -35,6 +38,10 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
@@ -46,6 +53,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 @RunWith(AndroidJUnit4::class)
 class EditorWebViewClientTest {
@@ -144,6 +153,34 @@ class EditorWebViewClientTest {
         client.updateAttachments(emptyList())
 
         assertEquals("", readCid(client, attachment.contentId!!))
+    }
+
+    @Test
+    fun importedStylesheetsOfQuotedHtmlAreBlocked() = runBlocking(Dispatchers.Main) {
+        val editor = RichHtmlEditorWebView(InstrumentationRegistry.getInstrumentation().targetContext)
+        editor.blockExternalStylesheets()
+        editor.initEditorWebviewClient(emptyList(), shouldLoadDistantResources = false)
+
+        // Reports the position once the style's @import settles, whether it loads or gets blocked.
+        val reportPosition = "window.importedPosition = getComputedStyle(document.getElementById('imported')).position"
+        editor.setHtml(
+            """
+            <style onload="$reportPosition" onerror="$reportPosition">@import url("data:text/css,%23imported{position:fixed}");</style>
+            <div id="imported">imported</div>
+            """.trimIndent()
+        )
+
+        val position = withTimeout(10.seconds) {
+            var position = "null"
+            while (position == "null") {
+                delay(100.milliseconds)
+                position = editor.evaluateJs("window.importedPosition")
+            }
+            position
+        }
+        editor.destroy()
+
+        assertEquals("\"static\"", position)
     }
 
     private fun cachedAttachment(cid: String, fileName: String): Attachment {

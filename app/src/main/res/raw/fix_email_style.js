@@ -54,19 +54,22 @@ function removeFromStylesheets(properties) {
     }
 }
 
-function removePropertiesForAllCSSRules(properties, styleSheet) {
-    for (let j = 0; j < styleSheet.cssRules.length; j++) {
-        for (const property of properties) {
-            if (!styleSheet.cssRules[j].style) { continue; }
-
-            const propertyValue = styleSheet.cssRules[j].style[property.name];
-            if (shouldRemovePropertyForGivenValue(property, propertyValue)) {
-                const removedValue = styleSheet.cssRules[j].style?.removeProperty(property.name);
-                if (removedValue) {
-                    console.info(`[FIX_EMAIL_STYLE] Remove property ${property.name} from style tag.`);
+// `ruleContainer` is a stylesheet or a grouping rule (@media, @supports, nested rules…) holding its own `cssRules`
+function removePropertiesForAllCSSRules(properties, ruleContainer) {
+    for (const rule of ruleContainer.cssRules) {
+        if (rule.style) {
+            for (const property of properties) {
+                const propertyValue = rule.style[property.name];
+                if (shouldRemovePropertyForGivenValue(property, propertyValue)) {
+                    const removedValue = rule.style.removeProperty(property.name);
+                    if (removedValue) {
+                        console.info(`[FIX_EMAIL_STYLE] Remove property ${property.name} from style tag.`);
+                    }
                 }
             }
         }
+
+        if (rule.cssRules) removePropertiesForAllCSSRules(properties, rule);
     }
 }
 
