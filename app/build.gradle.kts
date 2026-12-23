@@ -225,7 +225,6 @@ dependencies {
     implementation(core.infomaniak.core.webview)
     implementation(libs.realm.models)
 
-    implementation(project(":Core:Legacy"))
     implementation(project(":EmojiComponents"))
     implementation(project(":HtmlCleaner"))
 

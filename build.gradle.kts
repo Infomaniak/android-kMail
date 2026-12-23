@@ -9,7 +9,6 @@ buildscript {
         set("appCompileSdkMinor", 2)
         set("appTargetSdk", 36)
         set("appMinSdk", 27)
-        set("legacyMinSdk", 27) // Duplicated from `Core/Legacy/build.gradle` : `legacyMinSdk = 27`
         set("javaVersion", JavaVersion.VERSION_17)
     }
 }
