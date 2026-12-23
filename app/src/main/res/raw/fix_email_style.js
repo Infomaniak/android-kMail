@@ -18,7 +18,7 @@
 
  function removeAllProperties() {
     const properties = [
-        { name: 'position', values: ['absolute'] },
+        { name: 'position', values: ['relative', 'absolute', 'fixed', 'sticky'] },
         // { name: '-webkit-text-size-adjust', values: [] } // For iOS only, because they're based on webkit
         // { name: 'height', values: ['100%'] }
     ];
@@ -32,7 +32,7 @@ function removeCSSProperty(properties) {
 
 function removeFromInlineStyle(properties) {
     for (const property of properties) {
-        const elementsWithInlineStyle = document.querySelectorAll(`[style*=${property.name}]`);
+        const elementsWithInlineStyle = document.querySelectorAll(`[style*="${property.name}" i]`);
         for (const element of elementsWithInlineStyle) {
             const propertyValue = element.style[property.name];
             if (shouldRemovePropertyForGivenValue(property, propertyValue)) {
