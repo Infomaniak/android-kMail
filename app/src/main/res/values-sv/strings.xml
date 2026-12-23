@@ -179,7 +179,6 @@
     <string name="commercialFolder">Kampanjer</string>
     <string name="composeMailboxCurrentTitle">Skicka ett meddelande med adressen:</string>
     <string name="confirmationToBlockAnExpeditorText">Alla framtida meddelanden från %s kommer att flyttas till skräppostmappen.</string>
-    <string name="connect">Logga in</string>
     <string name="contactActionAddToContacts">Lägg till i kontakter</string>
     <string name="contactActionCopyEmailAddress">Kopiera e-postadress</string>
     <string name="contactActionWriteEmail">Skriv ett e-postmeddelande</string>

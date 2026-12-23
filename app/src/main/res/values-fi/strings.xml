@@ -179,7 +179,6 @@
     <string name="commercialFolder">Tarjoukset</string>
     <string name="composeMailboxCurrentTitle">Lähetä viesti osoitteella:</string>
     <string name="confirmationToBlockAnExpeditorText">Kaikki tulevat viestit lähettäjältä %s siirretään roskapostikansioon.</string>
-    <string name="connect">Kirjaudu sisään</string>
     <string name="contactActionAddToContacts">Lisää yhteystietoihin</string>
     <string name="contactActionCopyEmailAddress">Kopioi sähköpostiosoite</string>
     <string name="contactActionWriteEmail">Kirjoita sähköposti</string>

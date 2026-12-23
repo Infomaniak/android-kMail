@@ -67,6 +67,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import splitties.experimental.ExperimentalSplittiesApi
 import javax.inject.Inject
 import com.infomaniak.core.auth.utils.LoginUtils as CoreLoginUtils
+import com.infomaniak.core.common.R as RCore
 
 @OptIn(ExperimentalSerializationApi::class)
 @AndroidEntryPoint
@@ -105,7 +106,7 @@ class LoginFragment : Fragment() {
     private var isSignUpButtonLoading by mutableStateOf(false)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        connectButtonText = getString(R.string.connect)
+        connectButtonText = getString(RCore.string.buttonLogin)
         return FragmentLoginBinding.inflate(inflater, container, false).also { binding = it }.root
     }
 

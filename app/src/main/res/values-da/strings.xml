@@ -179,7 +179,6 @@
     <string name="commercialFolder">Tilbud</string>
     <string name="composeMailboxCurrentTitle">Send en besked med adressen:</string>
     <string name="confirmationToBlockAnExpeditorText">Alle fremtidige beskeder fra %s vil blive flyttet til mappen Uønsket post.</string>
-    <string name="connect">Log ind</string>
     <string name="contactActionAddToContacts">Tilføj til kontakter</string>
     <string name="contactActionCopyEmailAddress">Kopiér e-mailadresse</string>
     <string name="contactActionWriteEmail">Skriv en e-mail</string>

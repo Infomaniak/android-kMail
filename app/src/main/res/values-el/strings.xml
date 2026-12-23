@@ -179,7 +179,6 @@
     <string name="commercialFolder">Προσφορές</string>
     <string name="composeMailboxCurrentTitle">Αποστολή μηνύματος με τη διεύθυνση:</string>
     <string name="confirmationToBlockAnExpeditorText">Όλα τα μελλοντικά μηνύματα από %s θα μετακινηθούν στον φάκελο Ανεπιθύμητη αλληλογραφία.</string>
-    <string name="connect">Σύνδεση</string>
     <string name="contactActionAddToContacts">Προσθήκη στις επαφές</string>
     <string name="contactActionCopyEmailAddress">Αντιγραφή διεύθυνσης e-mail</string>
     <string name="contactActionWriteEmail">Συγγραφή e-mail</string>

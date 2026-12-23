@@ -185,7 +185,6 @@
     <string name="commercialFolder">Promocje</string>
     <string name="composeMailboxCurrentTitle">Wyślij wiadomość z adresu:</string>
     <string name="confirmationToBlockAnExpeditorText">Wszystkie przyszłe wiadomości od %s zostaną przeniesione do folderu Spam.</string>
-    <string name="connect">Zaloguj się</string>
     <string name="contactActionAddToContacts">Dodaj do kontaktów</string>
     <string name="contactActionCopyEmailAddress">Kopiuj adres e-mail</string>
     <string name="contactActionWriteEmail">Napisz e-mail</string>

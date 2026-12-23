@@ -179,7 +179,6 @@
     <string name="commercialFolder">Promozioni</string>
     <string name="composeMailboxCurrentTitle">Invia un messaggio con l’indirizzo:</string>
     <string name="confirmationToBlockAnExpeditorText">Tutti i futuri messaggi di %s saranno spostati nella cartella della posta indesiderata.</string>
-    <string name="connect">Accesso</string>
     <string name="contactActionAddToContacts">Aggiungi ai contatti</string>
     <string name="contactActionCopyEmailAddress">Copia l’indirizzo e-mail</string>
     <string name="contactActionWriteEmail">Scrivi un’e-mail</string>

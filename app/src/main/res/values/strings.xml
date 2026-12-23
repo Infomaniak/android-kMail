@@ -183,7 +183,6 @@
     <string name="commercialFolder">Promotions</string>
     <string name="composeMailboxCurrentTitle">Send a message with the address:</string>
     <string name="confirmationToBlockAnExpeditorText">All future messages from %s will be moved to the Junk Mail folder.</string>
-    <string name="connect">Login</string>
     <string name="contactActionAddToContacts">Add to contacts</string>
     <string name="contactActionCopyEmailAddress">Copy email address</string>
     <string name="contactActionWriteEmail">Write an email</string>

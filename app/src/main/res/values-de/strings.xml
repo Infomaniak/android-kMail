@@ -179,7 +179,6 @@
     <string name="commercialFolder">Werbeaktionen</string>
     <string name="composeMailboxCurrentTitle">Senden Sie eine Nachricht mit der Adresse:</string>
     <string name="confirmationToBlockAnExpeditorText">Alle zukünftigen Nachrichten von %s werden in den Junk-Mail-Ordner verschoben.</string>
-    <string name="connect">Anmeldung</string>
     <string name="contactActionAddToContacts">Zu Kontakten hinzufügen</string>
     <string name="contactActionCopyEmailAddress">E-Mail Adresse kopieren</string>
     <string name="contactActionWriteEmail">Schreiben Sie eine E-Mail</string>
