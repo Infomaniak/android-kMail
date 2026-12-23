@@ -21,6 +21,7 @@
     <string name="accentColorSystemTitle">Couleur du système</string>
     <string name="acknowledgementMessage">L’expéditeur a demandé une confirmation de lecture.</string>
     <string name="acknowledgementMessageSent">Une confirmation de lecture a été envoyée à l’expéditeur.</string>
+    <string name="actionAddSubfolder">Ajouter un sous-dossier</string>
     <string name="actionArchive">Archiver</string>
     <string name="actionBlockSender">Bloquer l’expéditeur</string>
     <string name="actionCancelSnooze">Annuler la mise en attente</string>
@@ -36,7 +37,6 @@
     <string name="actionPhishing">Signaler comme hameçonnage</string>
     <string name="actionPrint">Imprimer</string>
     <string name="actionRename">Renommer</string>
-    <string name="actionAddSubfolder">Ajouter un sous-dossier</string>
     <string name="actionReply">Répondre</string>
     <string name="actionReplyAll">Répondre à tous</string>
     <string name="actionReportDisplayProblem">Signaler un problème d’affichage</string>
@@ -246,6 +246,10 @@
     <string name="draftPrefix">(Brouillon)</string>
     <string name="editSendDescription">Ce message sera déplacé dans vos brouillons pour être envoyé quand vous le souhaitez.</string>
     <string name="editSendTitle">Modifier l’envoi</string>
+    <string name="emailTemplateNoTitle">Sans titre</string>
+    <string name="emailTemplatesEmptyDescription">Créez un modèle dans le webmail et il apparaîtra ici.</string>
+    <string name="emailTemplatesEmptyTitle">Aucun modèle pour le moment</string>
+    <string name="emailTemplatesTitle">Modèles d’e-mail</string>
     <string name="emailWithoutSubjectDescription">Vous êtes sur le point d’envoyer un message sans objet. Voulez-vous continuer ?</string>
     <string name="emailWithoutSubjectTitle">Objet vide</string>
     <string name="emptyStateFolderDescription">Il n’y a rien à voir par ici.</string>
@@ -407,6 +411,7 @@
     <string name="messageTranslatedTitle">Traduit en %s</string>
     <string name="mondayAfternoon">Lundi après-midi</string>
     <string name="mondayMorning">Lundi matin</string>
+    <string name="moreOptionsButtonContentDescription">Plus d’options</string>
     <string name="moveInSpamButton">Déplacer dans Spam</string>
     <string name="moveSearchFieldPlaceholder">Rechercher un dossier</string>
     <plurals name="multipleSelectionCount">
@@ -505,6 +510,7 @@
     <string name="selectTimeDialogTitle">Sélectionner l’heure</string>
     <string name="send">Envoyer</string>
     <string name="sendConfirmationAction">Envoyer la confirmation</string>
+    <string name="sendOptions">Options d’envoi</string>
     <string name="sentFolder">Messages envoyés</string>
     <string name="serverUnavailable">Serveurs indisponibles</string>
     <string name="settingsAccentColor">Couleur d’accentuation</string>

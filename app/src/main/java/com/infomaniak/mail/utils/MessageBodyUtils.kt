@@ -43,6 +43,8 @@ object MessageBodyUtils {
     const val INFOMANIAK_FORWARD_QUOTE_HTML_CLASS_NAME = "forwardContentMessage"
     // This ID is used for finding the signature to replace it. REMOVE before sending the email.
     const val EDITOR_LOCAL_SIGNATURE_ID = "ikEditorLocalSignature"
+    // This class marks where to insert an email template in the editor. REMOVE before saving/sending the draft.
+    const val TEMPLATE_PLACEHOLDER_HTML_CLASS_NAME = "ik-template-placeholder"
 
     private const val QUOTE_DETECTION_TIMEOUT = 1_500L
 

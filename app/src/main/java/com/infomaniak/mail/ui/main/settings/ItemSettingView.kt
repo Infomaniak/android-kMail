@@ -18,6 +18,7 @@
 package com.infomaniak.mail.ui.main.settings
 
 import android.content.Context
+import android.text.TextUtils
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
@@ -87,6 +88,11 @@ class ItemSettingView @JvmOverloads constructor(
         binding.title.text = title
     }
 
+    fun showChevron() = with(binding) {
+        action = Action.CHEVRON
+        chevron.isVisible = true
+    }
+
     fun setSubtitle(@StringRes subtitle: Int) {
         binding.subtitle.apply {
             setText(subtitle)
@@ -99,6 +105,11 @@ class ItemSettingView @JvmOverloads constructor(
             text = subtitle
             isVisible = true
         }
+    }
+
+    fun limitSubtitleToSingleLine() = with(binding.subtitle) {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
     }
 
     fun toggleMailboxBlockedState(mustBlock: Boolean) = with(binding) {

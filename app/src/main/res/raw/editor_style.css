@@ -25,3 +25,8 @@ img {
     max-width: 100%;
     height: auto;
 }
+
+pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}

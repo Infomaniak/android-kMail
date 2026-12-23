@@ -82,6 +82,7 @@ import com.infomaniak.mail.utils.MyKSuiteDataUtils
 import com.infomaniak.mail.utils.NetworkManager
 import com.infomaniak.mail.utils.SharedUtils
 import com.infomaniak.mail.utils.SharedUtils.Companion.updateSignatures
+import com.infomaniak.mail.utils.SharedUtils.Companion.updateTemplates
 import com.infomaniak.mail.utils.Utils
 import com.infomaniak.mail.utils.Utils.EML_CONTENT_TYPE
 import com.infomaniak.mail.utils.coroutineContext
@@ -389,6 +390,7 @@ class MainViewModel @Inject constructor(
             updateQuotas(mailbox)
             updatePermissions(mailbox)
             updateSignatures(mailbox)
+            updateTemplates(mailbox)
             updateSendersRestrictions(mailbox)
             updateFeatureFlag(mailbox)
             updateExternalMailInfo(mailbox)
@@ -460,6 +462,11 @@ class MainViewModel @Inject constructor(
     private fun updateSignatures(mailbox: Mailbox) = viewModelScope.launch(ioCoroutineContext) {
         SentryLog.d(TAG, "Force refresh Signatures")
         updateSignatures(mailbox, mailboxInfoRealm)
+    }
+
+    private fun updateTemplates(mailbox: Mailbox) = viewModelScope.launch(ioCoroutineContext) {
+        SentryLog.d(TAG, "Force refresh Templates")
+        updateTemplates(mailbox, mailboxInfoRealm)
     }
 
     //region Spam

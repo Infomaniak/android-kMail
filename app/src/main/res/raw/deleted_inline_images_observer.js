@@ -49,11 +49,15 @@
 
     function addRemovedCids(removedNode, removedCids) {
         if ("img" == removedNode.tagName.toLowerCase()) {
-            removedCids.push(removedNode.src);
+            if (!removedNode.isConnected) {
+                removedCids.push(removedNode.src);
+            }
         } else {
             var childImages = removedNode.getElementsByTagName("img");
             for (var childIndex = 0; childIndex < childImages.length; childIndex++) {
-                removedCids.push(childImages[childIndex].src);
+                if (!childImages[childIndex].isConnected) {
+                    removedCids.push(childImages[childIndex].src);
+                }
             }
         }
     }

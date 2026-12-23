@@ -90,15 +90,16 @@ import com.infomaniak.mail.ui.bottomSheetDialogs.ScheduleSendBottomSheetDialog.C
 import com.infomaniak.mail.ui.bottomSheetDialogs.ScheduleSendBottomSheetDialogArgs
 import com.infomaniak.mail.ui.main.SnackbarManager
 import com.infomaniak.mail.ui.main.thread.AttachmentAdapter
+import com.infomaniak.mail.ui.main.thread.ThreadFragment.Companion.OPEN_EMAIL_TEMPLATES_BOTTOM_SHEET
 import com.infomaniak.mail.ui.main.thread.webViewClient.EditorWebViewClient
+import com.infomaniak.mail.ui.newMessage.EditorContentManager.Companion.toSanitizedHtml
+import com.infomaniak.mail.ui.newMessage.MoreOptionsBottomSheetDialog.Companion.OPEN_SCHEDULE_SEND_BOTTOM_SHEET
 import com.infomaniak.mail.ui.newMessage.NewMessageRecipientFieldsManager.FieldType
 import com.infomaniak.mail.ui.newMessage.NewMessageViewModel.ImportationResult
 import com.infomaniak.mail.ui.newMessage.NewMessageViewModel.UiFrom
 import com.infomaniak.mail.ui.newMessage.encryption.EncryptionMessageManager
 import com.infomaniak.mail.ui.newMessage.encryption.EncryptionViewModel
 import com.infomaniak.mail.utils.AccountUtils
-import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager
-import com.infomaniak.mail.utils.attachment.AttachmentOpeningManager
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getCommonMentionsCodeScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getCustomEditorStyle
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getCustomStyle
@@ -111,6 +112,7 @@ import com.infomaniak.mail.utils.HtmlFormatter.Companion.getFixStyleScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getIncludeQuotesScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getInsertInlineImageScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getInsertMentionScript
+import com.infomaniak.mail.utils.HtmlFormatter.Companion.getInsertTemplateScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getMentionDeletionObserverScript
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getMentionsStyle
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.getRemoveElementsByIdScript
@@ -124,6 +126,8 @@ import com.infomaniak.mail.utils.SentryDebug
 import com.infomaniak.mail.utils.SignatureUtils
 import com.infomaniak.mail.utils.WebViewUtils.Companion.evaluateJs
 import com.infomaniak.mail.utils.WebViewUtils.Companion.setupNewMessageWebViewSettings
+import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager
+import com.infomaniak.mail.utils.attachment.AttachmentOpeningManager
 import com.infomaniak.mail.utils.extensions.applySideAndBottomSystemInsets
 import com.infomaniak.mail.utils.extensions.applyStatusBarInsets
 import com.infomaniak.mail.utils.extensions.applyWindowInsetsListener
@@ -173,6 +177,7 @@ class NewMessageFragment : Fragment() {
     private val getEditorBodyScript by lazy { requireContext().getEditorBodyScript() }
     private val insertInlineImageScript by lazy { requireContext().getInsertInlineImageScript() }
     private val insertMentionScript by lazy { requireContext().getInsertMentionScript() }
+    private val insertTemplateScript by lazy { requireContext().getInsertTemplateScript() }
     private val mentionClickHandlerScript by lazy { requireContext().getEditorMentionClickHandlerScript() }
     private val removeElementsByIdScript by lazy { requireContext().getRemoveElementsByIdScript() }
 
@@ -180,9 +185,6 @@ class NewMessageFragment : Fragment() {
     private val newMessageViewModel: NewMessageViewModel by activityViewModels()
     private val aiViewModel: AiViewModel by activityViewModels()
     private val encryptionViewModel: EncryptionViewModel by activityViewModels()
-    private val isScheduledDraftsEnabledLive by lazy {
-        newMessageViewModel.featureFlagsLive.map { it.contains(FeatureFlag.SCHEDULE_DRAFTS) }.distinctUntilChanged()
-    }
     private val areMentionsAvailableLive by lazy {
         newMessageViewModel.featureFlagsLive.map { it.contains(FeatureFlag.MENTIONS) }.distinctUntilChanged()
     }
@@ -286,6 +288,7 @@ class NewMessageFragment : Fragment() {
         observeAttachments()
         observeImportAttachmentsResult()
         observeBodyLoader()
+        observeTemplateToInsert()
         observeShimmering()
         observePlaceholderVisibility()
         observeQuotesButtonVisibility()
@@ -359,6 +362,22 @@ class NewMessageFragment : Fragment() {
 
         getBackNavigationResult(SCHEDULE_DRAFT_RESULT, ::scheduleDraft)
 
+        getBackNavigationResult<Boolean>(OPEN_SCHEDULE_SEND_BOTTOM_SHEET) { openScheduleSendBottomSheet() }
+
+        getBackNavigationResult<Boolean>(OPEN_EMAIL_TEMPLATES_BOTTOM_SHEET) { navigateToEmailTemplates() }
+    }
+
+    private fun openScheduleSendBottomSheet() {
+        lifecycleScope.launch {
+            val mailbox = newMessageViewModel.currentMailbox()
+            if (checkMailboxStorage(mailbox)) {
+                if (newMessageViewModel.isEncryptionActivated.value == true) {
+                    snackbarManager.postValue(getString(R.string.encryptedMessageSnackbarScheduledUnavailable))
+                } else {
+                    navigateToScheduleSendBottomSheet()
+                }
+            }
+        }
     }
 
     private fun setShimmerVisibility(isShimmering: Boolean) = with(binding) {
@@ -531,6 +550,7 @@ class NewMessageFragment : Fragment() {
         addScript(insertInlineImageScript)
         addScript(mentionClickHandlerScript)
         addScript(removeElementsByIdScript)
+        addScript(insertTemplateScript)
 
         val formattedAiContentScript = setAiContentScript.format(
             INFOMANIAK_SIGNATURE_HTML_CLASS_NAME,
@@ -878,14 +898,25 @@ class NewMessageFragment : Fragment() {
         }
     }
 
+    private fun observeTemplateToInsert() {
+        newMessageViewModel.templateToInsert.observe(viewLifecycleOwner) { template ->
+            newMessageViewModel.setPlaceholderVisibility(false)
+            if (isSubjectBlank()) binding.subjectTextField.setText(template.title)
+            viewLifecycleOwner.lifecycleScope.launch {
+                val sanitizedHtml = BodyContentPayload(template.content, BodyContentType.HTML_UNSANITIZED).toSanitizedHtml()
+                binding.editorWebView.executeJsMethodWhenEditorIsSetup(
+                    JsExecutableMethod("insertTemplateAtPlaceholder", sanitizedHtml)
+                )
+            }
+        }
+    }
+
     private fun observeShimmering() = lifecycleScope.launch {
         newMessageViewModel.isShimmering.collect(::setShimmerVisibility)
     }
 
     private fun observeFeatureFlagUpdates() {
-        isScheduledDraftsEnabledLive.observe(viewLifecycleOwner) { isScheduledDraftsEnabled ->
-            binding.scheduleButton.isVisible = isScheduledDraftsEnabled
-        }
+        binding.moreOptionsButton.isVisible = true
 
         areMentionsAvailableLive.observe(viewLifecycleOwner) { areMentionsAvailable ->
             binding.editorWebView.apply {
@@ -979,21 +1010,19 @@ class NewMessageFragment : Fragment() {
 
     private fun setupSendButtons(mailbox: Mailbox) = with(binding) {
         newMessageViewModel.isSendingAllowed.observe(viewLifecycleOwner) {
-            scheduleButton.isEnabled = it
             sendButton.isEnabled = it
         }
 
-        scheduleButton.setOnClickListener {
-            if (checkMailboxStorage(mailbox)) {
-                if (newMessageViewModel.isEncryptionActivated.value == true) {
-                    snackbarManager.postValue(getString(R.string.encryptedMessageSnackbarScheduledUnavailable))
-                } else {
-                    navigateToScheduleSendBottomSheet()
-                }
-            }
-        }
+        moreOptionsButton.setOnClickListener { navigateToMoreOptionsBottomSheet() }
 
         sendButton.setOnClickListener { if (checkMailboxStorage(mailbox)) tryToSendEmail() }
+    }
+
+    private fun navigateToMoreOptionsBottomSheet() = safelyNavigate(resId = R.id.moreOptionsBottomSheetDialog, args = Bundle())
+
+    private fun navigateToEmailTemplates(): Job = viewLifecycleOwner.lifecycleScope.launch {
+        binding.editorWebView.executeJsMethodWhenEditorIsSetup(JsExecutableMethod("placeTemplatePlaceholder"))
+        safelyNavigate(resId = R.id.emailTemplatesFragment)
     }
 
     private fun navigateToScheduleSendBottomSheet(): Job = viewLifecycleOwner.lifecycleScope.launch {

@@ -36,8 +36,8 @@ import androidx.lifecycle.liveData
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.infomaniak.core.common.cancellable
-import com.infomaniak.core.common.extensions.parcelableExtra
 import com.infomaniak.core.common.extensions.parcelableArrayList
+import com.infomaniak.core.common.extensions.parcelableExtra
 import com.infomaniak.core.common.utils.FORMAT_ISO_8601_WITH_TIMEZONE_SEPARATOR
 import com.infomaniak.core.common.utils.format
 import com.infomaniak.core.file.getFileNameAndSize
@@ -58,6 +58,7 @@ import com.infomaniak.mail.data.cache.AiDraftCache
 import com.infomaniak.mail.data.cache.RealmDatabase
 import com.infomaniak.mail.data.cache.mailboxContent.DraftController
 import com.infomaniak.mail.data.cache.mailboxContent.MessageController
+import com.infomaniak.mail.data.cache.mailboxInfo.MailTemplateController
 import com.infomaniak.mail.data.cache.mailboxInfo.MailboxController
 import com.infomaniak.mail.data.cache.userInfo.AddressBookController
 import com.infomaniak.mail.data.cache.userInfo.ContactGroupController
@@ -65,6 +66,7 @@ import com.infomaniak.mail.data.cache.userInfo.MergedContactController
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.AttachmentUploadStatus
 import com.infomaniak.mail.data.models.FeatureFlag
+import com.infomaniak.mail.data.models.MailTemplate
 import com.infomaniak.mail.data.models.addressBook.AddressBook
 import com.infomaniak.mail.data.models.addressBook.ContactGroup
 import com.infomaniak.mail.data.models.correspondent.ContactAutocompletable
@@ -85,6 +87,7 @@ import com.infomaniak.mail.data.models.message.Body
 import com.infomaniak.mail.data.models.message.Message
 import com.infomaniak.mail.data.models.signature.Signature
 import com.infomaniak.mail.di.IoDispatcher
+import com.infomaniak.mail.di.MailboxInfoRealm
 import com.infomaniak.mail.di.MainDispatcher
 import com.infomaniak.mail.ui.main.SnackbarManager
 import com.infomaniak.mail.ui.newMessage.EditorContentManager.Companion.toSanitizedHtml
@@ -93,7 +96,6 @@ import com.infomaniak.mail.ui.newMessage.NewMessageEditorManager.EditorAction
 import com.infomaniak.mail.ui.newMessage.NewMessageRecipientFieldsManager.FieldType
 import com.infomaniak.mail.useCases.MessagesActions
 import com.infomaniak.mail.utils.AccountUtils
-import com.infomaniak.mail.utils.attachment.AttachmentsReminderUtils
 import com.infomaniak.mail.utils.ContactUtils.arrangeMergedContacts
 import com.infomaniak.mail.utils.DraftInitManager
 import com.infomaniak.mail.utils.HtmlFormatter.Companion.MENTIONS_STYLE
@@ -102,12 +104,15 @@ import com.infomaniak.mail.utils.LocalStorageUtils
 import com.infomaniak.mail.utils.MessageBodyUtils.EDITOR_LOCAL_SIGNATURE_ID
 import com.infomaniak.mail.utils.MessageBodyUtils.INFOMANIAK_FORWARD_QUOTE_HTML_CLASS_NAME
 import com.infomaniak.mail.utils.MessageBodyUtils.INFOMANIAK_REPLY_QUOTE_HTML_CLASS_NAME
+import com.infomaniak.mail.utils.MessageBodyUtils.TEMPLATE_PLACEHOLDER_HTML_CLASS_NAME
 import com.infomaniak.mail.utils.MessageBodyUtils.asPlainText
 import com.infomaniak.mail.utils.MessageBodyUtils.isHtmlBlank
 import com.infomaniak.mail.utils.MessageBodyUtils.splitSignatureAndQuoteFromBody
 import com.infomaniak.mail.utils.SentryDebug
+import com.infomaniak.mail.utils.SharedUtils.Companion.updateTemplates
 import com.infomaniak.mail.utils.SignatureUtils
 import com.infomaniak.mail.utils.Utils
+import com.infomaniak.mail.utils.attachment.AttachmentsReminderUtils
 import com.infomaniak.mail.utils.coroutineContext
 import com.infomaniak.mail.utils.extensions.AttachmentExt.findSpecificAttachment
 import com.infomaniak.mail.utils.extensions.appContext
@@ -139,7 +144,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.shareIn
@@ -166,6 +173,7 @@ class NewMessageViewModel @Inject constructor(
     private val aiDraftCache: AiDraftCache,
     private val globalCoroutineScope: CoroutineScope,
     private val mailboxController: MailboxController,
+    private val mailTemplateController: MailTemplateController,
     private val mergedContactController: MergedContactController,
     private val addressBookController: AddressBookController,
     private val contactGroupController: ContactGroupController,
@@ -175,6 +183,7 @@ class NewMessageViewModel @Inject constructor(
     private val signatureUtils: SignatureUtils,
     private val snackbarManager: SnackbarManager,
     private val localSettings: LocalSettings,
+    @MailboxInfoRealm private val mailboxInfoRealm: Realm,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     @MainDispatcher private val mainDispatcher: CoroutineDispatcher,
 ) : AndroidViewModel(application) {
@@ -199,6 +208,16 @@ class NewMessageViewModel @Inject constructor(
     //endregion
 
     val editorBodyInitializer = SingleLiveEvent<BodyContentPayload>()
+    val templateToInsert = SingleLiveEvent<MailTemplate>()
+
+    val templatesFlow: Flow<List<MailTemplate>> = flow {
+        emitAll(mailTemplateController.getTemplatesAsync(currentMailbox().objectId))
+    }
+
+    fun refreshTemplates() = viewModelScope.launch(ioCoroutineContext) {
+        val mailbox = currentMailbox()
+        updateTemplates(mailbox, mailboxInfoRealm, AccountUtils.getHttpClient(mailbox.userId))
+    }
 
     // 1. Navigating to AiPropositionFragment causes NewMessageFragment to export its body to `subjectAndBodyChannel`.
     // 2. Inserting the AI proposition navigates back to NewMessageFragment.
@@ -1144,6 +1163,9 @@ class NewMessageViewModel @Inject constructor(
         // (the text could get hidden later with the show quotes button).
         doc.removeEmptyElements(INFOMANIAK_REPLY_QUOTE_HTML_CLASS_NAME)
         doc.removeEmptyElements(INFOMANIAK_FORWARD_QUOTE_HTML_CLASS_NAME)
+
+        // Remove the template placeholders, keeping their content
+        doc.getElementsByClass(TEMPLATE_PLACEHOLDER_HTML_CLASS_NAME).forEach { it.unwrap() }
 
         // If the user added mentions, we need to add their inline style to send to the backend.
         // We don't do it in "insert_mentions.js" because we have a bug where the style is being deleted when the user deletes a

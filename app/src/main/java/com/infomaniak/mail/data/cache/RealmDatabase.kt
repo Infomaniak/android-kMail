@@ -26,6 +26,7 @@ import com.infomaniak.mail.data.models.AppSettings
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.Bimi
 import com.infomaniak.mail.data.models.Folder
+import com.infomaniak.mail.data.models.MailTemplate
 import com.infomaniak.mail.data.models.Quotas
 import com.infomaniak.mail.data.models.SwissTransferContainer
 import com.infomaniak.mail.data.models.SwissTransferFile
@@ -205,7 +206,7 @@ object RealmDatabase {
 
         //region Configurations versions
         const val USER_INFO_SCHEMA_VERSION = 5L
-        const val MAILBOX_INFO_SCHEMA_VERSION = 19L
+        const val MAILBOX_INFO_SCHEMA_VERSION = 20L
         const val MAILBOX_CONTENT_SCHEMA_VERSION = 40L
         //endregion
 
@@ -233,6 +234,7 @@ object RealmDatabase {
             MailboxPermissions::class,
             Quotas::class,
             Signature::class,
+            MailTemplate::class,
         )
         val mailboxContentSet = setOf(
             Folder::class,

@@ -50,6 +50,7 @@ import com.infomaniak.mail.data.models.Quotas
 import com.infomaniak.mail.data.models.ShareThread
 import com.infomaniak.mail.data.models.SwissTransferContainer
 import com.infomaniak.mail.data.models.addressBook.AddressBooksResult
+import com.infomaniak.mail.data.models.MailTemplate
 import com.infomaniak.mail.data.models.ai.AiMessage
 import com.infomaniak.mail.data.models.ai.AiRequest
 import com.infomaniak.mail.data.models.ai.AiRequestMessage
@@ -166,6 +167,19 @@ object ApiRepository : ApiRepositoryCore() {
         // If we want to remove the default signature, we have to send `null` to the API call.
         val body = """{"default_signature_id":${signature?.id}}"""
         return callApi(ApiRoutes.signature(mailboxHostingId, mailboxName), POST, body)
+    }
+
+    suspend fun getEmailTemplates(
+        mailboxHostingId: Int,
+        mailboxName: String,
+        page: Int,
+        okHttpClient: OkHttpClient? = null,
+    ): ApiResponse<List<MailTemplate>> {
+        return callApi(
+            url = ApiRoutes.emailTemplates(mailboxHostingId, mailboxName, page),
+            method = GET,
+            okHttpClient = okHttpClient ?: AuthHttpClientProvider.authOkHttpClient,
+        )
     }
 
     suspend fun getBackups(mailboxHostingId: Int, mailboxName: String): ApiResponse<BackupResult> {

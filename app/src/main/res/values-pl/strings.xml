@@ -21,6 +21,7 @@
     <string name="accentColorSystemTitle">Kolor systemowy</string>
     <string name="acknowledgementMessage">Nadawca zażądał potwierdzenia przeczytania.</string>
     <string name="acknowledgementMessageSent">Potwierdzenie przeczytania zostało wysłane do nadawcy.</string>
+    <string name="actionAddSubfolder">Dodaj podfolder</string>
     <string name="actionArchive">Archiwizuj</string>
     <string name="actionBlockSender">Zablokuj nadawcę</string>
     <string name="actionCancelSnooze">Anuluj uśpienie</string>
@@ -36,7 +37,6 @@
     <string name="actionPhishing">Zgłoś phishing</string>
     <string name="actionPrint">Drukuj</string>
     <string name="actionRename">Zmień nazwę</string>
-    <string name="actionAddSubfolder">Dodaj podfolder</string>
     <string name="actionReply">Odpowiedz</string>
     <string name="actionReplyAll">Odpowiedz wszystkim</string>
     <string name="actionReportDisplayProblem">Zgłoś problem wyświetlania</string>
@@ -252,6 +252,10 @@
     <string name="draftPrefix">(Wersja robocza)</string>
     <string name="editSendDescription">Ta wiadomość zostanie przeniesiona do wersji roboczych, aby zostać wysłana kiedy chcesz.</string>
     <string name="editSendTitle">Edytuj wysyłkę</string>
+    <string name="emailTemplateNoTitle">Bez tytułu</string>
+    <string name="emailTemplatesEmptyDescription">Utwórz szablon w webmailu, a pojawi się on tutaj.</string>
+    <string name="emailTemplatesEmptyTitle">Nie masz jeszcze szablonów</string>
+    <string name="emailTemplatesTitle">Szablony e-mail</string>
     <string name="emailWithoutSubjectDescription">Zamierzasz wysłać wiadomość bez tematu. Czy chcesz kontynuować?</string>
     <string name="emailWithoutSubjectTitle">Pusty temat</string>
     <string name="emptyStateFolderDescription">Nie ma tu nic do wyświetlenia.</string>
@@ -423,6 +427,7 @@
     <string name="messageTranslatedTitle">Przetłumaczone w %s</string>
     <string name="mondayAfternoon">Poniedziałek po południu</string>
     <string name="mondayMorning">Poniedziałek rano</string>
+    <string name="moreOptionsButtonContentDescription">Więcej opcji</string>
     <string name="moveInSpamButton">Przenieś do Spam</string>
     <string name="moveSearchFieldPlaceholder">Wyszukaj folder</string>
     <plurals name="multipleSelectionCount">
@@ -531,6 +536,7 @@
     <string name="selectTimeDialogTitle">Wybierz godzinę</string>
     <string name="send">Wyślij</string>
     <string name="sendConfirmationAction">Wyślij potwierdzenie</string>
+    <string name="sendOptions">Opcje wysyłania</string>
     <string name="sentFolder">Wysłane wiadomości</string>
     <string name="serverUnavailable">Serwery niedostępne</string>
     <string name="settingsAccentColor">Kolor akcentu</string>

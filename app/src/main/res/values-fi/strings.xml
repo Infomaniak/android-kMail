@@ -21,6 +21,7 @@
     <string name="accentColorSystemTitle">Järjestelmän väri</string>
     <string name="acknowledgementMessage">Lähettäjä pyysi vastaanottokuittausta.</string>
     <string name="acknowledgementMessageSent">Vastaanottokuittaus on lähetetty lähettäjälle.</string>
+    <string name="actionAddSubfolder">Lisää alikansio</string>
     <string name="actionArchive">Arkistoi</string>
     <string name="actionBlockSender">Estä lähettäjä</string>
     <string name="actionCancelSnooze">Peruuta torkku</string>
@@ -36,7 +37,6 @@
     <string name="actionPhishing">Ilmoita kalasteluyrityksestä</string>
     <string name="actionPrint">Tulosta</string>
     <string name="actionRename">Nimeä uudelleen</string>
-    <string name="actionAddSubfolder">Lisää alikansio</string>
     <string name="actionReply">Vastaa</string>
     <string name="actionReplyAll">Vastaa kaikille</string>
     <string name="actionReportDisplayProblem">Ilmoita näyttöongelmasta</string>
@@ -246,6 +246,10 @@
     <string name="draftPrefix">(Luonnos)</string>
     <string name="editSendDescription">Tämä viesti siirretään luonnoksiisi lähetettäväksi milloin haluat.</string>
     <string name="editSendTitle">Muokkaa lähetystä</string>
+    <string name="emailTemplateNoTitle">Nimetön</string>
+    <string name="emailTemplatesEmptyDescription">Luo mallipohja webmailissa ja se näkyy tässä.</string>
+    <string name="emailTemplatesEmptyTitle">Ei vielä pohjia</string>
+    <string name="emailTemplatesTitle">Sähköpostimallit</string>
     <string name="emailWithoutSubjectDescription">Olet lähettämässä viestiä ilman aihetta. Haluatko jatkaa?</string>
     <string name="emailWithoutSubjectTitle">Tyhjä aihe</string>
     <string name="emptyStateFolderDescription">Täällä ei ole mitään nähtävää.</string>
@@ -407,6 +411,7 @@
     <string name="messageTranslatedTitle">Käännetty %s</string>
     <string name="mondayAfternoon">Maanantai-iltapäivä</string>
     <string name="mondayMorning">Maanantaiaamu</string>
+    <string name="moreOptionsButtonContentDescription">Lisää vaihtoehtoja</string>
     <string name="moveInSpamButton">Siirrä roskapostiin</string>
     <string name="moveSearchFieldPlaceholder">Hae kansiota</string>
     <plurals name="multipleSelectionCount">
@@ -505,6 +510,7 @@
     <string name="selectTimeDialogTitle">Valitse aika</string>
     <string name="send">Lähetä</string>
     <string name="sendConfirmationAction">Lähetä vahvistus</string>
+    <string name="sendOptions">Lähetysvalinnat</string>
     <string name="sentFolder">Lähetetyt viestit</string>
     <string name="serverUnavailable">Palvelimet eivät ole käytettävissä</string>
     <string name="settingsAccentColor">Korostusväri</string>
