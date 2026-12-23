@@ -8,13 +8,18 @@ excluded). This list may not be exhaustive.
 | [AndroidX Activity Compose](https://developer.android.com/jetpack/androidx/releases/activity)                | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX AppCompat](https://developer.android.com/jetpack/androidx/releases/appcompat)                      | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX Concurrent Futures](https://developer.android.com/jetpack/androidx/releases/concurrent)            | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
+| [AndroidX ConstraintLayout](https://developer.android.com/jetpack/androidx/releases/constraintlayout)       | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
+| [AndroidX CoordinatorLayout](https://developer.android.com/jetpack/androidx/releases/coordinatorlayout)     | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX Core KTX](https://developer.android.com/jetpack/androidx/releases/core)                            | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX DataStore Preferences](https://developer.android.com/jetpack/androidx/releases/datastore)          | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
+| [AndroidX DrawerLayout](https://developer.android.com/jetpack/androidx/releases/drawerlayout)               | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX Emoji2](https://developer.android.com/jetpack/androidx/releases/emoji2)                            | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX Lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle)                      | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX Navigation](https://developer.android.com/jetpack/androidx/releases/navigation)                    | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX RecyclerView](https://developer.android.com/jetpack/androidx/releases/recyclerview)                | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX Room](https://developer.android.com/jetpack/androidx/releases/room)                                | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
+| [AndroidX SwipeRefreshLayout](https://developer.android.com/jetpack/androidx/releases/swiperefreshlayout)   | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
+| [AndroidX ViewPager2](https://developer.android.com/jetpack/androidx/releases/viewpager2)                   | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX WebKit](https://developer.android.com/jetpack/androidx/releases/webkit)                            | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX Work Runtime](https://developer.android.com/jetpack/androidx/releases/work)                        | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [Coil](https://github.com/coil-kt/coil)                                                                      | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |

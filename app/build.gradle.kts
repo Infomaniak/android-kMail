@@ -236,6 +236,15 @@ dependencies {
 
     implementation(core.androidx.datastore.preferences)
 
+    implementation(core.appcompat)
+    implementation(core.appcompat.resources)
+    implementation(core.constraintlayout)
+    implementation(core.coordinatorlayout)
+    implementation(libs.drawerlayout)
+    implementation(core.material)
+    implementation(core.swiperefreshlayout)
+    implementation(libs.viewpager2)
+
     implementation(core.lottie)
     implementation(libs.dragdropswipe.recyclerview)
     implementation(libs.dotsindicator)
