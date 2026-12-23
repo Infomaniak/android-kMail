@@ -17,7 +17,6 @@
  */
 package com.infomaniak.mail.utils
 
-import com.infomaniak.core.legacy.R
 import com.infomaniak.core.sentry.SentryLog
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.utils.attachment.AttachmentDownloadManager
@@ -49,6 +48,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
+import com.infomaniak.core.common.R as RCore
+import com.infomaniak.core.network.R as RCoreNetwork
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AttachmentDownloadManagerTest {
@@ -203,7 +204,7 @@ class AttachmentDownloadManagerTest {
         advanceUntilIdle()
 
         assertTrue(manager.downloadingUuids.value.isEmpty())
-        assertEquals(DownloadResult.Failed(R.string.anErrorHasOccurred), download.await())
+        assertEquals(DownloadResult.Failed(RCore.string.anErrorHasOccurred), download.await())
     }
 
     @Test
@@ -215,7 +216,7 @@ class AttachmentDownloadManagerTest {
         advanceUntilIdle()
 
         assertTrue(manager.downloadingUuids.value.isEmpty())
-        assertEquals(DownloadResult.Failed(R.string.anErrorHasOccurred), download.await())
+        assertEquals(DownloadResult.Failed(RCore.string.anErrorHasOccurred), download.await())
         verify { SentryLog.e(any(), any(), any()) }
     }
 
@@ -228,7 +229,7 @@ class AttachmentDownloadManagerTest {
         val download = manager.downloadAttachment("uuid-1", scope)
         advanceUntilIdle()
 
-        assertEquals(DownloadResult.Failed(R.string.noConnection), download.await())
+        assertEquals(DownloadResult.Failed(RCoreNetwork.string.noConnection), download.await())
     }
 
     @Test
@@ -239,7 +240,7 @@ class AttachmentDownloadManagerTest {
         advanceUntilIdle()
 
         assertTrue(manager.downloadingUuids.value.isEmpty())
-        assertEquals(DownloadResult.Failed(R.string.anErrorHasOccurred), download.await())
+        assertEquals(DownloadResult.Failed(RCore.string.anErrorHasOccurred), download.await())
     }
 
     @Test
@@ -249,7 +250,7 @@ class AttachmentDownloadManagerTest {
         val download = manager.downloadAttachment("uuid-1", scope)
         advanceUntilIdle()
 
-        assertEquals(DownloadResult.Failed(R.string.anErrorHasOccurred), download.await())
+        assertEquals(DownloadResult.Failed(RCore.string.anErrorHasOccurred), download.await())
     }
 
     @Test
@@ -289,6 +290,6 @@ class AttachmentDownloadManagerTest {
         advanceTimeBy(1)
         runCurrent()
         assertTrue(manager.downloadingUuids.value.isEmpty())
-        assertEquals(DownloadResult.Failed(R.string.anErrorHasOccurred), download.await())
+        assertEquals(DownloadResult.Failed(RCore.string.anErrorHasOccurred), download.await())
     }
 }

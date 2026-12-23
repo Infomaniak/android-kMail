@@ -120,6 +120,7 @@
     <string name="buttonAccept">Akzeptieren</string>
     <string name="buttonAccountDelete">Konto löschen</string>
     <string name="buttonAccountSwitch">Konto ändern</string>
+    <string name="buttonActivate">Aktivieren Sie</string>
     <string name="buttonAddAccount">Account hinzufügen</string>
     <string name="buttonAddEmailAddress">Eine E-Mail-Adresse hinzufügen</string>
     <string name="buttonAttachMailbox">Mailadresse hinzufügen</string>
@@ -309,6 +310,7 @@
     <string name="errorEmojiReactionMessageInReplyToNotValid">Sie können nicht auf diese E-Mail reagieren</string>
     <string name="errorEmojiReactionRecipientNotAllowed">Nur Empfänger und Absender können auf diese E-Mail reagieren</string>
     <string name="errorFileNameTooLong">Dateiname zu lang</string>
+    <string name="errorFileNotFound">Beim Öffnen dieser Datei ist ein Fehler aufgetreten</string>
     <string name="errorFolderDoesNotExist">Der Ordner besteht nicht</string>
     <string name="errorGetCredentials">Konnte keine Anmeldeinformationen erhalten</string>
     <string name="errorInvalidAttachment">Dateianhang ungültig</string>
@@ -326,6 +328,7 @@
     <string name="errorNewFolderAlreadyExists">Der Ordner besteht bereits</string>
     <string name="errorNewFolderInvalidCharacter">Der Ordnername enthält ungültige Zeichen</string>
     <string name="errorNewFolderNameTooLong">Der Ordnername sollte nicht länger als 255 Zeichen sein</string>
+    <string name="errorNoSupportingAppFound">Diese Datei wird von keiner installierten Anwendung unterstützt</string>
     <string name="errorRefusedRecipients">Der Server lehnt alle Empfänger ab</string>
     <string name="errorRefusedSender">Der Server lehnt den Absender ab</string>
     <string name="errorScheduleDelayTooShort">Wählen Sie ein zukünftiges Datum, das mindestens %d Minuten in der Zukunft liegt</string>
@@ -459,6 +462,7 @@
     <string name="onBoardingTitle2">Sparen Sie Zeit mit Wischaktionen</string>
     <string name="onBoardingTitle3">Drücken Sie einige Sekunden auf eine Nachricht, um mehrere auszuwählen</string>
     <string name="onBoardingTitle4">Los geht’s!</string>
+    <string name="openWith">Öffnen mit</string>
     <string name="organizationName">Organisation: %s</string>
     <string name="otherOrganisation">Andere</string>
     <string name="pickerNoSelection">Keine Auswahl</string>
@@ -714,6 +718,7 @@
     <string name="unknownRecipientTitle">(unbekannt)</string>
     <string name="unknownTag">Unbekannt</string>
     <string name="unsubscribeButtonTitle">Abbestellen</string>
+    <string name="updateReadyTitle">Update bereit</string>
     <string name="urlEntryTitle">Einen Hyperlink erstellen</string>
     <string name="urlPlaceholder">URL</string>
     <string name="urlUserReportAndroid">https://feedback.userreport.com/8f405fa0-e5b0-49e7-85d8-477b64ea48f7/</string>

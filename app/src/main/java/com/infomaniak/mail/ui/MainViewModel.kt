@@ -131,7 +131,7 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.common.R as RCore
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel

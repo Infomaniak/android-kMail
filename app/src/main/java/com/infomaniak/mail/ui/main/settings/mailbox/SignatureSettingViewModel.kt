@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 import splitties.coroutines.suspendLazy
 import splitties.experimental.ExperimentalSplittiesApi
 import javax.inject.Inject
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.common.R as RCore
 
 @HiltViewModel
 class SignatureSettingViewModel @Inject constructor(

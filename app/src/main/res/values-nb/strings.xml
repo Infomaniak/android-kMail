@@ -120,6 +120,7 @@
     <string name="buttonAccept">Godta</string>
     <string name="buttonAccountDelete">Slett konto</string>
     <string name="buttonAccountSwitch">Bytt konto</string>
+    <string name="buttonActivate">Aktiver</string>
     <string name="buttonAddAccount">Legg til konto</string>
     <string name="buttonAddEmailAddress">Legg til e-postadresse</string>
     <string name="buttonAttachMailbox">Legg til denne e-postadressen</string>
@@ -309,6 +310,7 @@
     <string name="errorEmojiReactionMessageInReplyToNotValid">Du kan ikke reagere på denne e-posten</string>
     <string name="errorEmojiReactionRecipientNotAllowed">Kun mottakere og avsendere kan reagere på denne e-posten</string>
     <string name="errorFileNameTooLong">Filnavnet er for langt</string>
+    <string name="errorFileNotFound">Det oppstod en feil under åpning av filen</string>
     <string name="errorFolderDoesNotExist">Mappen finnes ikke</string>
     <string name="errorGetCredentials">Kunne ikke få legitimasjon</string>
     <string name="errorInvalidAttachment">Ugyldig vedlegg</string>
@@ -326,6 +328,7 @@
     <string name="errorNewFolderAlreadyExists">Mappen finnes allerede</string>
     <string name="errorNewFolderInvalidCharacter">Mappenavnet inneholder ugyldige tegn</string>
     <string name="errorNewFolderNameTooLong">Mappenavnet må ikke overstige 255 tegn</string>
+    <string name="errorNoSupportingAppFound">Ingen installert applikasjon støtter denne filen</string>
     <string name="errorRefusedRecipients">Serveren nekter alle mottakere</string>
     <string name="errorRefusedSender">Serveren nekter avsenderen</string>
     <string name="errorScheduleDelayTooShort">Du kan ikke planlegge en e-post på mindre enn %d minutter</string>
@@ -459,6 +462,7 @@
     <string name="onBoardingTitle2">Spar tid med sveipehandlinger</string>
     <string name="onBoardingTitle3">Trykk på en melding i noen sekunder for å velge flere meldinger</string>
     <string name="onBoardingTitle4">Kom i gang!</string>
+    <string name="openWith">Åpne med</string>
     <string name="organizationName">Organisasjon: %s</string>
     <string name="otherOrganisation">Annet</string>
     <string name="pickerNoSelection">Ingen valg</string>
@@ -714,6 +718,7 @@
     <string name="unknownRecipientTitle">(ukjent)</string>
     <string name="unknownTag">Ukjent</string>
     <string name="unsubscribeButtonTitle">Meld av</string>
+    <string name="updateReadyTitle">Oppdatering klar</string>
     <string name="urlEntryTitle">Opprett en hyperlenke</string>
     <string name="urlPlaceholder">URL</string>
     <string name="urlUserReportAndroid">https://feedback.userreport.com/dbf02b8c-36f7-4388-839c-a2b6a3029704/</string>

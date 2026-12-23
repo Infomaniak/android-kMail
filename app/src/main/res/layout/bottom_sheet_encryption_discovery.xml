@@ -125,7 +125,7 @@
             android:layout_marginHorizontal="@dimen/marginStandardMedium"
             android:layout_marginTop="@dimen/marginStandardMedium"
             android:layout_marginBottom="@dimen/marginStandardSmall"
-            android:text="@string/androidActivateButton"
+            android:text="@string/buttonActivate"
             app:layout_constraintBottom_toTopOf="@id/secondaryActionButton"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

@@ -21,7 +21,7 @@ import com.infomaniak.core.network.utils.ApiErrorCode
 import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.extensions.asErrorCodeTranslated
 import com.infomaniak.mail.data.models.message.EmojiReactionNotAllowedReason
-import com.infomaniak.core.legacy.R as RCore
+import com.infomaniak.core.common.R as RCore
 
 @Suppress("MemberVisibilityCanBePrivate")
 object ErrorCode {

@@ -111,7 +111,7 @@ import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.math.max
 import com.infomaniak.core.common.R as RCore
-import com.infomaniak.core.legacy.R as RCoreLegacy
+import com.infomaniak.core.inappupdate.R as RCoreInAppUpdate
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
@@ -591,7 +591,7 @@ class MainActivity : BaseActivity() {
                 trackInAppUpdateEvent(if (isWantingUpdate) MatomoName.DiscoverNow else MatomoName.DiscoverLater)
             },
             onInstallStart = { trackInAppUpdateEvent(MatomoName.InstallUpdate) },
-            onInstallFailure = { snackbarManager.setValue(getString(RCoreLegacy.string.errorUpdateInstall)) },
+            onInstallFailure = { snackbarManager.setValue(getString(RCoreInAppUpdate.string.errorUpdateInstall)) },
             onInAppUpdateUiChange = { isUpdateDownloaded ->
                 SentryLog.d(APP_UPDATE_TAG, "Must display update button : $isUpdateDownloaded")
                 mainViewModel.canInstallUpdate.value = isUpdateDownloaded

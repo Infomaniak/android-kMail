@@ -25,10 +25,11 @@
             android:src="@drawable/splashscreen_icon_legacy" />
     </item>
 
-    <item android:bottom="60dp">
-        <bitmap
-            android:gravity="bottom"
-            android:src="@drawable/splashscreen_branding_image_legacy" />
-    </item>
+    <item
+        android:bottom="46dp"
+        android:drawable="@drawable/splashscreen_branding_image"
+        android:gravity="bottom|center_horizontal"
+        android:height="75dp"
+        android:width="188dp" />
 
 </layer-list>

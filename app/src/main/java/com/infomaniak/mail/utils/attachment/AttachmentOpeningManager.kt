@@ -28,8 +28,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.infomaniak.core.common.cancellable
-import com.infomaniak.core.legacy.R
 import com.infomaniak.core.sentry.SentryLog
+import com.infomaniak.mail.R
 import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.data.models.mailbox.Mailbox
 import com.infomaniak.mail.di.IoDispatcher
@@ -58,6 +58,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import com.infomaniak.core.common.R as RCore
 
 /** Shares the latest opening request between the host fragment and the attachment actions sheet. */
 @ActivityScoped
@@ -103,7 +104,7 @@ class AttachmentOpeningManager @Inject constructor(
                     }
                     when (supportingApp) {
                         Unsupported -> return@runCatching DownloadResult.Failed(R.string.errorNoSupportingAppFound)
-                        IntentUnavailable -> return@runCatching DownloadResult.Failed(R.string.anErrorHasOccurred)
+                        IntentUnavailable -> return@runCatching DownloadResult.Failed(RCore.string.anErrorHasOccurred)
                         Supported, null -> Unit
                     }
                 }
@@ -111,7 +112,7 @@ class AttachmentOpeningManager @Inject constructor(
                 downloadManager.downloadAttachment(localUuid, scope, draft).await()
             }.cancellable().getOrElse {
                 SentryLog.e(TAG, "Could not prepare download for attachment $localUuid", it)
-                DownloadResult.Failed(R.string.anErrorHasOccurred)
+                DownloadResult.Failed(RCore.string.anErrorHasOccurred)
             }
         }
         requestedAttachment.value = OpenRequest(localUuid, download, intentType, onFinished)
@@ -169,7 +170,7 @@ class AttachmentOpeningManager @Inject constructor(
             if (openStore) null else attachmentOperations.getOpenIntent(result.attachment, request.intentType, result.mailbox)
         }.cancellable().getOrElse {
             SentryLog.e(TAG, "Could not prepare attachment ${request.localUuid}", it)
-            if (finishRequest(request, lifecycle)) showError(R.string.anErrorHasOccurred)
+            if (finishRequest(request, lifecycle)) showError(RCore.string.anErrorHasOccurred)
             return
         }
         if (!finishRequest(request, lifecycle)) return
@@ -180,7 +181,7 @@ class AttachmentOpeningManager @Inject constructor(
                 intent != null -> startIntent(intent)
                 else -> {
                     SentryLog.e(TAG, "No intent for attachment ${request.localUuid}")
-                    showError(R.string.anErrorHasOccurred)
+                    showError(RCore.string.anErrorHasOccurred)
                 }
             }
         } catch (exception: ActivityNotFoundException) {
@@ -188,7 +189,7 @@ class AttachmentOpeningManager @Inject constructor(
             showError(R.string.errorNoSupportingAppFound)
         } catch (exception: SecurityException) {
             SentryLog.e(TAG, "Could not open attachment ${request.localUuid}", exception)
-            showError(R.string.anErrorHasOccurred)
+            showError(RCore.string.anErrorHasOccurred)
         }
     }
 
