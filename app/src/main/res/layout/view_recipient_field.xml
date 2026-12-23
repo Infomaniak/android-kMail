@@ -160,7 +160,7 @@
             tools:visibility="visible" />
     </FrameLayout>
 
-    <com.infomaniak.core.legacy.views.LoaderTextView
+    <com.infomaniak.core.ui.view.loader.LoaderTextView
         android:id="@+id/loader"
         style="@style/Body"
         android:layout_width="0dp"
