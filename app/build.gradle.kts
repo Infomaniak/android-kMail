@@ -183,6 +183,12 @@ sentry {
 }
 
 dependencies {
+    constraints {
+        // `android-login` (previously pulled through `:Core:Legacy`) used to bring this version via gson;
+        // keeping it above espresso's 2.30.0 requirement prevents a consistent-resolution conflict between
+        // `standardDebugRuntimeClasspath` and `standardDebugAndroidTestRuntimeClasspath`.
+        implementation("com.google.errorprone:error_prone_annotations:2.41.0")
+    }
     implementation(core.infomaniak.core.applock)
     implementation(core.infomaniak.core.appversionchecker)
     implementation(core.infomaniak.core.auth)
