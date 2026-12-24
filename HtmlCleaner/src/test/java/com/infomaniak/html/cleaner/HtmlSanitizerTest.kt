@@ -18,6 +18,7 @@
 package com.infomaniak.html.cleaner
 
 import org.jsoup.Jsoup
+import org.jsoup.nodes.DataNode
 import org.jsoup.nodes.Document
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -91,6 +92,45 @@ class HtmlSanitizerTest {
 
         assertEquals("A  B\nC", div.textNodes().first().wholeText)
         assertEquals("D", div.selectFirst("span")!!.text())
+    }
+
+    @Test
+    fun `foreign subtrees are removed including their HTML descendants`() {
+        val cleaned = sanitize(
+            """
+            <p>Before</p>
+            <svg><foreignObject><p>SVG label</p></foreignObject></svg>
+            <math><mtext><span>Math label</span></mtext></math>
+            <p>After</p>
+            """.trimIndent()
+        )
+
+        assertEquals(listOf("Before", "After"), cleaned.body().children().eachText())
+    }
+
+    @Test
+    fun `style elements containing child elements are removed`() {
+        val dirty = Jsoup.parse("<p>Message</p>")
+        dirty.body().appendElement("style").appendElement("b").text("Not CSS")
+
+        val cleaned = htmlSanitizer.sanitize(dirty)
+
+        assertTrue(cleaned.select("style").isEmpty())
+        assertEquals("Message", cleaned.body().text())
+    }
+
+    @Test
+    fun `style data with a closing marker is removed from head and body`() {
+        val dirty = Jsoup.parse("<head><style>p { color: red; }</style></head><body><style>p { color: blue; }</style></body>")
+        dirty.head().appendElement("style")
+            .appendChild(DataNode("/* </St"))
+            .appendChild(DataNode("YlE */"))
+        dirty.body().appendElement("style").appendChild(DataNode("/* </StYlE */"))
+
+        val cleaned = htmlSanitizer.sanitize(dirty)
+
+        assertEquals(listOf("p { color: red; }"), cleaned.head().select("style").map { it.data() })
+        assertEquals(listOf("p { color: blue; }"), cleaned.body().select("style").map { it.data() })
     }
 
     @Test
