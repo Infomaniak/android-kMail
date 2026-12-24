@@ -17,13 +17,13 @@ CI runs on every non-draft PR:
 ```bash
 ./gradlew clean
 ./gradlew build                         # all flavors
-./gradlew testDebugUnitTest --stacktrace
+./gradlew testStandardDebugUnitTest testFdroidDebugUnitTest --stacktrace
 ```
 Replicate locally with the same sequence. Use flavor-specific tasks when needed:
 ```bash
 ./gradlew assembleStandardDebug
 ./gradlew assembleFdroidDebug
-./gradlew testStandardDebugUnitTest
+./gradlew testStandardDebugUnitTest testFdroidDebugUnitTest
 ```
 
 ## Project Layout
