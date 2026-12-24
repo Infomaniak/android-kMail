@@ -60,21 +60,19 @@ class WebViewUtils(private val context: Context) {
         html: String,
         printData: HtmlFormatter.PrintData,
         aliases: List<String>,
-    ): String = with(HtmlFormatter(html)) {
+    ): String = with(HtmlFormatter()) {
         addCommonDisplayContent(isDisplayedInDarkMode = false, aliases)
         registerIsForPrint(printData)
         registerCss(printMailStyle)
-        return@with inject()
+        return@with inject(html)
     }
 
-    fun processHtmlForDisplay(
-        html: String,
+    fun prepareDisplayFormatter(
         isDisplayedInDarkMode: Boolean,
         aliases: List<String>,
-    ): String = with(HtmlFormatter(html)) {
+    ): HtmlFormatter = HtmlFormatter().apply {
         addCommonDisplayContent(isDisplayedInDarkMode, aliases)
         registerScript(mentionClickHandlerScript)
-        return@with inject()
     }
 
     private fun HtmlFormatter.addCommonDisplayContent(isDisplayedInDarkMode: Boolean, aliases: List<String>) {

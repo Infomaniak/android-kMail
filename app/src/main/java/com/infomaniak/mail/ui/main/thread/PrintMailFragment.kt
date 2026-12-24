@@ -26,6 +26,7 @@ import androidx.core.view.get
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.SimpleItemAnimator
@@ -71,6 +72,7 @@ class PrintMailFragment : Fragment() {
 
     private fun setupAdapter() = with(threadViewModel) {
         binding.messagesList.adapter = ThreadAdapter(
+            viewScope = viewLifecycleOwner.lifecycleScope,
             shouldLoadDistantResources = true,
             isForPrinting = true,
             threadAdapterState = object : ThreadAdapterState {

@@ -29,8 +29,10 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebView.HitTestResult
+import android.webkit.WebViewClient
 import androidx.core.view.children
 import androidx.core.view.isGone
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -106,6 +108,9 @@ import io.sentry.Sentry
 import io.sentry.SentryLevel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.time.format.FormatStyle
 import java.util.Collections
@@ -115,6 +120,7 @@ import androidx.appcompat.R as RAndroid
 import com.google.android.material.R as RMaterial
 
 class ThreadAdapter(
+    private val viewScope: CoroutineScope,
     private val shouldLoadDistantResources: Boolean,
     private val isForPrinting: Boolean = false,
     private val isSpamFilterActivated: () -> Boolean = { false },
@@ -145,28 +151,22 @@ class ThreadAdapter(
     }
 
     private lateinit var recyclerView: RecyclerView
+    private lateinit var renderScope: CoroutineScope
+    private var nextPageId = 0L
 
     private var canSendEmails: Boolean = true
     private val webViewUtils by lazy { WebViewUtils(recyclerView.context) }
 
     private val scaledTouchSlop by lazy { ViewConfiguration.get(recyclerView.context).scaledTouchSlop }
 
-    private var ItemMessageBinding.isQuoteCollapsed
-        get() = bodyWebView.isVisible
-        set(value) {
-            bodyWebView.isVisible = value
-            fullMessageWebView.isVisible = !value
-
-            val textId = if (isQuoteCollapsed) R.string.messageShowQuotedText else R.string.messageHideQuotedText
-            quoteButton.text = root.context.getString(textId)
-        }
-
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         this.recyclerView = recyclerView
+        renderScope = CoroutineScope(viewScope.coroutineContext + SupervisorJob(viewScope.coroutineContext[Job]))
         super.onAttachedToRecyclerView(recyclerView)
     }
 
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        renderScope.cancel()
         attachedAttachmentAdapters.clear()
         super.onDetachedFromRecyclerView(recyclerView)
     }
@@ -186,14 +186,7 @@ class ThreadAdapter(
 
     override fun onViewRecycled(holder: ThreadAdapterViewHolder) {
         super.onViewRecycled(holder)
-        if (holder is MessageViewHolder) {
-            with(holder.binding) {
-                bodyWebView.stopLoading()
-                fullMessageWebView.stopLoading()
-                bodyWebView.isVisible = false
-                fullMessageWebView.isVisible = false
-            }
-        }
+        if (holder is MessageViewHolder) holder.resetContent(messageUid = null)
     }
 
     override fun getItemCount(): Int = items.count()
@@ -230,9 +223,9 @@ class ThreadAdapter(
         val item = items[position]
         if (item is MessageUi && holder is MessageViewHolder) with(holder.binding) {
             when (payload) {
-                NotifyType.ToggleLightMode -> holder.handleToggleLightModePayload(item.message.uid)
-                NotifyType.ReRender -> reloadVisibleWebView()
-                NotifyType.FailedMessage -> handleFailedMessagePayload(item.message.uid)
+                NotifyType.ToggleLightMode -> holder.handleToggleLightModePayload(item.message)
+                NotifyType.ReRender -> holder.reloadVisibleWebView()
+                NotifyType.FailedMessage -> holder.handleFailedMessagePayload(item.message.uid)
                 NotifyType.OnlyRebindCalendarAttendance -> handleCalendarAttendancePayload(item.message)
                 NotifyType.OnlyRebindEmojiReactions -> handleEmojiReactionPayload(item)
                 NotifyType.UnsubscribeRebind -> bindUnsubscribe(item)
@@ -254,14 +247,21 @@ class ThreadAdapter(
         }
     }
 
-    private fun MessageViewHolder.handleToggleLightModePayload(messageUid: String) = with(threadAdapterState) {
+    private fun MessageViewHolder.handleToggleLightModePayload(message: Message) = with(threadAdapterState) {
+        val messageUid = message.uid
         isThemeTheSameMap[messageUid] = !isThemeTheSameMap[messageUid]!!
-        toggleContentAndQuoteTheme(messageUid)
+        if (htmlRender.isRunning || pendingPage != null) {
+            loadContentAndQuote(message)
+            binding.toggleFrameLayoutsTheme(isThemeTheSameForMessageUid(messageUid))
+        } else {
+            toggleContentAndQuoteTheme(messageUid)
+        }
     }
 
-    private fun ItemMessageBinding.handleFailedMessagePayload(messageUid: String) {
-        messageLoader.isGone = true
-        failedLoadingErrorMessage.isVisible = true
+    private fun MessageViewHolder.handleFailedMessagePayload(messageUid: String) {
+        cancelRender()
+        binding.messageLoader.isGone = true
+        binding.failedLoadingErrorMessage.isVisible = true
         if (threadAdapterState.isExpandedMap[messageUid] == true) onExpandedMessageLoaded(messageUid)
     }
 
@@ -320,6 +320,7 @@ class ThreadAdapter(
 
     private fun MessageViewHolder.bindMail(messageUi: MessageUi, position: Int, canSendEmails: Boolean) {
 
+        resetContent(messageUi.message.uid)
         initMapForNewMessage(messageUi.message, position)
 
         bindHeader(messageUi.message)
@@ -396,39 +397,54 @@ class ThreadAdapter(
     }
 
     private fun MessageViewHolder.loadContentAndQuote(message: Message) {
-        val body = message.body
-        val splitBody = message.splitBody
+        cancelRender()
+        val body = message.body ?: return
+        val splitBody = message.splitBody ?: return
+        val content = (if (isQuoteCollapsed) splitBody.content else splitBody.quote) ?: return
 
-        if (body != null && splitBody != null) {
-            if (binding.isQuoteCollapsed) {
-                val completeBody = MessageBodyUtils.mergeSplitBodyAndSubBodies(splitBody.content, body.subBodies)
-                loadBodyInWebView(message.uid, completeBody, body.type)
-            } else {
-                loadQuoteInWebView(message.uid, splitBody.quote, body.type)
+        val subBodies = if (isQuoteCollapsed) body.subBodies.mapNotNull { it.bodyValue } else emptyList()
+        val isPlainText = body.type == TEXT_PLAIN
+        val uid = message.uid
+        val webView = selectedWebView
+        val isThemeTheSame = isThemeTheSameForMessageUid(uid)
+        val prepareBody = {
+            val mergedBody = MessageBodyUtils.mergeSplitBodyAndSubBodyValues(content, subBodies)
+            if (isPlainText) createHtmlForPlainText(mergedBody) else mergedBody
+        }
+
+        binding.failedLoadingErrorMessage.isGone = true
+        if (isForPrinting) {
+            val printData = HtmlFormatter.PrintData(webView.context, (items.first() as MessageUi).message)
+            val html = webViewUtils.processHtmlForPrint(prepareBody(), printData, aliases())
+            webView.isVisible = true
+            webView.applyWebViewContent(html, isThemeTheSame)
+        } else {
+            val formatter = webViewUtils.prepareDisplayFormatter(webView.context.isNightModeEnabled() && isThemeTheSame, aliases())
+            val pageId = ++nextPageId
+            formatter.registerScript("const kmailRenderId = '$pageId';")
+            webView.isInvisible = true
+            binding.messageLoader.isVisible = true
+            htmlRender.start(
+                renderScope,
+                prepare = { formatter.inject(prepareBody()) },
+                onFailure = {
+                    Sentry.captureException(it)
+                    handleFailedMessagePayload(uid)
+                },
+            ) { html ->
+                pendingPage = PendingPage(webView, pageId)
+                webView.applyWebViewContent(html, isThemeTheSame)
             }
         }
     }
 
-    private fun MessageViewHolder.loadBodyInWebView(uid: String, body: String, type: String) = with(binding) {
-        bodyWebView.applyWebViewContent(uid, body, type)
-    }
-
-    private fun MessageViewHolder.loadQuoteInWebView(uid: String, quote: String?, type: String) = with(binding) {
-        if (quote == null) return@with
-        fullMessageWebView.applyWebViewContent(uid, quote, type)
-    }
-
-    private fun MessageViewHolder.toggleWebViews(message: Message) = with(binding) {
+    private fun MessageViewHolder.toggleWebViews(message: Message) {
         isQuoteCollapsed = !isQuoteCollapsed
         loadContentAndQuote(message)
     }
 
-    private fun WebView.applyWebViewContent(uid: String, bodyWebView: String, type: String) {
-        enableAlgorithmicDarkening(isThemeTheSameForMessageUid(uid))
-
-        var styledBody = if (type == TEXT_PLAIN) createHtmlForPlainText(bodyWebView) else bodyWebView
-        styledBody = processMailDisplay(styledBody, uid, isForPrinting)
-
+    private fun WebView.applyWebViewContent(styledBody: String, isThemeTheSame: Boolean) {
+        enableAlgorithmicDarkening(isThemeTheSame)
         settings.setupThreadWebViewSettings()
         setupZoomListeners()
 
@@ -447,21 +463,6 @@ class ThreadAdapter(
         }
 
         true
-    }
-
-    private fun WebView.processMailDisplay(styledBody: String, uid: String, isForPrinting: Boolean): String {
-        val isDisplayedInDark =
-            context.isNightModeEnabled() && isThemeTheSameForMessageUid(uid) && !isForPrinting
-        val aliases = aliases()
-        return if (isForPrinting) {
-            webViewUtils.processHtmlForPrint(
-                html = styledBody,
-                printData = HtmlFormatter.PrintData(context, (items.first() as MessageUi).message),
-                aliases = aliases
-            )
-        } else {
-            webViewUtils.processHtmlForDisplay(styledBody, isDisplayedInDark, aliases)
-        }
     }
 
     private fun WebView.setupZoomListeners() {
@@ -1023,8 +1024,13 @@ class ThreadAdapter(
     }
     //endregion
 
-    private fun ItemMessageBinding.reloadVisibleWebView() {
-        if (isQuoteCollapsed) bodyWebView.reload() else fullMessageWebView.reload()
+    private fun MessageViewHolder.reloadVisibleWebView() {
+        val page = pendingPage
+        if (page != null) {
+            page.reloadOnCommit = true
+        } else if (selectedWebView.isVisible) {
+            selectedWebView.reload()
+        }
     }
 
     private fun ItemMessageBinding.hideAlertGroupIfNoneDisplayed() {
@@ -1106,17 +1112,18 @@ class ThreadAdapter(
             threadAdapterCallbacks?.promptLink?.invoke(data, type)
         }
 
-        setQuoteInitialCollapsedState(hasQuote)
+        isQuoteCollapsed = !(itemCount == 1 && hasQuote && !isForPrinting)
         quoteButton.setOnClickListener {
             trackMessageEvent(MatomoName.ShowQuote)
             toggleWebViews(message)
         }
         quoteButtonFrameLayout.isVisible = hasQuote
 
+        val messageUid = message.uid
         initWebViewClientIfNeeded(
             message = message,
             navigateToNewMessageActivity = threadAdapterCallbacks?.navigateToNewMessageActivity,
-            onPageFinished = { onExpandedMessageLoaded(message.uid) },
+            onPageFinished = { onExpandedMessageLoaded(messageUid) },
             onWebViewFinishedLoading = { threadAdapterCallbacks?.onBodyWebViewFinishedLoading?.invoke() },
             onMentionContactClicked = { email, displayName ->
                 threadAdapterCallbacks?.onMentionContactClicked?.invoke(email, displayName)
@@ -1163,14 +1170,6 @@ class ThreadAdapter(
         }
     }
 
-    // Automatically expand quotes of single message threads
-    private fun ItemMessageBinding.setQuoteInitialCollapsedState(hasQuote: Boolean) {
-        val isSingleMessageThread = itemCount == 1
-        val shouldBeExpanded = isSingleMessageThread && hasQuote && !isForPrinting
-
-        isQuoteCollapsed = !shouldBeExpanded
-    }
-
     private fun onExpandedMessageLoaded(messageUid: String) {
         if (hasNotScrolledYet) {
             currentSetOfLoadedExpandedMessagesUids.add(messageUid)
@@ -1199,7 +1198,7 @@ class ThreadAdapter(
 
         setHeaderState(message, isExpanded)
         content.isVisible = isExpanded
-        if (isExpanded) loadContentAndQuote(message)
+        if (isExpanded) loadContentAndQuote(message) else cancelRender()
     }
 
     private fun ItemMessageBinding.setHeaderState(message: Message, isExpanded: Boolean) {
@@ -1454,6 +1453,8 @@ class ThreadAdapter(
         override val binding: ItemSuperCollapsedBlockBinding,
     ) : ThreadAdapterViewHolder(binding)
 
+    private class PendingPage(val webView: WebView, val id: Long, var reloadOnCommit: Boolean = false)
+
     private class MessageViewHolder(
         override val binding: ItemMessageBinding,
         private val shouldLoadDistantResources: Boolean,
@@ -1461,6 +1462,21 @@ class ThreadAdapter(
         onAttachmentClicked: ((attachment: Attachable) -> Unit)?,
         onAttachmentOptionsClicked: ((attachment: Attachable) -> Unit)?,
     ) : ThreadAdapterViewHolder(binding) {
+
+        val htmlRender = MessageHtmlRender()
+        var pendingPage: PendingPage? = null
+        private var boundMessageUid: String? = null
+        private var clientGeneration = 0
+        val selectedWebView: WebView get() = if (isQuoteCollapsed) binding.bodyWebView else binding.fullMessageWebView
+        var isQuoteCollapsed = true
+            set(value) {
+                field = value
+                binding.bodyWebView.isGone = !value
+                binding.fullMessageWebView.isGone = value
+                selectedWebView.isInvisible = true
+                val textId = if (value) R.string.messageShowQuotedText else R.string.messageHideQuotedText
+                binding.quoteButton.setText(textId)
+            }
 
         val fromAdapter = DetailedRecipientAdapter(onContactClicked)
         val toAdapter = DetailedRecipientAdapter(onContactClicked)
@@ -1486,6 +1502,55 @@ class ThreadAdapter(
             }
         }
 
+        fun cancelRender() {
+            htmlRender.cancel()
+            val page = pendingPage
+            pendingPage = null
+            page?.webView?.stopLoading()
+        }
+
+        fun resetContent(messageUid: String?) = with(binding) {
+            cancelRender()
+            bodyWebView.stopLoading()
+            fullMessageWebView.stopLoading()
+            bodyWebView.isGone = true
+            fullMessageWebView.isGone = true
+            failedLoadingErrorMessage.isGone = true
+            quoteButtonFrameLayout.isGone = true
+            if (messageUid != boundMessageUid) {
+                boundMessageUid = messageUid
+                clientGeneration++
+                _bodyWebViewClient = null
+                _fullMessageWebViewClient = null
+                listOf(bodyWebView, fullMessageWebView).forEach {
+                    it.webViewClient = WebViewClient()
+                    it.removeJavascriptInterface("kmail")
+                }
+                distantImagesAlert.isGone = true
+            }
+        }
+
+        private fun showCommittedPage(webView: WebView) {
+            val page = pendingPage ?: return
+            if (webView !== page.webView) return
+
+            // WebView can deliver the previous navigation's callback after a new load was requested.
+            webView.evaluateJavascript("typeof kmailRenderId !== 'undefined' && kmailRenderId === '${page.id}'") { matches ->
+                if (matches != "true" || pendingPage !== page) return@evaluateJavascript
+
+                webView.postVisualStateCallback(page.id, object : WebView.VisualStateCallback() {
+                    override fun onComplete(requestId: Long) {
+                        if (pendingPage !== page) return
+
+                        pendingPage = null
+                        binding.messageLoader.isGone = true
+                        webView.isVisible = true
+                        if (page.reloadOnCommit) webView.reload()
+                    }
+                })
+            }
+        }
+
         fun initWebViewClientIfNeeded(
             message: Message,
             navigateToNewMessageActivity: ((Uri) -> Unit)?,
@@ -1494,11 +1559,17 @@ class ThreadAdapter(
             onMentionContactClicked: ((email: String, displayName: String?) -> Unit)? = null,
         ) {
 
-            fun promptUserForDistantImages() {
-                binding.promptUserForDistantImages()
-            }
-
             if (_bodyWebViewClient == null) {
+                val generation = clientGeneration
+                fun promptUserForDistantImages() {
+                    CoroutineScope(Dispatchers.Main).launch {
+                        if (clientGeneration == generation && binding.distantImagesAlert.isGone) {
+                            binding.alertsGroup.isVisible = true
+                            binding.distantImagesAlert.isVisible = true
+                        }
+                    }
+                }
+
                 _bodyWebViewClient = binding.bodyWebView.initDisplayWebViewClientAndBridge(
                     attachments = message.attachments,
                     messageUid = message.uid,
@@ -1506,7 +1577,11 @@ class ThreadAdapter(
                     callbacks = WebViewDisplayCallbacks(
                         onBlockedResourcesDetected = ::promptUserForDistantImages,
                         navigateToNewMessageActivity = navigateToNewMessageActivity,
-                        onPageFinished = onPageFinished,
+                        onPageFinished = {
+                            showCommittedPage(binding.bodyWebView)
+                            onPageFinished()
+                        },
+                        onPageCommitVisible = ::showCommittedPage,
                         onWebViewFinishedLoading = onWebViewFinishedLoading,
                         onMentionContactClicked = onMentionContactClicked,
                     )
@@ -1518,19 +1593,12 @@ class ThreadAdapter(
                     callbacks = WebViewDisplayCallbacks(
                         onBlockedResourcesDetected = ::promptUserForDistantImages,
                         navigateToNewMessageActivity = navigateToNewMessageActivity,
+                        onPageFinished = { showCommittedPage(binding.fullMessageWebView) },
+                        onPageCommitVisible = ::showCommittedPage,
                         onWebViewFinishedLoading = onWebViewFinishedLoading,
                         onMentionContactClicked = onMentionContactClicked,
                     )
                 )
-            }
-        }
-
-        private fun ItemMessageBinding.promptUserForDistantImages() {
-            if (distantImagesAlert.isGone) {
-                CoroutineScope(Dispatchers.Main).launch {
-                    alertsGroup.isVisible = true
-                    distantImagesAlert.isVisible = true
-                }
             }
         }
     }

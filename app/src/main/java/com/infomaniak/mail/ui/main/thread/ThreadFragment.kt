@@ -323,6 +323,7 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
     override fun onDestroyView() {
 
         threadAdapter.resetCallbacks()
+        binding.messagesList.adapter = null
         super.onDestroyView()
         _binding = null
     }
@@ -381,6 +382,7 @@ class ThreadFragment : Fragment(), PickerEmojiObserver {
     private fun setupAdapter() = with(threadViewModel) {
 
         binding.messagesList.adapter = ThreadAdapter(
+            viewScope = viewLifecycleOwner.lifecycleScope,
             shouldLoadDistantResources = shouldLoadDistantResources(),
             isSpamFilterActivated = { mainViewModel.currentMailbox.value?.isSpamFiltered ?: false },
             areMessagesCollapsibles = { threadViewModel.messagesAreCollapsiblesFlow.value },
