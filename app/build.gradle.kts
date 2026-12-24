@@ -183,6 +183,20 @@ sentry {
 }
 
 dependencies {
+    constraints {
+        // `android-login` (previously pulled through `:Core:Legacy`) used to bring this version via gson;
+        // keeping it above espresso's 2.30.0 requirement prevents a consistent-resolution conflict between
+        // `standardDebugRuntimeClasspath` and `standardDebugAndroidTestRuntimeClasspath`.
+        // Without this pin, resolution fails in CI with:
+        //   Could not resolve com.google.errorprone:error_prone_annotations:{strictly 2.26.0}.
+        //     Dependency path: ':app' (standardDebugAndroidTestRuntimeClasspath)
+        //       --> 'androidx.test.espresso:espresso-core:3.7.0'
+        //       --> 'com.google.errorprone:error_prone_annotations:2.30.0'
+        //     Constraint path: ':app' (standardDebugAndroidTestRuntimeClasspath)
+        //       --> 'error_prone_annotations:{strictly 2.26.0}' -- version resolved in configuration
+        //       ':app:standardDebugRuntimeClasspath' by consistent resolution
+        implementation("com.google.errorprone:error_prone_annotations:2.41.0")
+    }
     implementation(core.infomaniak.core.applock)
     implementation(core.infomaniak.core.appversionchecker)
     implementation(core.infomaniak.core.auth)
@@ -225,7 +239,6 @@ dependencies {
     implementation(core.infomaniak.core.webview)
     implementation(libs.realm.models)
 
-    implementation(project(":Core:Legacy"))
     implementation(project(":EmojiComponents"))
     implementation(project(":HtmlCleaner"))
 

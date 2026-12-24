@@ -53,14 +53,14 @@ android-kMail/
 # Build Mail app
 ./gradlew :app:assembleStandardDebug
 
-# Build included Core modules
-./gradlew :Core:Legacy:assemble
+# Build included Core modules (composite build, `:CoreIk:` prefix)
+./gradlew :CoreIk:Auth:assemble
 
 # Run all tests
-./gradlew :app:testStandardDebugUnitTest && ./gradlew :Core:Legacy:test
+./gradlew :app:testStandardDebugUnitTest :app:testFdroidDebugUnitTest
 
-# Lint included Core modules (uses ktlint)
-./gradlew :Core:Legacy:ktlintCheck
+# Lint the Core composite (uses ktlint, see Core/AGENTS.md)
+cd Core && ./gradlew ktlintCheck
 ```
 
 ## Important Rules

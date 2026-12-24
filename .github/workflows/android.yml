@@ -31,4 +31,4 @@ jobs:
 
       # Run tests
       - name: Run Unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+        run: ./gradlew testStandardDebugUnitTest testFdroidDebugUnitTest --stacktrace
