@@ -716,7 +716,7 @@ class MainActivity : BaseActivity() {
                         SearchFragmentArgs(dummyFolderId = mainViewModel.currentFolderId ?: Folder.DUMMY_FOLDER_ID).toBundle(),
                     )
                 }
-                Shortcuts.NEW_MESSAGE.id -> navController.navigate(R.id.newMessageActivity)
+                Shortcuts.NEW_MESSAGE.id -> navigateToNewMessageActivity()
                 Shortcuts.SUPPORT.id -> {
                     openShortcutHelp(context = this)
                 }

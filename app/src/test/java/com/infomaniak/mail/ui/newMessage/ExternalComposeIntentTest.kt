@@ -32,6 +32,7 @@ class ExternalComposeIntentTest {
 
     private val packageName = "com.infomaniak.mail"
     private val distantResourcesKey = NewMessageActivityArgs::shouldLoadDistantResources.name
+    private val draftLocalUuidKey = NewMessageActivityArgs::draftLocalUuid.name
 
     @Test
     fun `external compose intent strips distant resources`() {
@@ -110,6 +111,33 @@ class ExternalComposeIntentTest {
 
         assertTrue(savedStateHandle.get<Boolean>(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH)!!)
         assertTrue(savedStateHandle.get<Boolean>(distantResourcesKey)!!)
+    }
+
+    @Test
+    fun `internal shortcut creates then reuses its draft after recreation`() {
+        val intent = composeIntent(intentAction = null, isInternalLaunch = true)
+        val initialState = SavedStateHandle()
+        initialState.sanitizeExternalComposeState(intent)
+        assertTrue(initialState.shouldCreateNewDraft(intent))
+
+        val recreatedState = SavedStateHandle(mapOf(draftLocalUuidKey to "draft-uuid"))
+        recreatedState.sanitizeExternalComposeState(intent)
+
+        assertFalse(recreatedState.shouldCreateNewDraft(intent))
+    }
+
+    @Test
+    fun `external recreation cannot reuse a saved draft`() {
+        val intent = composeIntent(intentAction = null)
+        val recreatedState = SavedStateHandle(
+            mapOf(
+                EXTRA_IS_INTERNAL_COMPOSE_LAUNCH to true,
+                draftLocalUuidKey to "draft-uuid",
+            )
+        )
+        recreatedState.sanitizeExternalComposeState(intent)
+
+        assertTrue(recreatedState.shouldCreateNewDraft(intent))
     }
 
     private fun composeIntent(intentAction: String?, isInternalLaunch: Boolean = false) = mockk<Intent>(relaxed = true) {

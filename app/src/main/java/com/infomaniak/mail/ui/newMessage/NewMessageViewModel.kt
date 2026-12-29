@@ -157,6 +157,12 @@ import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
+internal fun SavedStateHandle.shouldCreateNewDraft(intent: Intent): Boolean {
+    val arrivedFromExistingDraft = get<Boolean>(NewMessageActivityArgs::arrivedFromExistingDraft.name) ?: false
+    val draftLocalUuid = get<String?>(NewMessageActivityArgs::draftLocalUuid.name)
+    return intent.isExternalComposeIntent() || (!arrivedFromExistingDraft && draftLocalUuid == null)
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class NewMessageViewModel @Inject constructor(
@@ -403,7 +409,7 @@ class NewMessageViewModel @Inject constructor(
                 .toMutableList()
                 .apply { add(index = 0, element = Signature.getDummySignature(appContext, email = currentMailbox().email)) }
 
-            isNewMessage = intent.isExternalComposeIntent() || (!arrivedFromExistingDraft && draftLocalUuid == null)
+            isNewMessage = savedStateHandle.shouldCreateNewDraft(intent)
             if (isNewMessage) getNewDraft(signatures, intent, realm) else getExistingDraft(draftLocalUuid)
         }.cancellable().onFailure {
             SentryLog.e(TAG, "Caught exception during draft initialization", it)
