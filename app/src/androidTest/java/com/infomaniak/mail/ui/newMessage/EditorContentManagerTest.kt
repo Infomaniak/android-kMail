@@ -28,7 +28,7 @@ import org.junit.runner.RunWith
 class EditorContentManagerTest {
 
     @Test
-    fun `external text body is escaped instead of interpreted as HTML`() {
+    fun externalTextBodyIsEscapedInsteadOfInterpretedAsHtml() {
         val body = "<a href=\"https://attacker.example\" style=\"-webkit-user-modify: read-only\">canary</a>"
 
         val html = BodyContentPayload.externalText(body).toSanitizedHtml()
@@ -39,7 +39,7 @@ class EditorContentManagerTest {
     }
 
     @Test
-    fun `interpreted HTML body behavior is preserved for AI content`() {
+    fun interpretedHtmlBodyBehaviorIsPreservedForAiContent() {
         val body = BodyContentPayload("<strong>AI</strong>", BodyContentType.TEXT_PLAIN_WITH_HTML)
 
         val html = body.toSanitizedHtml()

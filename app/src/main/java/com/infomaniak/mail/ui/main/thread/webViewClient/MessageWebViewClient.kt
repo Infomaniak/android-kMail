@@ -94,6 +94,10 @@ abstract class MessageWebViewClient(
         _shouldLoadDistantResources = true
     }
 
+    fun updateDistantResources(shouldLoad: Boolean) {
+        _shouldLoadDistantResources = shouldLoad
+    }
+
     fun updateAttachments(attachments: List<Attachment>) {
         cidDictionary = attachments.toCidDictionary()
     }

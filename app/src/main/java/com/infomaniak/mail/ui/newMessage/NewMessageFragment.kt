@@ -495,6 +495,8 @@ class NewMessageFragment : Fragment() {
     }
 
     private fun initEditorUi() = with(binding) {
+        // Install before the template's asynchronous first completion; later calls only update attachments.
+        refreshEditorWebViewClient(newMessageViewModel.attachmentsLiveData.valueOrEmpty())
         editorWebView.settings.setupNewMessageWebViewSettings()
         editorWebView.initEditorWebviewBridge(
             onInlineImagesDeleted = newMessageViewModel::deleteInlineAttachments,
@@ -853,16 +855,18 @@ class NewMessageFragment : Fragment() {
 
     private fun refreshEditorWebViewClient(attachments: List<Attachment>) {
         val editorWebView = binding.editorWebView
+        val alwaysShowExternalContent = localSettings.externalContent == LocalSettings.ExternalContent.ALWAYS
+        val shouldLoadResources = alwaysShowExternalContent || newMessageViewModel.shouldLoadDistantResources()
         val currentClient = editorWebView.webViewClient
         if (currentClient is EditorWebViewClient) {
             currentClient.updateAttachments(attachments)
+            currentClient.updateDistantResources(shouldLoadResources)
             return
         }
 
-        val alwaysShowExternalContent = localSettings.externalContent == LocalSettings.ExternalContent.ALWAYS
         editorWebView.initEditorWebviewClient(
             attachments = attachments,
-            shouldLoadDistantResources = alwaysShowExternalContent || newMessageViewModel.shouldLoadDistantResources(),
+            shouldLoadDistantResources = shouldLoadResources,
         )
     }
 
@@ -874,6 +878,7 @@ class NewMessageFragment : Fragment() {
 
     private fun observeBodyLoader() {
         newMessageViewModel.editorBodyInitializer.observe(viewLifecycleOwner) { body ->
+            refreshEditorWebViewClient(newMessageViewModel.attachmentsLiveData.valueOrEmpty())
             editorContentManager.setContent(binding.editorWebView, body)
         }
     }

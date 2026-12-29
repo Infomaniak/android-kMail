@@ -90,7 +90,7 @@ class EditorWebViewClientTest {
 
         assertEquals("existing.png", readCid(client, existing.contentId!!))
         assertEquals("added.png", readCid(client, added.contentId!!))
-        assertFalse(
+        assertTrue(
             client.shouldOverrideUrlLoading(
                 webView,
                 navigationRequest(Uri.parse("cid:${added.contentId}"), mainFrame = false),
@@ -119,14 +119,15 @@ class EditorWebViewClientTest {
     }
 
     @Test
-    fun `foreign page finished does not initialize the editor`() {
+    fun foreignPageFinishedAfterTemplateDoesNotInitializeEditor() {
         var pageFinishedCount = 0
         val client = EditorWebViewClient(context, emptyMap(), false) { pageFinishedCount++ }
 
+        client.onPageFinished(webView, "data:text/html,<html>template</html>")
         client.onPageFinished(webView, "https://attacker.example/")
         client.onPageFinished(webView, "data:text/html,attacker")
 
-        assertEquals(0, pageFinishedCount)
+        assertEquals(1, pageFinishedCount)
     }
 
     @Test
@@ -177,7 +178,7 @@ class EditorWebViewClientTest {
     }
 
     @Test
-    fun `foreign main frame document is opened externally`() {
+    fun foreignMainFrameDocumentIsOpenedExternally() {
         val uri = Uri.parse("https://attacker.example/")
         val startedIntent = slot<Intent>()
         every { context.startActivity(capture(startedIntent)) } just Runs
@@ -191,7 +192,7 @@ class EditorWebViewClientTest {
     }
 
     @Test
-    fun `intent scheme main frame document is blocked without launching an intent`() {
+    fun intentSchemeMainFrameDocumentIsBlockedWithoutLaunchingAnIntent() {
         val uri = Uri.parse("intent:https://attacker.example/#Intent;scheme=https;end")
         val client = EditorWebViewClient(context, emptyMap(), false) {}
 
@@ -202,7 +203,7 @@ class EditorWebViewClientTest {
     }
 
     @Test
-    fun `template scripts and current CID images are allowed`() {
+    fun templateScriptsAndSafeImageNavigationsAreAllowed() {
         val attachment = cachedAttachment("inline-image", "inline.png")
         val client = EditorWebViewClient(
             context,
@@ -223,13 +224,47 @@ class EditorWebViewClientTest {
         assertFalse(
             client.shouldOverrideUrlLoading(
                 webView,
-                navigationRequest(Uri.parse("cid:${attachment.contentId}"), mainFrame = false),
+                resourceRequest(
+                    Uri.parse("cid:${attachment.contentId}"),
+                    accept = "image/*",
+                    destination = "image",
+                ),
+            )
+        )
+        assertFalse(
+            client.shouldOverrideUrlLoading(
+                webView,
+                resourceRequest(
+                    Uri.parse("https://example.com/image.png"),
+                    accept = "image/*",
+                    destination = "image",
+                ),
+            )
+        )
+        assertTrue(
+            client.shouldOverrideUrlLoading(
+                webView,
+                resourceRequest(
+                    Uri.parse("https://attacker.example/iframe"),
+                    accept = "image/*",
+                    destination = "document",
+                ),
+            )
+        )
+        assertTrue(
+            client.shouldOverrideUrlLoading(
+                webView,
+                resourceRequest(
+                    Uri.parse("cid:${attachment.contentId}"),
+                    accept = "image/*",
+                    destination = "document",
+                ),
             )
         )
     }
 
     @Test
-    fun `blank main frame and untrusted subframe documents are blocked`() {
+    fun blankMainFrameAndUntrustedSubframeDocumentsAreBlocked() {
         val client = EditorWebViewClient(context, emptyMap(), false) {}
         val blockedUrls = listOf(
             "about:blank" to true,
@@ -248,29 +283,65 @@ class EditorWebViewClientTest {
     }
 
     @Test
-    fun `resource policy blocks foreign documents and non-image resources`() {
+    fun resourcePolicyBlocksForeignDocumentsAndNonImageResources() {
         val textAttachment = cachedAttachment("text-attachment", "text.txt").apply { mimeType = "text/plain" }
         val client = EditorWebViewClient(
             context,
             mapOf(textAttachment.contentId!! to textAttachment),
             shouldLoadDistantResources = true,
         ) {}
+        client.onPageFinished(webView, "data:text/html,<html>template</html>")
 
         assertEquals(
             "",
-            readResource(client, resourceRequest(Uri.parse("cid:${textAttachment.contentId}"), accept = "image/*")),
+            readResource(
+                client,
+                resourceRequest(
+                    Uri.parse("cid:${textAttachment.contentId}"),
+                    accept = "image/*",
+                    destination = "image",
+                ),
+            ),
         )
         assertEquals(
             "",
-            readResource(client, resourceRequest(Uri.parse("https://attacker.example/payload.js"), accept = "*/*")),
+            readResource(
+                client,
+                resourceRequest(
+                    Uri.parse("https://attacker.example/payload.js"),
+                    accept = "image/*",
+                    destination = "script",
+                ),
+            ),
         )
         assertEquals(
             "",
-            readResource(client, resourceRequest(Uri.parse("https://attacker.example/style.css"), accept = "text/css")),
+            readResource(
+                client,
+                resourceRequest(
+                    Uri.parse("https://attacker.example/style.css"),
+                    accept = "image/*",
+                    destination = "style",
+                ),
+            ),
         )
         assertEquals(
             "",
-            readResource(client, resourceRequest(Uri.parse("data:text/html,attacker"), accept = "text/html")),
+            readResource(
+                client,
+                resourceRequest(
+                    Uri.parse("https://attacker.example/iframe"),
+                    accept = "image/*",
+                    destination = "document",
+                ),
+            ),
+        )
+        assertEquals(
+            "",
+            readResource(
+                client,
+                resourceRequest(Uri.parse("data:text/html,attacker"), accept = "text/html", destination = "document"),
+            ),
         )
         assertEquals(
             "",
@@ -286,16 +357,23 @@ class EditorWebViewClientTest {
                 resourceRequest(Uri.parse("data:text/html,attacker"), mainFrame = true, accept = "text/html"),
             ),
         )
-        assertNull(
-            readResource(
-                client,
-                resourceRequest(Uri.parse("data:text/html;charset=utf-8;base64,"), mainFrame = true),
-            )
-        )
     }
 
     @Test
-    fun `resource policy allows template scripts and legitimate images`() {
+    fun initialTemplateLoadDoesNotDependOnItsUrl() {
+        var pageFinishedCount = 0
+        val client = EditorWebViewClient(context, emptyMap(), false) { pageFinishedCount++ }
+        val templateUrl = Uri.parse("data:text/html;base64,VEVNUExBVEU=")
+
+        assertNull(readResource(client, resourceRequest(templateUrl, mainFrame = true)))
+        client.onPageFinished(webView, templateUrl.toString())
+
+        assertEquals(1, pageFinishedCount)
+        assertEquals("", readResource(client, resourceRequest(templateUrl, mainFrame = true)))
+    }
+
+    @Test
+    fun resourcePolicyAllowsTemplateScriptsAndLegitimateImages() {
         val attachment = cachedAttachment("inline-image", "inline.png")
         val client = EditorWebViewClient(
             context,
@@ -314,12 +392,15 @@ class EditorWebViewClientTest {
         }
         assertEquals(
             "inline.png",
-            readResource(client, resourceRequest(Uri.parse("cid:${attachment.contentId}"), accept = "image/*")),
+            readResource(
+                client,
+                resourceRequest(Uri.parse("cid:${attachment.contentId}"), accept = "image/*", destination = "image"),
+            ),
         )
         assertNull(
             readResource(
                 client,
-                resourceRequest(Uri.parse("data:image/png;base64,AA=="), accept = "image/*"),
+                resourceRequest(Uri.parse("data:image/png;base64,AA=="), accept = "image/*", destination = "image"),
             )
         )
         assertNull(
@@ -328,20 +409,45 @@ class EditorWebViewClientTest {
                 resourceRequest(
                     Uri.parse("https://example.com/image.png"),
                     accept = "image/avif,image/*;q=0.8",
+                    destination = "image",
                 ),
             )
         )
     }
 
     @Test
-    fun `remote images still obey the distant resource setting`() {
-        val uri = Uri.parse("https://example.com/image.png")
-        val request = resourceRequest(uri, accept = "image/*")
-        val blockedClient = EditorWebViewClient(context, emptyMap(), shouldLoadDistantResources = false) {}
-        val allowedClient = EditorWebViewClient(context, emptyMap(), shouldLoadDistantResources = true) {}
+    fun activeImageFormatsAndMissingRemoteDestinationAreBlocked() {
+        val client = EditorWebViewClient(context, emptyMap(), shouldLoadDistantResources = true) {}
 
-        assertEquals("", readResource(blockedClient, request))
-        assertNull(readResource(allowedClient, request))
+        assertEquals(
+            "",
+            readResource(
+                client,
+                resourceRequest(
+                    Uri.parse("data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\"/>"),
+                    accept = "image/*",
+                    destination = "image",
+                ),
+            ),
+        )
+        assertEquals(
+            "",
+            readResource(
+                client,
+                resourceRequest(Uri.parse("https://example.com/image.png"), accept = "image/*"),
+            ),
+        )
+    }
+
+    @Test
+    fun remoteImagesStillObeyTheDistantResourceSetting() {
+        val uri = Uri.parse("https://example.com/image.png")
+        val request = resourceRequest(uri, accept = "image/*", destination = "image")
+        val client = EditorWebViewClient(context, emptyMap(), shouldLoadDistantResources = false) {}
+
+        assertEquals("", readResource(client, request))
+        client.updateDistantResources(true)
+        assertNull(readResource(client, request))
     }
 
     private fun navigationRequest(uri: Uri, mainFrame: Boolean) = mockk<WebResourceRequest> {
@@ -349,10 +455,18 @@ class EditorWebViewClientTest {
         every { isForMainFrame } returns mainFrame
     }
 
-    private fun resourceRequest(uri: Uri, mainFrame: Boolean = false, accept: String? = null) = mockk<WebResourceRequest> {
+    private fun resourceRequest(
+        uri: Uri,
+        mainFrame: Boolean = false,
+        accept: String? = null,
+        destination: String? = null,
+    ) = mockk<WebResourceRequest> {
         every { url } returns uri
         every { isForMainFrame } returns mainFrame
-        every { requestHeaders } returns accept?.let { mapOf("Accept" to it) }.orEmpty()
+        every { requestHeaders } returns buildMap {
+            accept?.let { put("Accept", it) }
+            destination?.let { put("Sec-Fetch-Dest", it) }
+        }
     }
 
     private fun readResource(client: EditorWebViewClient, request: WebResourceRequest): String? {
