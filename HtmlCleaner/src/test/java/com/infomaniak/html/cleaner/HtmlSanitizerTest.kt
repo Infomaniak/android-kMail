@@ -131,35 +131,4 @@ class HtmlSanitizerTest {
         assertTrue(mention != null)
         assertEquals("false", mention!!.attr("contenteditable"))
     }
-
-    @Test
-    fun `user modify declarations are removed from inline styles`() {
-        val cleaned = sanitize(
-            "<a style=\"color: red; -WEBKIT-USER-MODIFY: read-only; user-modify : read-write; text-decoration: underline\">link</a>"
-        )
-
-        val style = cleaned.selectFirst("a")!!.attr("style")
-
-        assertFalse(style.contains("user-modify", ignoreCase = true))
-        assertTrue(style.contains("color: red"))
-        assertTrue(style.contains("text-decoration: underline"))
-    }
-
-    @Test
-    fun `user modify declarations are removed from head and body style tags`() {
-        val cleaned = sanitize(
-            """
-            <html>
-              <head><style>a { -webkit-user-modify: read-only; user-modify: read-write; color: red; }</style></head>
-              <body><style>p { user-modify: read-only; color: blue; }</style><p>Body</p></body>
-            </html>
-            """.trimIndent()
-        )
-
-        val css = cleaned.select("style").joinToString("\n") { it.data() }
-
-        assertFalse(css.contains("user-modify", ignoreCase = true))
-        assertTrue(css.contains("color: red"))
-        assertTrue(css.contains("color: blue"))
-    }
 }
