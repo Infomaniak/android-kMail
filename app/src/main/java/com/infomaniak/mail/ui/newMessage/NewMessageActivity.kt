@@ -57,6 +57,7 @@ class NewMessageActivity : BaseActivity() {
     private val binding by lazy { ActivityNewMessageBinding.inflate(layoutInflater) }
     private val newMessageViewModel: NewMessageViewModel by viewModels()
     private val aiViewModel: AiViewModel by viewModels()
+    private var isVerifiedInternalComposeLaunch = false
 
     private val navController by lazy {
         (supportFragmentManager.findFragmentById(R.id.newMessageHostFragment) as NavHostFragment).navController
@@ -77,6 +78,7 @@ class NewMessageActivity : BaseActivity() {
         } else {
             intent.restoreComposeLaunchTrust(savedInstanceState)
         }
+        isVerifiedInternalComposeLaunch = !intent.isExternalComposeIntent()
         intent.sanitizeExternalComposeIntent()
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
@@ -180,7 +182,7 @@ class NewMessageActivity : BaseActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        intent.saveComposeLaunchTrust(outState)
+        saveComposeLaunchTrust(outState, isVerifiedInternalComposeLaunch)
         super.onSaveInstanceState(outState)
     }
 
@@ -231,6 +233,17 @@ class NewMessageActivity : BaseActivity() {
 internal const val EXTRA_IS_INTERNAL_COMPOSE_LAUNCH = "com.infomaniak.mail.extra.IS_INTERNAL_COMPOSE_LAUNCH"
 private const val STATE_IS_INTERNAL_COMPOSE_LAUNCH = "com.infomaniak.mail.state.IS_INTERNAL_COMPOSE_LAUNCH"
 
+internal val COMPOSE_SENSITIVE_ARGUMENTS = listOf(
+    NewMessageActivityArgs::arrivedFromExistingDraft.name,
+    NewMessageActivityArgs::shouldLoadDistantResources.name,
+    NewMessageActivityArgs::draftLocalUuid.name,
+    NewMessageActivityArgs::draftResource.name,
+    NewMessageActivityArgs::messageUid.name,
+    NewMessageActivityArgs::draftMode.name,
+    NewMessageActivityArgs::previousMessageUid.name,
+    NewMessageActivityArgs::notificationId.name,
+)
+
 /**
  * Action, category, component, and extras are controlled by the sender and cannot prove a trusted origin.
  */
@@ -250,8 +263,8 @@ internal fun Intent.setComposeLaunchTrust(
     putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, isInternal)
 }
 
-internal fun Intent.saveComposeLaunchTrust(outState: Bundle) {
-    outState.putBoolean(STATE_IS_INTERNAL_COMPOSE_LAUNCH, !isExternalComposeIntent())
+internal fun saveComposeLaunchTrust(outState: Bundle, isInternal: Boolean) {
+    outState.putBoolean(STATE_IS_INTERNAL_COMPOSE_LAUNCH, isInternal)
 }
 
 internal fun Intent.restoreComposeLaunchTrust(savedInstanceState: Bundle) {
@@ -267,20 +280,13 @@ internal fun Intent.restoreComposeLaunchTrust(savedInstanceState: Bundle) {
 internal fun Intent.sanitizeExternalComposeIntent() {
     if (!isExternalComposeIntent()) return
 
-    removeExtra(NewMessageActivityArgs::arrivedFromExistingDraft.name)
-    removeExtra(NewMessageActivityArgs::shouldLoadDistantResources.name)
-    removeExtra(NewMessageActivityArgs::draftLocalUuid.name)
-    removeExtra(NewMessageActivityArgs::draftResource.name)
-    removeExtra(NewMessageActivityArgs::messageUid.name)
-    removeExtra(NewMessageActivityArgs::draftMode.name)
-    removeExtra(NewMessageActivityArgs::previousMessageUid.name)
-    removeExtra(NewMessageActivityArgs::notificationId.name)
+    COMPOSE_SENSITIVE_ARGUMENTS.forEach { removeExtra(it) }
 }
 
 internal fun SavedStateHandle.sanitizeExternalComposeState(intent: Intent) {
     val isInternal = !intent.isExternalComposeIntent()
     this[EXTRA_IS_INTERNAL_COMPOSE_LAUNCH] = isInternal
-    if (!isInternal) {
-        this[NewMessageActivityArgs::shouldLoadDistantResources.name] = false
-    }
+    if (isInternal) return
+
+    COMPOSE_SENSITIVE_ARGUMENTS.forEach { remove<Any?>(it) }
 }

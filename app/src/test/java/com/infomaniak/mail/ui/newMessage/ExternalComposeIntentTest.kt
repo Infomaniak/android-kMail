@@ -25,6 +25,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -35,7 +36,7 @@ class ExternalComposeIntentTest {
     private val draftLocalUuidKey = NewMessageActivityArgs::draftLocalUuid.name
 
     @Test
-    fun `external compose intent strips distant resources`() {
+    fun externalComposeIntentStripsDistantResources() {
         val intent = composeIntent(Intent.ACTION_VIEW)
 
         intent.sanitizeExternalComposeIntent()
@@ -44,7 +45,7 @@ class ExternalComposeIntentTest {
     }
 
     @Test
-    fun `explicit external component with null action strips distant resources`() {
+    fun explicitExternalComponentWithNullActionStripsDistantResources() {
         val intent = composeIntent(intentAction = null, isInternalLaunch = true)
         every { intent.component } returns component(packageName, NewMessageActivity::class.java.name)
 
@@ -60,14 +61,15 @@ class ExternalComposeIntentTest {
         verify(exactly = 1) { intent.putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false) }
         verify(exactly = 1) { intent.removeExtra(distantResourcesKey) }
 
-        val savedStateHandle = SavedStateHandle(mapOf(distantResourcesKey to true))
+        val savedStateHandle = SavedStateHandle(COMPOSE_SENSITIVE_ARGUMENTS.associateWith { "forged" })
         savedStateHandle.sanitizeExternalComposeState(intent)
         assertFalse(savedStateHandle.get<Boolean>(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH)!!)
-        assertFalse(savedStateHandle.get<Boolean>(distantResourcesKey)!!)
+        assertNull(savedStateHandle.get<Boolean>(distantResourcesKey))
+        assertSensitiveArgumentsRemoved(savedStateHandle)
     }
 
     @Test
-    fun `verified MainActivity caller keeps internal compose arguments`() {
+    fun verifiedMainActivityCallerKeepsInternalComposeArguments() {
         val intent = composeIntent(intentAction = null)
         intent.setComposeLaunchTrust(
             callingPackage = packageName,
@@ -84,7 +86,7 @@ class ExternalComposeIntentTest {
     }
 
     @Test
-    fun `external compose restoration clears trust and distant resources`() {
+    fun externalComposeRestorationClearsTrustAndDistantResources() {
         val savedStateHandle = SavedStateHandle(
             mapOf(
                 EXTRA_IS_INTERNAL_COMPOSE_LAUNCH to true,
@@ -95,11 +97,12 @@ class ExternalComposeIntentTest {
         savedStateHandle.sanitizeExternalComposeState(composeIntent(Intent.ACTION_SENDTO))
 
         assertFalse(savedStateHandle.get<Boolean>(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH)!!)
-        assertFalse(savedStateHandle.get<Boolean>(distantResourcesKey)!!)
+        assertNull(savedStateHandle.get<Boolean>(distantResourcesKey))
+        assertSensitiveArgumentsRemoved(savedStateHandle)
     }
 
     @Test
-    fun `internal compose restoration keeps verified trust and distant resources`() {
+    fun internalComposeRestorationKeepsVerifiedTrustAndDistantResources() {
         val savedStateHandle = SavedStateHandle(
             mapOf(
                 EXTRA_IS_INTERNAL_COMPOSE_LAUNCH to false,
@@ -114,7 +117,7 @@ class ExternalComposeIntentTest {
     }
 
     @Test
-    fun `internal shortcut creates then reuses its draft after recreation`() {
+    fun internalShortcutCreatesThenReusesItsDraftAfterRecreation() {
         val intent = composeIntent(intentAction = null, isInternalLaunch = true)
         val initialState = SavedStateHandle()
         initialState.sanitizeExternalComposeState(intent)
@@ -127,17 +130,19 @@ class ExternalComposeIntentTest {
     }
 
     @Test
-    fun `external recreation cannot reuse a saved draft`() {
+    fun externalRecreationCannotReuseASavedDraft() {
         val intent = composeIntent(intentAction = null)
         val recreatedState = SavedStateHandle(
-            mapOf(
-                EXTRA_IS_INTERNAL_COMPOSE_LAUNCH to true,
-                draftLocalUuidKey to "draft-uuid",
-            )
+            COMPOSE_SENSITIVE_ARGUMENTS.associateWith { "forged" } + mapOf(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH to true)
         )
         recreatedState.sanitizeExternalComposeState(intent)
 
         assertTrue(recreatedState.shouldCreateNewDraft(intent))
+        assertSensitiveArgumentsRemoved(recreatedState)
+    }
+
+    private fun assertSensitiveArgumentsRemoved(savedStateHandle: SavedStateHandle) {
+        COMPOSE_SENSITIVE_ARGUMENTS.forEach { assertNull(savedStateHandle.get<Any?>(it)) }
     }
 
     private fun composeIntent(intentAction: String?, isInternalLaunch: Boolean = false) = mockk<Intent>(relaxed = true) {
