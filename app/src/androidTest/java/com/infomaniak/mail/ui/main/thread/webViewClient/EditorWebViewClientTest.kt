@@ -453,6 +453,7 @@ class EditorWebViewClientTest {
     private fun navigationRequest(uri: Uri, mainFrame: Boolean) = mockk<WebResourceRequest> {
         every { url } returns uri
         every { isForMainFrame } returns mainFrame
+        every { requestHeaders } returns emptyMap()
     }
 
     private fun resourceRequest(
