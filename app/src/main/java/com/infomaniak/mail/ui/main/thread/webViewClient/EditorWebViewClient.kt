@@ -19,6 +19,7 @@ package com.infomaniak.mail.ui.main.thread.webViewClient
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import com.infomaniak.mail.data.models.Attachment
@@ -38,8 +39,7 @@ class EditorWebViewClient(
         val uri = request.url
         val scheme = uri.scheme?.lowercase()
 
-        if (uri.toString() == EDITOR_BLANK_URL) return false
-        if (!request.isForMainFrame && scheme in LOCAL_RESOURCE_SCHEMES) return false
+        if (!request.isForMainFrame && isTrustedSubresource(uri)) return false
 
         if (request.isForMainFrame && scheme in EXTERNAL_LINK_SCHEMES) {
             context.safeStartActivity(Intent(Intent.ACTION_VIEW, uri))
@@ -49,12 +49,30 @@ class EditorWebViewClient(
     }
 
     override fun onPageFinished(webView: WebView, url: String?) {
-        onPageFinished()
+        // RichHtmlEditor 1.1.0 starts its about:blank template load before this client is installed.
+        if (url == EDITOR_BLANK_URL) onPageFinished()
+    }
+
+    private fun isTrustedSubresource(uri: Uri): Boolean {
+        return uri.toString() in TEMPLATE_RESOURCE_URLS || isCurrentCidImage(uri)
+    }
+
+    private fun isCurrentCidImage(uri: Uri): Boolean {
+        if (!uri.scheme.equals(MessageWebViewClient.CID_SCHEME, ignoreCase = true)) return false
+
+        val attachment = cidDictionary[uri.schemeSpecificPart] ?: return false
+
+        return attachment.mimeType?.startsWith("image/", ignoreCase = true) == true
     }
 
     private companion object {
         const val EDITOR_BLANK_URL = "about:blank"
-        val LOCAL_RESOURCE_SCHEMES = setOf("cid", "content", "data", "file")
+        val TEMPLATE_RESOURCE_URLS = setOf(
+            "file:///android_asset/link_detection.js",
+            "file:///android_asset/manage_links.js",
+            "file:///android_asset/define_listeners.js",
+            "file:///android_asset/focus_request.js",
+        )
         val EXTERNAL_LINK_SCHEMES = setOf("http", "https")
     }
 }

@@ -89,7 +89,13 @@ class EditorWebViewClientTest {
 
         assertEquals("existing.png", readCid(client, existing.contentId!!))
         assertEquals("added.png", readCid(client, added.contentId!!))
-        client.onPageFinished(webView, null)
+        assertFalse(
+            client.shouldOverrideUrlLoading(
+                webView,
+                navigationRequest(Uri.parse("cid:${added.contentId}"), mainFrame = false),
+            )
+        )
+        client.onPageFinished(webView, "about:blank")
         assertEquals(1, pageFinishedCount)
     }
 
@@ -105,10 +111,21 @@ class EditorWebViewClientTest {
         replacement.initEditorWebviewClient(emptyList(), false)
 
         client.updateAttachments(emptyList())
-        client.onPageFinished(editor, null)
+        client.onPageFinished(editor, "about:blank")
 
         verify(exactly = 1) { editor.notifyPageHasLoaded() }
         verify(exactly = 0) { replacement.notifyPageHasLoaded() }
+    }
+
+    @Test
+    fun `foreign page finished does not initialize the editor`() {
+        var pageFinishedCount = 0
+        val client = EditorWebViewClient(context, emptyMap(), false) { pageFinishedCount++ }
+
+        client.onPageFinished(webView, "https://attacker.example/")
+        client.onPageFinished(webView, "data:text/html,attacker")
+
+        assertEquals(0, pageFinishedCount)
     }
 
     @Test
@@ -150,6 +167,12 @@ class EditorWebViewClientTest {
         client.updateAttachments(emptyList())
 
         assertEquals("", readCid(client, attachment.contentId!!))
+        assertTrue(
+            client.shouldOverrideUrlLoading(
+                webView,
+                navigationRequest(Uri.parse("cid:${attachment.contentId}"), mainFrame = false),
+            )
+        )
     }
 
     @Test
@@ -178,23 +201,48 @@ class EditorWebViewClientTest {
     }
 
     @Test
-    fun `editor initialization and local resources are allowed`() {
-        val client = EditorWebViewClient(context, emptyMap(), false) {}
+    fun `template scripts and current CID images are allowed`() {
+        val attachment = cachedAttachment("inline-image", "inline.png")
+        val client = EditorWebViewClient(
+            context,
+            mapOf(attachment.contentId!! to attachment),
+            false,
+        ) {}
+        val templateScripts = listOf(
+            "link_detection.js",
+            "manage_links.js",
+            "define_listeners.js",
+            "focus_request.js",
+        )
 
-        assertFalse(client.shouldOverrideUrlLoading(webView, navigationRequest(Uri.parse("about:blank"), mainFrame = true)))
+        templateScripts.forEach { script ->
+            val request = navigationRequest(Uri.parse("file:///android_asset/$script"), mainFrame = false)
+            assertFalse(client.shouldOverrideUrlLoading(webView, request))
+        }
         assertFalse(
             client.shouldOverrideUrlLoading(
                 webView,
-                navigationRequest(Uri.parse("file:///android_asset/editor_template.html"), mainFrame = false),
+                navigationRequest(Uri.parse("cid:${attachment.contentId}"), mainFrame = false),
             )
         )
-        assertFalse(client.shouldOverrideUrlLoading(webView, navigationRequest(Uri.parse("cid:inline-image"), mainFrame = false)))
-        assertFalse(
-            client.shouldOverrideUrlLoading(
-                webView,
-                navigationRequest(Uri.parse("data:image/png;base64,AA=="), mainFrame = false),
-            )
+    }
+
+    @Test
+    fun `blank main frame and untrusted subframe documents are blocked`() {
+        val client = EditorWebViewClient(context, emptyMap(), false) {}
+        val blockedUrls = listOf(
+            "about:blank" to true,
+            "file:///android_asset/link_detection.js" to true,
+            "file:///android_asset/editor_template.html" to false,
+            "content://attacker/document" to false,
+            "data:text/html,attacker" to false,
+            "cid:unknown" to false,
         )
+
+        blockedUrls.forEach { (url, mainFrame) ->
+            val request = navigationRequest(Uri.parse(url), mainFrame)
+            assertTrue(client.shouldOverrideUrlLoading(webView, request))
+        }
         verify(exactly = 0) { context.startActivity(any()) }
     }
 

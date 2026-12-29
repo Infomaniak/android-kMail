@@ -42,7 +42,8 @@ abstract class MessageWebViewClient(
     private val onBlockedResourcesDetected: (() -> Unit)? = null,
 ) : WebViewClient() {
     @Volatile
-    private var cidDictionary = cidDictionary
+    protected var cidDictionary = cidDictionary
+        private set
 
     val shouldLoadDistantResources get() = _shouldLoadDistantResources
 
