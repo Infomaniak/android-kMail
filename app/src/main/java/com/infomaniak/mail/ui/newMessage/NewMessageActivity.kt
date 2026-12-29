@@ -72,9 +72,10 @@ class NewMessageActivity : BaseActivity() {
     lateinit var draftsActionsWorkerScheduler: DraftsActionsWorker.Scheduler
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Only the first creation derives trust from the caller; recreations keep that verified decision.
         if (savedInstanceState == null) {
             intent.setComposeLaunchTrust(callingPackage, callingActivity, packageName)
+        } else {
+            intent.restoreComposeLaunchTrust(savedInstanceState)
         }
         intent.sanitizeExternalComposeIntent()
         super.onCreate(savedInstanceState)
@@ -178,6 +179,11 @@ class NewMessageActivity : BaseActivity() {
         trackDestination(destination)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        intent.saveComposeLaunchTrust(outState)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onStop() {
         saveDraft()
         super.onStop()
@@ -223,6 +229,7 @@ class NewMessageActivity : BaseActivity() {
 }
 
 internal const val EXTRA_IS_INTERNAL_COMPOSE_LAUNCH = "com.infomaniak.mail.extra.IS_INTERNAL_COMPOSE_LAUNCH"
+private const val STATE_IS_INTERNAL_COMPOSE_LAUNCH = "com.infomaniak.mail.state.IS_INTERNAL_COMPOSE_LAUNCH"
 
 /**
  * Action, category, component, and extras are controlled by the sender and cannot prove a trusted origin.
@@ -241,6 +248,15 @@ internal fun Intent.setComposeLaunchTrust(
         caller?.packageName == packageName &&
         caller?.className == MainActivity::class.java.name
     putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, isInternal)
+}
+
+internal fun Intent.saveComposeLaunchTrust(outState: Bundle) {
+    outState.putBoolean(STATE_IS_INTERNAL_COMPOSE_LAUNCH, !isExternalComposeIntent())
+}
+
+internal fun Intent.restoreComposeLaunchTrust(savedInstanceState: Bundle) {
+    // The original launch Intent may be restored with forged extras; only instance state is trusted here.
+    putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, savedInstanceState.getBoolean(STATE_IS_INTERNAL_COMPOSE_LAUNCH, false))
 }
 
 /**

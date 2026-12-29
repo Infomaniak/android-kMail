@@ -19,6 +19,7 @@ package com.infomaniak.mail.ui.newMessage
 
 import android.content.ComponentName
 import android.content.Intent
+import android.os.Bundle
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.infomaniak.mail.ui.MainActivity
@@ -34,23 +35,35 @@ class ComposeLaunchTrustTest {
     private val draftLocalUuidKey = NewMessageActivityArgs::draftLocalUuid.name
 
     @Test
-    fun `real external explicit intent overwrites forged trust`() {
-        val intent = Intent().apply {
+    fun `real external explicit intent overwrites forged trust after recreation`() {
+        val launchIntent = Intent().apply {
             component = ComponentName(PACKAGE_NAME, NewMessageActivity::class.java.name)
             putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true)
             putExtra(distantResourcesKey, true)
+            putExtra(draftLocalUuidKey, DRAFT_LOCAL_UUID)
         }
-
+        val intent = Intent(launchIntent)
         intent.setComposeLaunchTrust(
             callingPackage = "attacker.app",
             callingActivity = ComponentName("attacker.app", "attacker.app.MainActivity"),
             packageName = PACKAGE_NAME,
         )
+        intent.sanitizeExternalComposeIntent()
 
         assertTrue(intent.isExternalComposeIntent())
         assertFalse(intent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true))
-        intent.sanitizeExternalComposeIntent()
         assertFalse(intent.hasExtra(distantResourcesKey))
+
+        val outState = Bundle()
+        intent.saveComposeLaunchTrust(outState)
+        val recreatedIntent = Intent(launchIntent)
+        recreatedIntent.restoreComposeLaunchTrust(outState)
+        recreatedIntent.sanitizeExternalComposeIntent()
+
+        assertTrue(recreatedIntent.isExternalComposeIntent())
+        assertFalse(recreatedIntent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true))
+        assertFalse(recreatedIntent.hasExtra(distantResourcesKey))
+        assertFalse(recreatedIntent.hasExtra(draftLocalUuidKey))
 
         val restoredState = SavedStateHandle(
             mapOf(
@@ -58,8 +71,8 @@ class ComposeLaunchTrustTest {
                 draftLocalUuidKey to DRAFT_LOCAL_UUID,
             )
         )
-        restoredState.sanitizeExternalComposeState(intent)
-        assertTrue(restoredState.shouldCreateNewDraft(intent))
+        restoredState.sanitizeExternalComposeState(recreatedIntent)
+        assertTrue(restoredState.shouldCreateNewDraft(recreatedIntent))
         assertFalse(restoredState.get<Boolean>(distantResourcesKey)!!)
     }
 
@@ -77,18 +90,35 @@ class ComposeLaunchTrustTest {
 
     @Test
     fun `real shortcut intent reuses its saved draft after recreation`() {
-        val intent = Intent()
+        val launchIntent = Intent().apply { putExtra(distantResourcesKey, true) }
+        val intent = Intent(launchIntent)
         intent.setComposeLaunchTrust(PACKAGE_NAME, mainActivityComponent(), PACKAGE_NAME)
+        intent.sanitizeExternalComposeIntent()
         val initialState = SavedStateHandle()
         initialState.sanitizeExternalComposeState(intent)
         assertTrue(initialState.shouldCreateNewDraft(intent))
 
-        val recreatedIntent = Intent(intent)
+        val outState = Bundle()
+        intent.saveComposeLaunchTrust(outState)
+        val recreatedIntent = Intent(launchIntent)
+        recreatedIntent.restoreComposeLaunchTrust(outState)
+        recreatedIntent.sanitizeExternalComposeIntent()
         val restoredState = SavedStateHandle(mapOf(draftLocalUuidKey to DRAFT_LOCAL_UUID))
         restoredState.sanitizeExternalComposeState(recreatedIntent)
 
         assertTrue(recreatedIntent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false))
+        assertTrue(recreatedIntent.getBooleanExtra(distantResourcesKey, false))
         assertFalse(restoredState.shouldCreateNewDraft(recreatedIntent))
+    }
+
+    @Test
+    fun `real forged intent without verified instance state fails closed`() {
+        val intent = Intent().apply { putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true) }
+
+        intent.restoreComposeLaunchTrust(Bundle())
+
+        assertTrue(intent.isExternalComposeIntent())
+        assertFalse(intent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true))
     }
 
     private fun mainActivityComponent() = ComponentName(PACKAGE_NAME, MainActivity::class.java.name)
