@@ -388,6 +388,7 @@ class NewMessageViewModel @Inject constructor(
     }
 
     fun initDraftAndViewModel(intent: Intent): LiveData<Draft?> = liveData(ioCoroutineContext) {
+        savedStateHandle.sanitizeExternalComposeState(intent)
 
         val realm = draftRealm()
         var signatures = emptyList<Signature>()
@@ -748,7 +749,7 @@ class NewMessageViewModel @Inject constructor(
             handleMailTo(draft, intent.data, intent)
         } else if (hasExtra(Intent.EXTRA_TEXT)) {
             getStringExtra(Intent.EXTRA_SUBJECT)?.let { draft.subject = it }
-            getStringExtra(Intent.EXTRA_TEXT)?.let { initialBody = BodyContentPayload(it, BodyContentType.TEXT_PLAIN_WITH_HTML) }
+            getStringExtra(Intent.EXTRA_TEXT)?.let { initialBody = BodyContentPayload.externalText(it) }
         }
 
         if (hasExtra(Intent.EXTRA_STREAM)) {
@@ -818,7 +819,7 @@ class NewMessageViewModel @Inject constructor(
             subject = mailToIntent?.subject?.takeIf(String::isNotEmpty) ?: intent?.getStringExtra(Intent.EXTRA_SUBJECT)
 
             val bodyContent = mailToIntent?.body?.takeIf(String::isNotEmpty) ?: intent?.getStringExtra(Intent.EXTRA_TEXT)
-            val mailToPayload = bodyContent?.let { BodyContentPayload(it, BodyContentType.TEXT_PLAIN_WITH_HTML) }
+            val mailToPayload = bodyContent?.let { BodyContentPayload.externalText(it) }
             initialBody = mailToPayload ?: BodyContentPayload.emptyBody()
         }
     }

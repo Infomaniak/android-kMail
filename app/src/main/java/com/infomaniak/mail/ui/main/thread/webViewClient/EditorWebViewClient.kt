@@ -18,11 +18,14 @@
 package com.infomaniak.mail.ui.main.thread.webViewClient
 
 import android.content.Context
+import android.content.Intent
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import com.infomaniak.mail.data.models.Attachment
+import com.infomaniak.mail.utils.extensions.safeStartActivity
 
 class EditorWebViewClient(
-    context: Context,
+    private val context: Context,
     cidDictionary: Map<String, Attachment>,
     shouldLoadDistantResources: Boolean,
     private val onPageFinished: () -> Unit,
@@ -31,7 +34,27 @@ class EditorWebViewClient(
     cidDictionary,
     shouldLoadDistantResources,
 ) {
+    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+        val uri = request.url
+        val scheme = uri.scheme?.lowercase()
+
+        if (uri.toString() == EDITOR_BLANK_URL) return false
+        if (!request.isForMainFrame && scheme in LOCAL_RESOURCE_SCHEMES) return false
+
+        if (request.isForMainFrame && scheme in EXTERNAL_LINK_SCHEMES) {
+            context.safeStartActivity(Intent(Intent.ACTION_VIEW, uri))
+        }
+
+        return true
+    }
+
     override fun onPageFinished(webView: WebView, url: String?) {
         onPageFinished()
+    }
+
+    private companion object {
+        const val EDITOR_BLANK_URL = "about:blank"
+        val LOCAL_RESOURCE_SCHEMES = setOf("cid", "content", "data", "file")
+        val EXTERNAL_LINK_SCHEMES = setOf("http", "https")
     }
 }

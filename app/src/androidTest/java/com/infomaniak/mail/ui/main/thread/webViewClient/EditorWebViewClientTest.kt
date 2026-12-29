@@ -18,6 +18,7 @@
 package com.infomaniak.mail.ui.main.thread.webViewClient
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -28,11 +29,14 @@ import com.infomaniak.mail.data.models.Attachment
 import com.infomaniak.mail.utils.AccountUtils
 import com.infomaniak.mail.utils.LocalStorageUtils
 import com.infomaniak.mail.utils.extensions.initEditorWebviewClient
+import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.slot
 import io.mockk.unmockkObject
 import io.mockk.verify
 import okhttp3.Protocol
@@ -41,6 +45,8 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -144,6 +150,57 @@ class EditorWebViewClientTest {
         client.updateAttachments(emptyList())
 
         assertEquals("", readCid(client, attachment.contentId!!))
+    }
+
+    @Test
+    fun `foreign main frame document is opened externally`() {
+        val uri = Uri.parse("https://attacker.example/")
+        val startedIntent = slot<Intent>()
+        every { context.startActivity(capture(startedIntent)) } just Runs
+        val client = EditorWebViewClient(context, emptyMap(), false) {}
+
+        val shouldOverride = client.shouldOverrideUrlLoading(webView, navigationRequest(uri, mainFrame = true))
+
+        assertTrue(shouldOverride)
+        assertEquals(Intent.ACTION_VIEW, startedIntent.captured.action)
+        assertEquals(uri, startedIntent.captured.data)
+    }
+
+    @Test
+    fun `intent scheme main frame document is blocked without launching an intent`() {
+        val uri = Uri.parse("intent:https://attacker.example/#Intent;scheme=https;end")
+        val client = EditorWebViewClient(context, emptyMap(), false) {}
+
+        val shouldOverride = client.shouldOverrideUrlLoading(webView, navigationRequest(uri, mainFrame = true))
+
+        assertTrue(shouldOverride)
+        verify(exactly = 0) { context.startActivity(any()) }
+    }
+
+    @Test
+    fun `editor initialization and local resources are allowed`() {
+        val client = EditorWebViewClient(context, emptyMap(), false) {}
+
+        assertFalse(client.shouldOverrideUrlLoading(webView, navigationRequest(Uri.parse("about:blank"), mainFrame = true)))
+        assertFalse(
+            client.shouldOverrideUrlLoading(
+                webView,
+                navigationRequest(Uri.parse("file:///android_asset/editor_template.html"), mainFrame = false),
+            )
+        )
+        assertFalse(client.shouldOverrideUrlLoading(webView, navigationRequest(Uri.parse("cid:inline-image"), mainFrame = false)))
+        assertFalse(
+            client.shouldOverrideUrlLoading(
+                webView,
+                navigationRequest(Uri.parse("data:image/png;base64,AA=="), mainFrame = false),
+            )
+        )
+        verify(exactly = 0) { context.startActivity(any()) }
+    }
+
+    private fun navigationRequest(uri: Uri, mainFrame: Boolean) = mockk<WebResourceRequest> {
+        every { url } returns uri
+        every { isForMainFrame } returns mainFrame
     }
 
     private fun cachedAttachment(cid: String, fileName: String): Attachment {

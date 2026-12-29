@@ -26,6 +26,7 @@ import android.view.View
 import android.webkit.WebView
 import androidx.activity.viewModels
 import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
@@ -70,7 +71,7 @@ class NewMessageActivity : BaseActivity() {
     lateinit var draftsActionsWorkerScheduler: DraftsActionsWorker.Scheduler
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        sanitizeExternalIntent()
+        intent.sanitizeExternalComposeIntent()
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
@@ -102,23 +103,6 @@ class NewMessageActivity : BaseActivity() {
         }
 
         return true
-    }
-
-    /**
-     * This Activity is exported, so any app or webpage can start it with a compose Intent.
-     * Such an Intent must never be trusted for security reasons.
-     * Hence, we strip these arguments before `super.onCreate()`, i.e. before the NavController reads them.
-     */
-    private fun sanitizeExternalIntent() {
-        if (intent.isExternalComposeIntent()) {
-            intent.removeExtra(NewMessageActivityArgs::arrivedFromExistingDraft.name)
-            intent.removeExtra(NewMessageActivityArgs::draftLocalUuid.name)
-            intent.removeExtra(NewMessageActivityArgs::draftResource.name)
-            intent.removeExtra(NewMessageActivityArgs::messageUid.name)
-            intent.removeExtra(NewMessageActivityArgs::draftMode.name)
-            intent.removeExtra(NewMessageActivityArgs::previousMessageUid.name)
-            intent.removeExtra(NewMessageActivityArgs::notificationId.name)
-        }
     }
 
     private fun setupNavGraphStartDestination() {
@@ -246,4 +230,28 @@ private val EXTERNAL_COMPOSE_ACTIONS = setOf(
  */
 internal fun Intent.isExternalComposeIntent(): Boolean {
     return action in EXTERNAL_COMPOSE_ACTIONS || hasCategory(Intent.CATEGORY_BROWSABLE)
+}
+
+/**
+ * This Activity is exported, so any app or webpage can start it with a compose Intent.
+ * Such an Intent must never be trusted for security reasons.
+ * Hence, we strip these arguments before `super.onCreate()`, i.e. before the NavController reads them.
+ */
+internal fun Intent.sanitizeExternalComposeIntent() {
+    if (!isExternalComposeIntent()) return
+
+    removeExtra(NewMessageActivityArgs::arrivedFromExistingDraft.name)
+    removeExtra(NewMessageActivityArgs::shouldLoadDistantResources.name)
+    removeExtra(NewMessageActivityArgs::draftLocalUuid.name)
+    removeExtra(NewMessageActivityArgs::draftResource.name)
+    removeExtra(NewMessageActivityArgs::messageUid.name)
+    removeExtra(NewMessageActivityArgs::draftMode.name)
+    removeExtra(NewMessageActivityArgs::previousMessageUid.name)
+    removeExtra(NewMessageActivityArgs::notificationId.name)
+}
+
+internal fun SavedStateHandle.sanitizeExternalComposeState(intent: Intent) {
+    if (intent.isExternalComposeIntent()) {
+        this[NewMessageActivityArgs::shouldLoadDistantResources.name] = false
+    }
 }

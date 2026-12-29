@@ -1,6 +1,6 @@
 /*
  * Infomaniak Mail - Android
- * Copyright (C) 2023-2024 Infomaniak Network SA
+ * Copyright (C) 2023-2026 Infomaniak Network SA
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,10 +30,26 @@ class HtmlSanitizer {
     fun sanitize(dirtyDocument: Document): Document {
         val cleanedDocument = bodyCleaner.clean(dirtyDocument)
         headCleaner.clean(dirtyDocument, cleanedDocument)
+
+        cleanedDocument.select("[style]").forEach { element ->
+            element.attr("style", element.attr("style").removeUserModifyDeclarations())
+        }
+        cleanedDocument.select("style").forEach { style ->
+            style.dataNodes().forEach { dataNode ->
+                dataNode.wholeData = dataNode.wholeData.removeUserModifyDeclarations()
+            }
+        }
+
         return cleanedDocument
     }
 
+    private fun String.removeUserModifyDeclarations(): String = replace(USER_MODIFY_DECLARATION) { it.groupValues[1] }
+
     companion object {
+        private val USER_MODIFY_DECLARATION = Regex(
+            pattern = "(^|[;{])(?:\\s|/\\*.*?\\*/)*(?:-webkit-)?user-modify(?:\\s|/\\*.*?\\*/)*:[^;}]*",
+            options = setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+        )
 
         @Volatile
         private var INSTANCE: HtmlSanitizer? = null
