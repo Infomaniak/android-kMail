@@ -20,6 +20,7 @@
 package com.infomaniak.mail.ui.newMessage
 
 import android.annotation.SuppressLint
+import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -71,6 +72,10 @@ class NewMessageActivity : BaseActivity() {
     lateinit var draftsActionsWorkerScheduler: DraftsActionsWorker.Scheduler
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Only the first creation derives trust from the caller; recreations keep that verified decision.
+        if (savedInstanceState == null) {
+            intent.setComposeLaunchTrust(callingPackage, callingActivity, packageName)
+        }
         intent.sanitizeExternalComposeIntent()
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
@@ -217,19 +222,25 @@ class NewMessageActivity : BaseActivity() {
     }
 }
 
-private val EXTERNAL_COMPOSE_ACTIONS = setOf(
-    Intent.ACTION_SEND,
-    Intent.ACTION_SEND_MULTIPLE,
-    Intent.ACTION_VIEW,
-    Intent.ACTION_SENDTO,
-)
+internal const val EXTRA_IS_INTERNAL_COMPOSE_LAUNCH = "com.infomaniak.mail.extra.IS_INTERNAL_COMPOSE_LAUNCH"
 
 /**
- * An Intent is considered external when it comes from one of the `intent-filter`s declared for [NewMessageActivity] in
- * the manifest, i.e. when it's been crafted by another app or by a webpage, and thus can't be trusted.
+ * Action, category, component, and extras are controlled by the sender and cannot prove a trusted origin.
  */
 internal fun Intent.isExternalComposeIntent(): Boolean {
-    return action in EXTERNAL_COMPOSE_ACTIONS || hasCategory(Intent.CATEGORY_BROWSABLE)
+    return !getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false)
+}
+
+internal fun Intent.setComposeLaunchTrust(
+    callingPackage: String?,
+    callingActivity: ComponentName?,
+    packageName: String,
+) {
+    val caller = callingActivity
+    val isInternal = callingPackage == packageName &&
+        caller?.packageName == packageName &&
+        caller?.className == MainActivity::class.java.name
+    putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, isInternal)
 }
 
 /**
@@ -251,7 +262,9 @@ internal fun Intent.sanitizeExternalComposeIntent() {
 }
 
 internal fun SavedStateHandle.sanitizeExternalComposeState(intent: Intent) {
-    if (intent.isExternalComposeIntent()) {
+    val isInternal = !intent.isExternalComposeIntent()
+    this[EXTRA_IS_INTERNAL_COMPOSE_LAUNCH] = isInternal
+    if (!isInternal) {
         this[NewMessageActivityArgs::shouldLoadDistantResources.name] = false
     }
 }

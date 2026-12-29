@@ -17,8 +17,10 @@
  */
 package com.infomaniak.mail.ui.newMessage
 
+import android.content.ComponentName
 import android.content.Intent
 import androidx.lifecycle.SavedStateHandle
+import com.infomaniak.mail.ui.MainActivity
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -28,6 +30,7 @@ import org.junit.Test
 
 class ExternalComposeIntentTest {
 
+    private val packageName = "com.infomaniak.mail"
     private val distantResourcesKey = NewMessageActivityArgs::shouldLoadDistantResources.name
 
     @Test
@@ -40,34 +43,82 @@ class ExternalComposeIntentTest {
     }
 
     @Test
-    fun `internal compose intent keeps distant resources`() {
-        val intent = composeIntent(intentAction = null)
+    fun `explicit external component with null action strips distant resources`() {
+        val intent = composeIntent(intentAction = null, isInternalLaunch = true)
+        every { intent.component } returns component(packageName, NewMessageActivity::class.java.name)
 
+        intent.setComposeLaunchTrust(
+            callingPackage = "attacker.app",
+            callingActivity = component("attacker.app", "attacker.app.MainActivity"),
+            packageName = packageName,
+        )
+        every { intent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false) } returns false
         intent.sanitizeExternalComposeIntent()
 
-        verify(exactly = 0) { intent.removeExtra(distantResourcesKey) }
-    }
+        assertTrue(intent.isExternalComposeIntent())
+        verify(exactly = 1) { intent.putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false) }
+        verify(exactly = 1) { intent.removeExtra(distantResourcesKey) }
 
-    @Test
-    fun `external compose restoration clears distant resources`() {
         val savedStateHandle = SavedStateHandle(mapOf(distantResourcesKey to true))
-
-        savedStateHandle.sanitizeExternalComposeState(composeIntent(Intent.ACTION_SENDTO))
-
+        savedStateHandle.sanitizeExternalComposeState(intent)
+        assertFalse(savedStateHandle.get<Boolean>(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH)!!)
         assertFalse(savedStateHandle.get<Boolean>(distantResourcesKey)!!)
     }
 
     @Test
-    fun `internal compose restoration keeps distant resources`() {
-        val savedStateHandle = SavedStateHandle(mapOf(distantResourcesKey to true))
+    fun `verified MainActivity caller keeps internal compose arguments`() {
+        val intent = composeIntent(intentAction = null)
+        intent.setComposeLaunchTrust(
+            callingPackage = packageName,
+            callingActivity = component(packageName, MainActivity::class.java.name),
+            packageName = packageName,
+        )
+        every { intent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false) } returns true
 
-        savedStateHandle.sanitizeExternalComposeState(composeIntent(intentAction = null))
+        intent.sanitizeExternalComposeIntent()
 
+        assertFalse(intent.isExternalComposeIntent())
+        verify(exactly = 1) { intent.putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true) }
+        verify(exactly = 0) { intent.removeExtra(any()) }
+    }
+
+    @Test
+    fun `external compose restoration clears trust and distant resources`() {
+        val savedStateHandle = SavedStateHandle(
+            mapOf(
+                EXTRA_IS_INTERNAL_COMPOSE_LAUNCH to true,
+                distantResourcesKey to true,
+            )
+        )
+
+        savedStateHandle.sanitizeExternalComposeState(composeIntent(Intent.ACTION_SENDTO))
+
+        assertFalse(savedStateHandle.get<Boolean>(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH)!!)
+        assertFalse(savedStateHandle.get<Boolean>(distantResourcesKey)!!)
+    }
+
+    @Test
+    fun `internal compose restoration keeps verified trust and distant resources`() {
+        val savedStateHandle = SavedStateHandle(
+            mapOf(
+                EXTRA_IS_INTERNAL_COMPOSE_LAUNCH to false,
+                distantResourcesKey to true,
+            )
+        )
+
+        savedStateHandle.sanitizeExternalComposeState(composeIntent(intentAction = null, isInternalLaunch = true))
+
+        assertTrue(savedStateHandle.get<Boolean>(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH)!!)
         assertTrue(savedStateHandle.get<Boolean>(distantResourcesKey)!!)
     }
 
-    private fun composeIntent(intentAction: String?) = mockk<Intent>(relaxed = true) {
+    private fun composeIntent(intentAction: String?, isInternalLaunch: Boolean = false) = mockk<Intent>(relaxed = true) {
         every { action } returns intentAction
-        every { hasCategory(Intent.CATEGORY_BROWSABLE) } returns false
+        every { getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false) } returns isInternalLaunch
+    }
+
+    private fun component(packageName: String, className: String) = mockk<ComponentName> {
+        every { this@mockk.packageName } returns packageName
+        every { this@mockk.className } returns className
     }
 }

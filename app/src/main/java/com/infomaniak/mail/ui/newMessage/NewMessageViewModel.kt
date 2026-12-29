@@ -368,8 +368,11 @@ class NewMessageViewModel @Inject constructor(
         inline get() = savedStateHandle.get<String?>(NewMessageActivityArgs::previousMessageUid.name)
     private val recipient
         inline get() = savedStateHandle.get<Recipient?>(NewMessageActivityArgs::recipient.name)
+    private val isInternalComposeLaunch
+        inline get() = savedStateHandle.get<Boolean>(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH) ?: false
     private val shouldLoadDistantResources
-        inline get() = savedStateHandle.get<Boolean>(NewMessageActivityArgs::shouldLoadDistantResources.name) ?: false
+        inline get() = isInternalComposeLaunch &&
+            (savedStateHandle.get<Boolean>(NewMessageActivityArgs::shouldLoadDistantResources.name) ?: false)
 
     fun arrivedFromExistingDraft() = arrivedFromExistingDraft
     fun draftLocalUuid() = draftLocalUuid
