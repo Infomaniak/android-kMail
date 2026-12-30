@@ -20,7 +20,6 @@
 package com.infomaniak.mail.ui.newMessage
 
 import android.annotation.SuppressLint
-import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -50,6 +49,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import splitties.experimental.ExperimentalSplittiesApi
 import javax.inject.Inject
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 @AndroidEntryPoint
 class NewMessageActivity : BaseActivity() {
@@ -74,7 +75,7 @@ class NewMessageActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         if (savedInstanceState == null) {
-            intent.setComposeLaunchTrust(callingPackage, callingActivity, packageName)
+            intent.setComposeLaunchTrust()
         } else {
             intent.restoreComposeLaunchTrust(savedInstanceState)
         }
@@ -231,6 +232,7 @@ class NewMessageActivity : BaseActivity() {
 }
 
 internal const val EXTRA_IS_INTERNAL_COMPOSE_LAUNCH = "com.infomaniak.mail.extra.IS_INTERNAL_COMPOSE_LAUNCH"
+private const val EXTRA_COMPOSE_LAUNCH_TOKEN = "com.infomaniak.mail.extra.COMPOSE_LAUNCH_TOKEN"
 private const val STATE_IS_INTERNAL_COMPOSE_LAUNCH = "com.infomaniak.mail.state.IS_INTERNAL_COMPOSE_LAUNCH"
 
 internal val COMPOSE_SENSITIVE_ARGUMENTS = listOf(
@@ -245,7 +247,7 @@ internal val COMPOSE_SENSITIVE_ARGUMENTS = listOf(
 )
 
 /**
- * Whether this launch was not verified as coming from MainActivity. This does not inspect action or category.
+ * Whether this launch did not carry a valid token from [markAsInternalComposeLaunch]. This does not inspect action or category.
  *
  * [EXTRA_IS_INTERNAL_COMPOSE_LAUNCH] is sender-controlled until [setComposeLaunchTrust] or [restoreComposeLaunchTrust]
  * overwrites it at the very start of `onCreate()`. Never read it before that.
@@ -254,16 +256,26 @@ internal fun Intent.isUntrustedComposeLaunch(): Boolean {
     return !getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false)
 }
 
-internal fun Intent.setComposeLaunchTrust(
-    callingPackage: String?,
-    callingActivity: ComponentName?,
-    packageName: String,
-) {
-    val caller = callingActivity
-    val isInternal = callingPackage == packageName &&
-        caller?.packageName == packageName &&
-        caller?.className == MainActivity::class.java.name
+/**
+ * Marks an Intent built by [MainActivity] as an internal compose launch, with a token that is valid once in this process.
+ *
+ * The caller identity (`callingPackage`/`callingActivity`) cannot be used instead: an Activity that MainActivity started for
+ * result can start this Activity with `FLAG_ACTIVITY_FORWARD_RESULT`, and would then be reported as MainActivity.
+ */
+internal fun Intent.markAsInternalComposeLaunch(): Intent = putExtra(EXTRA_COMPOSE_LAUNCH_TOKEN, ComposeLaunchTokens.issue())
+
+internal fun Intent.setComposeLaunchTrust() {
+    val isInternal = ComposeLaunchTokens.consume(getStringExtra(EXTRA_COMPOSE_LAUNCH_TOKEN))
+    removeExtra(EXTRA_COMPOSE_LAUNCH_TOKEN)
     putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, isInternal)
+}
+
+internal object ComposeLaunchTokens {
+    private val issuedTokens = ConcurrentHashMap.newKeySet<String>()
+
+    fun issue(): String = UUID.randomUUID().toString().also(issuedTokens::add)
+
+    fun consume(token: String?): Boolean = token != null && issuedTokens.remove(token)
 }
 
 internal fun saveComposeLaunchTrust(outState: Bundle, isInternal: Boolean) {

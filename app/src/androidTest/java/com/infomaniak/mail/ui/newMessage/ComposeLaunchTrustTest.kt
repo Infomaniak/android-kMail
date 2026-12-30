@@ -22,7 +22,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.infomaniak.mail.ui.MainActivity
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -43,11 +42,7 @@ class ComposeLaunchTrustTest {
             putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true)
         }
         val intent = Intent(launchIntent)
-        intent.setComposeLaunchTrust(
-            callingPackage = "attacker.app",
-            callingActivity = ComponentName("attacker.app", "attacker.app.MainActivity"),
-            packageName = PACKAGE_NAME,
-        )
+        intent.setComposeLaunchTrust()
         intent.sanitizeExternalComposeIntent()
 
         assertTrue(intent.isUntrustedComposeLaunch())
@@ -74,9 +69,9 @@ class ComposeLaunchTrustTest {
 
     @Test
     fun realMainActivityIntentKeepsInternalComposeArguments() {
-        val intent = Intent().apply { putExtra(distantResourcesKey, true) }
+        val intent = Intent().apply { putExtra(distantResourcesKey, true) }.markAsInternalComposeLaunch()
 
-        intent.setComposeLaunchTrust(PACKAGE_NAME, mainActivityComponent(), PACKAGE_NAME)
+        intent.setComposeLaunchTrust()
         intent.sanitizeExternalComposeIntent()
 
         assertFalse(intent.isUntrustedComposeLaunch())
@@ -86,9 +81,9 @@ class ComposeLaunchTrustTest {
 
     @Test
     fun realShortcutIntentReusesItsSavedDraftAfterRecreation() {
-        val launchIntent = Intent().apply { putExtra(distantResourcesKey, true) }
+        val launchIntent = Intent().apply { putExtra(distantResourcesKey, true) }.markAsInternalComposeLaunch()
         val intent = Intent(launchIntent)
-        intent.setComposeLaunchTrust(PACKAGE_NAME, mainActivityComponent(), PACKAGE_NAME)
+        intent.setComposeLaunchTrust()
         intent.sanitizeExternalComposeIntent()
         val initialState = SavedStateHandle()
         initialState.sanitizeExternalComposeState(intent)
@@ -117,11 +112,32 @@ class ComposeLaunchTrustTest {
         assertFalse(intent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true))
     }
 
+    @Test
+    fun forwardedOrReplayedIntentWithoutAFreshTokenIsUntrusted() {
+        // An Activity relaying a compose Intent with FLAG_ACTIVITY_FORWARD_RESULT is reported as MainActivity,
+        // so trust must only come from the one-use token.
+        val forwardedIntent = Intent().apply {
+            putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true)
+            putExtra(distantResourcesKey, true)
+        }
+        forwardedIntent.setComposeLaunchTrust()
+        forwardedIntent.sanitizeExternalComposeIntent()
+
+        assertTrue(forwardedIntent.isUntrustedComposeLaunch())
+        assertFalse(forwardedIntent.hasExtra(distantResourcesKey))
+
+        val internalIntent = Intent().markAsInternalComposeLaunch()
+        val replayedIntent = Intent(internalIntent)
+        internalIntent.setComposeLaunchTrust()
+        replayedIntent.setComposeLaunchTrust()
+
+        assertFalse(internalIntent.isUntrustedComposeLaunch())
+        assertTrue(replayedIntent.isUntrustedComposeLaunch())
+    }
+
     private fun assertSensitiveArgumentsRemoved(savedStateHandle: SavedStateHandle) {
         COMPOSE_SENSITIVE_ARGUMENTS.forEach { assertNull(savedStateHandle.get<Any?>(it)) }
     }
-
-    private fun mainActivityComponent() = ComponentName(PACKAGE_NAME, MainActivity::class.java.name)
 
     private companion object {
         const val PACKAGE_NAME = "com.infomaniak.mail"
