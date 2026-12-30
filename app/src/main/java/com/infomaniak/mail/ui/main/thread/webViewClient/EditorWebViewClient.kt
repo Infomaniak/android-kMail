@@ -19,7 +19,6 @@ package com.infomaniak.mail.ui.main.thread.webViewClient
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -37,108 +36,38 @@ class EditorWebViewClient(
     cidDictionary,
     shouldLoadDistantResources,
 ) {
-    private val blockedResource by lazy {
+    private val blockedMainFrame by lazy {
         WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
     }
 
     @Volatile
-    private var isInitialPageFinished = false
+    private var isEditorTemplateLoaded = false
 
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         val uri = request.url
-        if (!request.isForMainFrame) {
-            val isImageNavigation = request.header("Sec-Fetch-Dest")?.equals("image", ignoreCase = true) == true
-            val isTrustedNavigation = uri.toString() in TEMPLATE_RESOURCE_URLS ||
-                (isImageNavigation && (isLocalImage(uri) || isRemoteImage(request)))
-            return !isTrustedNavigation
-        }
-
-        if (uri.scheme?.lowercase() in EXTERNAL_LINK_SCHEMES) {
+        if (request.isForMainFrame && uri.scheme?.lowercase() in ALLOWED_NAVIGATION_SCHEMES) {
             context.safeStartActivity(Intent(Intent.ACTION_VIEW, uri))
         }
 
+        // The editor document must never be replaced, and its frames must never navigate.
         return true
     }
 
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-        if (request.isForMainFrame) {
-            // The first finish is the local template; after it, no main-frame load is legitimate.
-            return if (isInitialPageFinished) blockedResource else null
-        }
+        // POST navigations and redirects skip shouldOverrideUrlLoading. Once the template is loaded, no main-frame load is legitimate.
+        if (request.isForMainFrame && isEditorTemplateLoaded) return blockedMainFrame
 
-        val uri = request.url
-        return when {
-            // WebView normally bypasses this callback for file:///android_asset and android_res.
-            uri.toString() in TEMPLATE_RESOURCE_URLS -> null
-            isLocalImage(uri) && request.allowsLocalImage() -> super.shouldInterceptRequest(view, request)
-            isRemoteImage(request) -> super.shouldInterceptRequest(view, request)
-            else -> blockedResource
-        }
+        return super.shouldInterceptRequest(view, request)
     }
 
     override fun onPageFinished(webView: WebView, url: String?) {
-        // NewMessageFragment installs this client before the template's asynchronous first completion.
-        if (isInitialPageFinished) return
-        isInitialPageFinished = true
+        // RichHtmlEditorWebView loads its template with an empty base URL, which WebView reports as about:blank.
+        if (isEditorTemplateLoaded || url != EDITOR_TEMPLATE_URL) return
+        isEditorTemplateLoaded = true
         onPageFinished()
     }
 
-    private fun isCurrentCidImage(uri: Uri): Boolean {
-        if (!uri.scheme.equals(MessageWebViewClient.CID_SCHEME, ignoreCase = true)) return false
-
-        val attachment = cidDictionary[uri.schemeSpecificPart] ?: return false
-
-        return attachment.mimeType.isSafeImageMimeType()
-    }
-
-    private fun isDataImage(uri: Uri): Boolean {
-        if (!uri.scheme.equals(MessageWebViewClient.DATA_SCHEME, ignoreCase = true)) return false
-
-        val mimeType = uri.toString().substringAfter(':').substringBefore(',').substringBefore(';')
-        return mimeType.isSafeImageMimeType()
-    }
-
-    private fun isLocalImage(uri: Uri): Boolean = isCurrentCidImage(uri) || isDataImage(uri)
-
-    private fun String?.isSafeImageMimeType(): Boolean {
-        val mimeType = this ?: return false
-        if (!mimeType.startsWith("image/", ignoreCase = true)) return false
-        return !mimeType.equals("image/svg", ignoreCase = true) &&
-            !mimeType.equals("image/xml", ignoreCase = true) &&
-            !mimeType.endsWith("+xml", ignoreCase = true)
-    }
-
-    private fun isRemoteImage(request: WebResourceRequest): Boolean {
-        val scheme = request.url.scheme
-        return (scheme.equals("http", ignoreCase = true) || scheme.equals("https", ignoreCase = true)) &&
-            request.header("Sec-Fetch-Dest")?.equals("image", ignoreCase = true) == true &&
-            request.hasImageAcceptHeader()
-    }
-
-    private fun WebResourceRequest.allowsLocalImage(): Boolean {
-        val destination = header("Sec-Fetch-Dest") ?: return true
-        return destination.equals("image", ignoreCase = true)
-    }
-
-    private fun WebResourceRequest.hasImageAcceptHeader(): Boolean {
-        val accept = header("Accept") ?: return false
-        return accept.split(',').any { value ->
-            val mimeType = value.trim().substringBefore(';').trim()
-            mimeType.equals("image/*", ignoreCase = true) || mimeType.startsWith("image/", ignoreCase = true)
-        }
-    }
-
-    private fun WebResourceRequest.header(name: String): String? {
-        return requestHeaders.orEmpty().entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
-    }
-
     private companion object {
-        val TEMPLATE_RESOURCE_URLS = setOf(
-            "file:///android_asset/link_detection.js",
-            "file:///android_asset/manage_links.js",
-            "file:///android_asset/define_listeners.js",
-            "file:///android_asset/focus_request.js",
-        )
-        val EXTERNAL_LINK_SCHEMES = setOf("http", "https")
+        const val EDITOR_TEMPLATE_URL = "about:blank"
     }
 }

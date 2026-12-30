@@ -95,10 +95,4 @@ class MessageDisplayWebViewClient(
             onPageFinished?.invoke()
         }
     }
-
-    private companion object {
-        // Mirrors the protocols allowed on `a[href]` by the HTML sanitizer. Anything else (e.g. "intent:") must not
-        // be launched from remote content.
-        val ALLOWED_NAVIGATION_SCHEMES = setOf("http", "https", "tel", "geo")
-    }
 }

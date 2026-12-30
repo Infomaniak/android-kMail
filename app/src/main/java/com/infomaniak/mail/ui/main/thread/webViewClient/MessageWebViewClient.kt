@@ -42,8 +42,7 @@ abstract class MessageWebViewClient(
     private val onBlockedResourcesDetected: (() -> Unit)? = null,
 ) : WebViewClient() {
     @Volatile
-    protected var cidDictionary = cidDictionary
-        private set
+    private var cidDictionary = cidDictionary
 
     val shouldLoadDistantResources get() = _shouldLoadDistantResources
 
@@ -94,10 +93,6 @@ abstract class MessageWebViewClient(
         _shouldLoadDistantResources = true
     }
 
-    fun updateDistantResources(shouldLoad: Boolean) {
-        _shouldLoadDistantResources = shouldLoad
-    }
-
     fun updateAttachments(attachments: List<Attachment>) {
         cidDictionary = attachments.toCidDictionary()
     }
@@ -107,6 +102,10 @@ abstract class MessageWebViewClient(
 
         const val CID_SCHEME = "cid"
         const val DATA_SCHEME = "data"
+
+        // Mirrors the protocols allowed on `a[href]` by the HTML sanitizer. Anything else (e.g. "intent:") must not
+        // be launched from remote content.
+        val ALLOWED_NAVIGATION_SCHEMES = setOf("http", "https", "tel", "geo")
 
         fun Uri.isTrustedRemoteResource(): Boolean {
             val normalizedHost = host?.lowercase() ?: return false
