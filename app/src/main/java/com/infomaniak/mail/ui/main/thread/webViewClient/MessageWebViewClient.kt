@@ -103,6 +103,10 @@ abstract class MessageWebViewClient(
         const val CID_SCHEME = "cid"
         const val DATA_SCHEME = "data"
 
+        // Mirrors the protocols allowed on `a[href]` by the HTML sanitizer. Anything else (e.g. "intent:") must not
+        // be launched from remote content.
+        val ALLOWED_NAVIGATION_SCHEMES = setOf("http", "https", "tel", "geo")
+
         fun Uri.isTrustedRemoteResource(): Boolean {
             val normalizedHost = host?.lowercase() ?: return false
             if (scheme.equals("http", ignoreCase = true) && normalizedHost == "infomaniak.statslive.info") return true

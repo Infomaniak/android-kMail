@@ -157,6 +157,12 @@ import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
+internal fun SavedStateHandle.shouldCreateNewDraft(intent: Intent): Boolean {
+    val arrivedFromExistingDraft = get<Boolean>(NewMessageActivityArgs::arrivedFromExistingDraft.name) ?: false
+    val draftLocalUuid = get<String?>(NewMessageActivityArgs::draftLocalUuid.name)
+    return intent.isUntrustedComposeLaunch() || (!arrivedFromExistingDraft && draftLocalUuid == null)
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class NewMessageViewModel @Inject constructor(
@@ -368,8 +374,11 @@ class NewMessageViewModel @Inject constructor(
         inline get() = savedStateHandle.get<String?>(NewMessageActivityArgs::previousMessageUid.name)
     private val recipient
         inline get() = savedStateHandle.get<Recipient?>(NewMessageActivityArgs::recipient.name)
+    private val isInternalComposeLaunch
+        inline get() = savedStateHandle.get<Boolean>(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH) ?: false
     private val shouldLoadDistantResources
-        inline get() = savedStateHandle.get<Boolean>(NewMessageActivityArgs::shouldLoadDistantResources.name) ?: false
+        inline get() = isInternalComposeLaunch &&
+            (savedStateHandle.get<Boolean>(NewMessageActivityArgs::shouldLoadDistantResources.name) ?: false)
 
     fun arrivedFromExistingDraft() = arrivedFromExistingDraft
     fun draftLocalUuid() = draftLocalUuid
@@ -388,6 +397,7 @@ class NewMessageViewModel @Inject constructor(
     }
 
     fun initDraftAndViewModel(intent: Intent): LiveData<Draft?> = liveData(ioCoroutineContext) {
+        savedStateHandle.sanitizeExternalComposeState(intent)
 
         val realm = draftRealm()
         var signatures = emptyList<Signature>()
@@ -399,7 +409,7 @@ class NewMessageViewModel @Inject constructor(
                 .toMutableList()
                 .apply { add(index = 0, element = Signature.getDummySignature(appContext, email = currentMailbox().email)) }
 
-            isNewMessage = intent.isExternalComposeIntent() || (!arrivedFromExistingDraft && draftLocalUuid == null)
+            isNewMessage = savedStateHandle.shouldCreateNewDraft(intent)
             if (isNewMessage) getNewDraft(signatures, intent, realm) else getExistingDraft(draftLocalUuid)
         }.cancellable().onFailure {
             SentryLog.e(TAG, "Caught exception during draft initialization", it)
@@ -748,7 +758,7 @@ class NewMessageViewModel @Inject constructor(
             handleMailTo(draft, intent.data, intent)
         } else if (hasExtra(Intent.EXTRA_TEXT)) {
             getStringExtra(Intent.EXTRA_SUBJECT)?.let { draft.subject = it }
-            getStringExtra(Intent.EXTRA_TEXT)?.let { initialBody = BodyContentPayload(it, BodyContentType.TEXT_PLAIN_WITH_HTML) }
+            getStringExtra(Intent.EXTRA_TEXT)?.let { initialBody = BodyContentPayload.externalText(it) }
         }
 
         if (hasExtra(Intent.EXTRA_STREAM)) {
@@ -818,7 +828,7 @@ class NewMessageViewModel @Inject constructor(
             subject = mailToIntent?.subject?.takeIf(String::isNotEmpty) ?: intent?.getStringExtra(Intent.EXTRA_SUBJECT)
 
             val bodyContent = mailToIntent?.body?.takeIf(String::isNotEmpty) ?: intent?.getStringExtra(Intent.EXTRA_TEXT)
-            val mailToPayload = bodyContent?.let { BodyContentPayload(it, BodyContentType.TEXT_PLAIN_WITH_HTML) }
+            val mailToPayload = bodyContent?.let { BodyContentPayload.externalText(it) }
             initialBody = mailToPayload ?: BodyContentPayload.emptyBody()
         }
     }

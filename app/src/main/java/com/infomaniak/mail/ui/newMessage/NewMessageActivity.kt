@@ -26,6 +26,7 @@ import android.view.View
 import android.webkit.WebView
 import androidx.activity.viewModels
 import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavDestination
 import androidx.navigation.fragment.NavHostFragment
@@ -48,6 +49,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import splitties.experimental.ExperimentalSplittiesApi
 import javax.inject.Inject
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 @AndroidEntryPoint
 class NewMessageActivity : BaseActivity() {
@@ -55,6 +58,7 @@ class NewMessageActivity : BaseActivity() {
     private val binding by lazy { ActivityNewMessageBinding.inflate(layoutInflater) }
     private val newMessageViewModel: NewMessageViewModel by viewModels()
     private val aiViewModel: AiViewModel by viewModels()
+    private var isVerifiedInternalComposeLaunch = false
 
     private val navController by lazy {
         (supportFragmentManager.findFragmentById(R.id.newMessageHostFragment) as NavHostFragment).navController
@@ -70,7 +74,13 @@ class NewMessageActivity : BaseActivity() {
     lateinit var draftsActionsWorkerScheduler: DraftsActionsWorker.Scheduler
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        sanitizeExternalIntent()
+        if (savedInstanceState == null) {
+            intent.setComposeLaunchTrust()
+        } else {
+            intent.restoreComposeLaunchTrust(savedInstanceState)
+        }
+        isVerifiedInternalComposeLaunch = !intent.isUntrustedComposeLaunch()
+        intent.sanitizeExternalComposeIntent()
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
@@ -102,23 +112,6 @@ class NewMessageActivity : BaseActivity() {
         }
 
         return true
-    }
-
-    /**
-     * This Activity is exported, so any app or webpage can start it with a compose Intent.
-     * Such an Intent must never be trusted for security reasons.
-     * Hence, we strip these arguments before `super.onCreate()`, i.e. before the NavController reads them.
-     */
-    private fun sanitizeExternalIntent() {
-        if (intent.isExternalComposeIntent()) {
-            intent.removeExtra(NewMessageActivityArgs::arrivedFromExistingDraft.name)
-            intent.removeExtra(NewMessageActivityArgs::draftLocalUuid.name)
-            intent.removeExtra(NewMessageActivityArgs::draftResource.name)
-            intent.removeExtra(NewMessageActivityArgs::messageUid.name)
-            intent.removeExtra(NewMessageActivityArgs::draftMode.name)
-            intent.removeExtra(NewMessageActivityArgs::previousMessageUid.name)
-            intent.removeExtra(NewMessageActivityArgs::notificationId.name)
-        }
     }
 
     private fun setupNavGraphStartDestination() {
@@ -189,6 +182,11 @@ class NewMessageActivity : BaseActivity() {
         trackDestination(destination)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        saveComposeLaunchTrust(outState, isVerifiedInternalComposeLaunch)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onStop() {
         saveDraft()
         super.onStop()
@@ -233,17 +231,77 @@ class NewMessageActivity : BaseActivity() {
     }
 }
 
-private val EXTERNAL_COMPOSE_ACTIONS = setOf(
-    Intent.ACTION_SEND,
-    Intent.ACTION_SEND_MULTIPLE,
-    Intent.ACTION_VIEW,
-    Intent.ACTION_SENDTO,
+internal const val EXTRA_IS_INTERNAL_COMPOSE_LAUNCH = "com.infomaniak.mail.extra.IS_INTERNAL_COMPOSE_LAUNCH"
+private const val EXTRA_COMPOSE_LAUNCH_TOKEN = "com.infomaniak.mail.extra.COMPOSE_LAUNCH_TOKEN"
+private const val STATE_IS_INTERNAL_COMPOSE_LAUNCH = "com.infomaniak.mail.state.IS_INTERNAL_COMPOSE_LAUNCH"
+
+internal val COMPOSE_SENSITIVE_ARGUMENTS = listOf(
+    NewMessageActivityArgs::arrivedFromExistingDraft.name,
+    NewMessageActivityArgs::shouldLoadDistantResources.name,
+    NewMessageActivityArgs::draftLocalUuid.name,
+    NewMessageActivityArgs::draftResource.name,
+    NewMessageActivityArgs::messageUid.name,
+    NewMessageActivityArgs::draftMode.name,
+    NewMessageActivityArgs::previousMessageUid.name,
+    NewMessageActivityArgs::notificationId.name,
 )
 
 /**
- * An Intent is considered external when it comes from one of the `intent-filter`s declared for [NewMessageActivity] in
- * the manifest, i.e. when it's been crafted by another app or by a webpage, and thus can't be trusted.
+ * Whether this launch did not carry a valid token from [markAsInternalComposeLaunch]. This does not inspect action or category.
+ *
+ * [EXTRA_IS_INTERNAL_COMPOSE_LAUNCH] is sender-controlled until [setComposeLaunchTrust] or [restoreComposeLaunchTrust]
+ * overwrites it at the very start of `onCreate()`. Never read it before that.
  */
-internal fun Intent.isExternalComposeIntent(): Boolean {
-    return action in EXTERNAL_COMPOSE_ACTIONS || hasCategory(Intent.CATEGORY_BROWSABLE)
+internal fun Intent.isUntrustedComposeLaunch(): Boolean {
+    return !getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false)
+}
+
+/**
+ * Marks an Intent built by [MainActivity] as an internal compose launch, with a token that is valid once in this process.
+ *
+ * The caller identity (`callingPackage`/`callingActivity`) cannot be used instead: an Activity that MainActivity started for
+ * result can start this Activity with `FLAG_ACTIVITY_FORWARD_RESULT`, and would then be reported as MainActivity.
+ */
+internal fun Intent.markAsInternalComposeLaunch(): Intent = putExtra(EXTRA_COMPOSE_LAUNCH_TOKEN, ComposeLaunchTokens.issue())
+
+internal fun Intent.setComposeLaunchTrust() {
+    val isInternal = ComposeLaunchTokens.consume(getStringExtra(EXTRA_COMPOSE_LAUNCH_TOKEN))
+    removeExtra(EXTRA_COMPOSE_LAUNCH_TOKEN)
+    putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, isInternal)
+}
+
+internal object ComposeLaunchTokens {
+    private val issuedTokens = ConcurrentHashMap.newKeySet<String>()
+
+    fun issue(): String = UUID.randomUUID().toString().also(issuedTokens::add)
+
+    fun consume(token: String?): Boolean = token != null && issuedTokens.remove(token)
+}
+
+internal fun saveComposeLaunchTrust(outState: Bundle, isInternal: Boolean) {
+    outState.putBoolean(STATE_IS_INTERNAL_COMPOSE_LAUNCH, isInternal)
+}
+
+internal fun Intent.restoreComposeLaunchTrust(savedInstanceState: Bundle) {
+    // The original launch Intent may be restored with forged extras; only instance state is trusted here.
+    putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, savedInstanceState.getBoolean(STATE_IS_INTERNAL_COMPOSE_LAUNCH, false))
+}
+
+/**
+ * This Activity is exported, so any app or webpage can start it with a compose Intent.
+ * Such an Intent must never be trusted for security reasons.
+ * Hence, we strip these arguments before `super.onCreate()`, i.e. before the NavController reads them.
+ */
+internal fun Intent.sanitizeExternalComposeIntent() {
+    if (!isUntrustedComposeLaunch()) return
+
+    COMPOSE_SENSITIVE_ARGUMENTS.forEach { removeExtra(it) }
+}
+
+internal fun SavedStateHandle.sanitizeExternalComposeState(intent: Intent) {
+    val isInternal = !intent.isUntrustedComposeLaunch()
+    this[EXTRA_IS_INTERNAL_COMPOSE_LAUNCH] = isInternal
+    if (isInternal) return
+
+    COMPOSE_SENSITIVE_ARGUMENTS.forEach { remove<Any?>(it) }
 }

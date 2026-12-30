@@ -78,6 +78,7 @@ import com.infomaniak.mail.ui.main.search.SearchFragmentArgs
 import com.infomaniak.mail.ui.main.thread.actions.ActionsViewModel
 import com.infomaniak.mail.ui.main.thread.actions.multiselection.MultiselectionViewModel
 import com.infomaniak.mail.ui.newMessage.NewMessageActivity
+import com.infomaniak.mail.ui.newMessage.markAsInternalComposeLaunch
 import com.infomaniak.mail.ui.sync.SyncAutoConfigActivity
 import com.infomaniak.mail.ui.sync.discovery.SyncDiscoveryManager
 import com.infomaniak.mail.utils.AccountUtils
@@ -691,6 +692,7 @@ class MainActivity : BaseActivity() {
         } else {
             val intent = Intent(this, NewMessageActivity::class.java)
             args?.let(intent::putExtras)
+            intent.markAsInternalComposeLaunch()
             newMessageActivityResultLauncher.launch(intent)
         }
     }
@@ -716,7 +718,7 @@ class MainActivity : BaseActivity() {
                         SearchFragmentArgs(dummyFolderId = mainViewModel.currentFolderId ?: Folder.DUMMY_FOLDER_ID).toBundle(),
                     )
                 }
-                Shortcuts.NEW_MESSAGE.id -> navController.navigate(R.id.newMessageActivity)
+                Shortcuts.NEW_MESSAGE.id -> navigateToNewMessageActivity()
                 Shortcuts.SUPPORT.id -> {
                     openShortcutHelp(context = this)
                 }

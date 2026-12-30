@@ -495,6 +495,8 @@ class NewMessageFragment : Fragment() {
     }
 
     private fun initEditorUi() = with(binding) {
+        // Install before the template's asynchronous first load. The trust-dependent distant resources flag is fixed here.
+        refreshEditorWebViewClient(newMessageViewModel.attachmentsLiveData.valueOrEmpty())
         editorWebView.settings.setupNewMessageWebViewSettings()
         editorWebView.initEditorWebviewBridge(
             onInlineImagesDeleted = newMessageViewModel::deleteInlineAttachments,

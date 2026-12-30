@@ -29,6 +29,8 @@ data class BodyContentPayload(val content: String, val type: BodyContentType) {
         // Add some empty lines in the body, so the body focuses on these lines and not in the signature
         fun emptyBody() = BodyContentPayload(content = "<div><br></div><div><br></div>", type = BodyContentType.HTML_SANITIZED)
 
+        fun externalText(content: String) = BodyContentPayload(content, BodyContentType.TEXT_PLAIN_WITHOUT_HTML)
+
         fun bodyOf(body: BodyContentPayload) = BodyContentPayload(
             content = "<div>${body.toSanitizedHtml()}</div><div><br></div>",
             type = BodyContentType.HTML_SANITIZED
