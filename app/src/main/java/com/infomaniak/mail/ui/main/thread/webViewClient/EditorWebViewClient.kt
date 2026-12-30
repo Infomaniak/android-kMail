@@ -36,9 +36,6 @@ class EditorWebViewClient(
     cidDictionary,
     shouldLoadDistantResources,
 ) {
-    private val blockedMainFrame by lazy {
-        WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
-    }
 
     @Volatile
     private var isEditorTemplateLoaded = false
@@ -55,7 +52,8 @@ class EditorWebViewClient(
 
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         // POST navigations and redirects skip shouldOverrideUrlLoading. Once the template is loaded, no main-frame load is legitimate.
-        if (request.isForMainFrame && isEditorTemplateLoaded) return blockedMainFrame
+        // A 204 response aborts the navigation and keeps the current document, unlike an empty 200 response.
+        if (request.isForMainFrame && isEditorTemplateLoaded) return noContentResponse()
 
         return super.shouldInterceptRequest(view, request)
     }
@@ -66,6 +64,15 @@ class EditorWebViewClient(
         isEditorTemplateLoaded = true
         onPageFinished()
     }
+
+    private fun noContentResponse() = WebResourceResponse(
+        "text/plain",
+        "utf-8",
+        204,
+        "No Content",
+        emptyMap(),
+        ByteArrayInputStream(ByteArray(0)),
+    )
 
     private companion object {
         const val EDITOR_TEMPLATE_URL = "about:blank"

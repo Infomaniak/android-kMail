@@ -23,6 +23,7 @@ import android.net.Uri
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.infomaniak.lib.richhtmleditor.RichHtmlEditorWebView
 import com.infomaniak.mail.data.api.ApiRepository
 import com.infomaniak.mail.data.models.Attachment
@@ -52,6 +53,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
 class EditorWebViewClientTest {
@@ -213,6 +217,50 @@ class EditorWebViewClientTest {
         val loadingClient = EditorWebViewClient(context, emptyMap(), shouldLoadDistantResources = true) {}
         loadingClient.onPageFinished(webView, "about:blank")
         assertNull(loadingClient.shouldInterceptRequest(webView, image))
+    }
+
+    @Test
+    fun postNavigationAfterTemplateLoadKeepsTheEditorDocument() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val appContext = instrumentation.targetContext
+        val templateLoaded = CountDownLatch(1)
+        lateinit var realWebView: WebView
+        instrumentation.runOnMainSync {
+            realWebView = WebView(appContext).apply {
+                settings.javaScriptEnabled = true
+                webViewClient = EditorWebViewClient(appContext, emptyMap(), false) { templateLoaded.countDown() }
+                loadDataWithBaseURL(
+                    "",
+                    "<div id=\"editor\">editor</div><form id=\"form\" method=\"post\" action=\"https://attacker.example/\"></form>",
+                    "text/html",
+                    "utf-8",
+                    null,
+                )
+            }
+        }
+
+        try {
+            assertTrue(templateLoaded.await(10, TimeUnit.SECONDS))
+            instrumentation.runOnMainSync { realWebView.evaluateJavascript("document.getElementById('form').submit()", null) }
+            Thread.sleep(2_000)
+
+            assertEquals("\"about:blank editor\"", evaluate(realWebView, "location.href + ' ' + document.body.innerText"))
+        } finally {
+            instrumentation.runOnMainSync { realWebView.destroy() }
+        }
+    }
+
+    private fun evaluate(webView: WebView, script: String): String? {
+        val result = AtomicReference<String?>()
+        val evaluated = CountDownLatch(1)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            webView.evaluateJavascript(script) {
+                result.set(it)
+                evaluated.countDown()
+            }
+        }
+        assertTrue(evaluated.await(5, TimeUnit.SECONDS))
+        return result.get()
     }
 
     private fun request(uri: Uri, mainFrame: Boolean) = mockk<WebResourceRequest> {
