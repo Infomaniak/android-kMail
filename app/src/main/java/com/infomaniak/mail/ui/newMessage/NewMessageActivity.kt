@@ -78,7 +78,7 @@ class NewMessageActivity : BaseActivity() {
         } else {
             intent.restoreComposeLaunchTrust(savedInstanceState)
         }
-        isVerifiedInternalComposeLaunch = !intent.isExternalComposeIntent()
+        isVerifiedInternalComposeLaunch = !intent.isUntrustedComposeLaunch()
         intent.sanitizeExternalComposeIntent()
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
@@ -245,9 +245,12 @@ internal val COMPOSE_SENSITIVE_ARGUMENTS = listOf(
 )
 
 /**
- * Action, category, component, and extras are controlled by the sender and cannot prove a trusted origin.
+ * Whether this launch was not verified as coming from MainActivity. This does not inspect action or category.
+ *
+ * [EXTRA_IS_INTERNAL_COMPOSE_LAUNCH] is sender-controlled until [setComposeLaunchTrust] or [restoreComposeLaunchTrust]
+ * overwrites it at the very start of `onCreate()`. Never read it before that.
  */
-internal fun Intent.isExternalComposeIntent(): Boolean {
+internal fun Intent.isUntrustedComposeLaunch(): Boolean {
     return !getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false)
 }
 
@@ -278,13 +281,13 @@ internal fun Intent.restoreComposeLaunchTrust(savedInstanceState: Bundle) {
  * Hence, we strip these arguments before `super.onCreate()`, i.e. before the NavController reads them.
  */
 internal fun Intent.sanitizeExternalComposeIntent() {
-    if (!isExternalComposeIntent()) return
+    if (!isUntrustedComposeLaunch()) return
 
     COMPOSE_SENSITIVE_ARGUMENTS.forEach { removeExtra(it) }
 }
 
 internal fun SavedStateHandle.sanitizeExternalComposeState(intent: Intent) {
-    val isInternal = !intent.isExternalComposeIntent()
+    val isInternal = !intent.isUntrustedComposeLaunch()
     this[EXTRA_IS_INTERNAL_COMPOSE_LAUNCH] = isInternal
     if (isInternal) return
 

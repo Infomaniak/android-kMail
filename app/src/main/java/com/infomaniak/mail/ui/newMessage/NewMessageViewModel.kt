@@ -160,7 +160,7 @@ import javax.inject.Inject
 internal fun SavedStateHandle.shouldCreateNewDraft(intent: Intent): Boolean {
     val arrivedFromExistingDraft = get<Boolean>(NewMessageActivityArgs::arrivedFromExistingDraft.name) ?: false
     val draftLocalUuid = get<String?>(NewMessageActivityArgs::draftLocalUuid.name)
-    return intent.isExternalComposeIntent() || (!arrivedFromExistingDraft && draftLocalUuid == null)
+    return intent.isUntrustedComposeLaunch() || (!arrivedFromExistingDraft && draftLocalUuid == null)
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -50,7 +50,7 @@ class ComposeLaunchTrustTest {
         )
         intent.sanitizeExternalComposeIntent()
 
-        assertTrue(intent.isExternalComposeIntent())
+        assertTrue(intent.isUntrustedComposeLaunch())
         assertFalse(intent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true))
         COMPOSE_SENSITIVE_ARGUMENTS.forEach { assertFalse(intent.hasExtra(it)) }
 
@@ -60,7 +60,7 @@ class ComposeLaunchTrustTest {
         recreatedIntent.restoreComposeLaunchTrust(outState)
         recreatedIntent.sanitizeExternalComposeIntent()
 
-        assertTrue(recreatedIntent.isExternalComposeIntent())
+        assertTrue(recreatedIntent.isUntrustedComposeLaunch())
         assertFalse(recreatedIntent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true))
         COMPOSE_SENSITIVE_ARGUMENTS.forEach { assertFalse(recreatedIntent.hasExtra(it)) }
 
@@ -79,7 +79,7 @@ class ComposeLaunchTrustTest {
         intent.setComposeLaunchTrust(PACKAGE_NAME, mainActivityComponent(), PACKAGE_NAME)
         intent.sanitizeExternalComposeIntent()
 
-        assertFalse(intent.isExternalComposeIntent())
+        assertFalse(intent.isUntrustedComposeLaunch())
         assertTrue(intent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false))
         assertTrue(intent.getBooleanExtra(distantResourcesKey, false))
     }
@@ -113,7 +113,7 @@ class ComposeLaunchTrustTest {
 
         intent.restoreComposeLaunchTrust(Bundle())
 
-        assertTrue(intent.isExternalComposeIntent())
+        assertTrue(intent.isUntrustedComposeLaunch())
         assertFalse(intent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true))
     }
 

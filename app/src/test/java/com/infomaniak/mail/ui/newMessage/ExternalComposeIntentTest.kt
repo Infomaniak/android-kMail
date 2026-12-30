@@ -17,10 +17,8 @@
  */
 package com.infomaniak.mail.ui.newMessage
 
-import android.content.ComponentName
 import android.content.Intent
 import androidx.lifecycle.SavedStateHandle
-import com.infomaniak.mail.ui.MainActivity
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -31,7 +29,6 @@ import org.junit.Test
 
 class ExternalComposeIntentTest {
 
-    private val packageName = "com.infomaniak.mail"
     private val distantResourcesKey = NewMessageActivityArgs::shouldLoadDistantResources.name
     private val draftLocalUuidKey = NewMessageActivityArgs::draftLocalUuid.name
 
@@ -42,47 +39,6 @@ class ExternalComposeIntentTest {
         intent.sanitizeExternalComposeIntent()
 
         verify(exactly = 1) { intent.removeExtra(distantResourcesKey) }
-    }
-
-    @Test
-    fun explicitExternalComponentWithNullActionStripsDistantResources() {
-        val intent = composeIntent(intentAction = null, isInternalLaunch = true)
-        every { intent.component } returns component(packageName, NewMessageActivity::class.java.name)
-
-        intent.setComposeLaunchTrust(
-            callingPackage = "attacker.app",
-            callingActivity = component("attacker.app", "attacker.app.MainActivity"),
-            packageName = packageName,
-        )
-        every { intent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false) } returns false
-        intent.sanitizeExternalComposeIntent()
-
-        assertTrue(intent.isExternalComposeIntent())
-        verify(exactly = 1) { intent.putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false) }
-        verify(exactly = 1) { intent.removeExtra(distantResourcesKey) }
-
-        val savedStateHandle = SavedStateHandle(COMPOSE_SENSITIVE_ARGUMENTS.associateWith { "forged" })
-        savedStateHandle.sanitizeExternalComposeState(intent)
-        assertFalse(savedStateHandle.get<Boolean>(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH)!!)
-        assertNull(savedStateHandle.get<Boolean>(distantResourcesKey))
-        assertSensitiveArgumentsRemoved(savedStateHandle)
-    }
-
-    @Test
-    fun verifiedMainActivityCallerKeepsInternalComposeArguments() {
-        val intent = composeIntent(intentAction = null)
-        intent.setComposeLaunchTrust(
-            callingPackage = packageName,
-            callingActivity = component(packageName, MainActivity::class.java.name),
-            packageName = packageName,
-        )
-        every { intent.getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false) } returns true
-
-        intent.sanitizeExternalComposeIntent()
-
-        assertFalse(intent.isExternalComposeIntent())
-        verify(exactly = 1) { intent.putExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, true) }
-        verify(exactly = 0) { intent.removeExtra(any()) }
     }
 
     @Test
@@ -148,10 +104,5 @@ class ExternalComposeIntentTest {
     private fun composeIntent(intentAction: String?, isInternalLaunch: Boolean = false) = mockk<Intent>(relaxed = true) {
         every { action } returns intentAction
         every { getBooleanExtra(EXTRA_IS_INTERNAL_COMPOSE_LAUNCH, false) } returns isInternalLaunch
-    }
-
-    private fun component(packageName: String, className: String) = mockk<ComponentName> {
-        every { this@mockk.packageName } returns packageName
-        every { this@mockk.className } returns className
     }
 }
