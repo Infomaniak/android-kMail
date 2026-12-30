@@ -51,7 +51,8 @@ class EditorContentManager @Inject constructor() {
         }
 
         private fun getPlainTextAndEscapeHtml(text: String): String {
-            return text.escapeHtmlCharacters().replaceNewLines()
+            // Html.escapeHtml() encodes line breaks as entities, so each line is escaped separately.
+            return text.split(NEW_LINES_REGEX).joinToString("<br>") { it.escapeHtmlCharacters() }
         }
 
         private fun String.escapeHtmlCharacters(): String = Html.escapeHtml(this)

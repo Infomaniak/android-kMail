@@ -19,6 +19,7 @@ package com.infomaniak.mail.ui.newMessage
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.infomaniak.mail.ui.newMessage.EditorContentManager.Companion.toSanitizedHtml
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,6 +37,13 @@ class EditorContentManagerTest {
         assertFalse(html.contains("<a"))
         assertTrue(html.contains("&lt;a"))
         assertTrue(html.contains("canary"))
+    }
+
+    @Test
+    fun externalTextBodyKeepsLineBreaksAndEscapesEachLine() {
+        val html = BodyContentPayload.externalText("first <b>line</b>\nsecond\r\nthird").toSanitizedHtml()
+
+        assertEquals("first &lt;b&gt;line&lt;/b&gt;<br>second<br>third", html)
     }
 
     @Test
